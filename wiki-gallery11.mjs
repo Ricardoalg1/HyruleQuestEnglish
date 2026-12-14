@@ -177,7 +177,7 @@ export function mountGallery(root,{api,offline,openArticle,catalog=[]}){
   generation++;committed=0;busy=false;grid.replaceChildren();colCount=0;columns=[];columnHeight=[];rebalance();
   const q=search.value.trim().toLowerCase(),m=mime.value;
   filtered=assets.filter(a=>(!m||a.mime===m)&&(!onlyOffline.checked||downloaded.has(a.sha256))&&(!q||[label(a),a.source_url,a.object_path].join(' ').toLowerCase().includes(q)));
-  status.textContent=filtered.length+' imágenes';schedule();
+  status.textContent=filtered.length+' imágenes';void addBatch();
  }
  search.oninput=apply;mime.onchange=apply;onlyOffline.onchange=apply;
  hostWin.addEventListener('scroll',schedule,{passive:true});

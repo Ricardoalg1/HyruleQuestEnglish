@@ -337,7 +337,7 @@ function splitArticleContent11(content,title){
   }
   end=i+1;
  }
- const infobox=clean.slice(titleIndex,end);
+ const infobox=clean.slice(titleIndex+1,end);
  const main=[...clean.slice(0,titleIndex),...clean.slice(end)];
  return {infobox,main};
 }

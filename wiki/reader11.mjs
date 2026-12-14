@@ -315,7 +315,7 @@ function renderBlock(value,parent,depth=0,context='',interactive=true){
   const images=value.images||[],rows=value.rows;
   const header=(rows[0]||[]).map(textOf);
   const isInventory=header.length>=3 && /^item$/i.test(header[0]||'');
-  const isRegionTable=images.some(im=>/United Kingdom|Japan|Republic|Canada|Latin America|Netherlands/i.test(im.alt||''))&&header.some(h=>/language/i.test(h));
+  const isRegionTable=images.some(im=>/United Kingdom|Japan|Republic|Canada|Latin America|Netherlands/i.test(im.alt||''))&&rows.slice(0,2).some(row=>row.some(cell=>/language/i.test(textOf(cell))));
   rows.forEach((row,rowIndex)=>{
    const tr=node('tr',null,table);
    (Array.isArray(row)?row:Object.values(row||{})).forEach((cell,colIndex)=>{
@@ -471,7 +471,7 @@ $('galleryTab').onclick=async()=>{
  if(!galleryHandle){
   els.gallery.textContent='Cargando galería…';
   try{
-   const {mountGallery}=await import('/wiki-gallery11.mjs?v=1036.2');
+   const {mountGallery}=await import('/wiki-gallery11.mjs?v=1036.7');
    galleryHandle=mountGallery(els.gallery,{api,offline,openArticle:slug=>openArticle(slug),catalog});
   }catch(e){
    els.gallery.textContent='No se pudo iniciar la galería: '+e.message;

@@ -12,3 +12,111 @@
   .embedded .article-catalog{margin-top:8px}
   .embedded .catalog-title{position:sticky;top:0;z-index:8;background:#0d1714e8;backdrop-filter:blur(10px);padding:8px 0}
 }
+
+/* v10.36.2 — visible article tree + Pinterest/bento gallery */
+@media(max-width:780px){
+  .wiki-tree-group{display:block!important}
+  .embedded .wiki-side{max-height:none!important}
+  .embedded .wiki-main{padding-top:8px!important}
+  .embedded .article-catalog{display:block!important;margin-top:8px!important}
+  .embedded .compact-welcome{display:none!important}
+}
+
+.article-catalog[hidden]{display:none!important}
+.article-catalog:not([hidden]){display:block!important}
+.catalog-group-body,.tree-group-body{padding-bottom:8px}
+.catalog-group>summary,.wiki-tree-group>summary{
+  display:flex;align-items:center;justify-content:space-between;gap:10px
+}
+.catalog-group>summary::after,.wiki-tree-group>summary::after{content:'＋';font-weight:900;opacity:.7}
+.catalog-group[open]>summary::after,.wiki-tree-group[open]>summary::after{content:'−'}
+
+.wiki-gallery11 .g11-grid{
+  display:block!important;
+  column-count:2;
+  column-gap:12px;
+}
+.wiki-gallery11 .g11-card{
+  display:inline-block!important;
+  width:100%!important;
+  break-inside:avoid;
+  margin:0 0 12px;
+  padding:0!important;
+  overflow:hidden;
+  border:1px solid #a68d5945;
+  border-radius:18px;
+  background:rgba(12,35,29,.86);
+  box-shadow:0 8px 24px #0004;
+  opacity:0;
+  transform:translateY(14px) scale(.985);
+  transition:opacity .4s ease,transform .4s cubic-bezier(.2,.75,.2,1),border-color .25s;
+}
+.wiki-gallery11 .g11-card.visible{opacity:1;transform:none;transition-delay:var(--delay,0ms)}
+.wiki-gallery11 .g11-card:hover{border-color:var(--gold);transform:translateY(-2px)}
+.wiki-gallery11 .g11-frame{
+  display:block;
+  width:100%;
+  overflow:hidden;
+  background:linear-gradient(135deg,#20372d,#0d1714);
+  border-radius:0!important;
+}
+.wiki-gallery11 .g11-card-img{
+  width:100%!important;
+  height:auto!important;
+  aspect-ratio:auto!important;
+  max-height:none!important;
+  object-fit:contain!important;
+  display:block;
+  opacity:0;
+  transform:scale(1.025);
+  transition:opacity .35s ease,transform .5s ease,filter .25s ease;
+}
+.wiki-gallery11 .g11-card.loaded .g11-card-img{opacity:1;transform:scale(1)}
+.wiki-gallery11 .g11-card-body{padding:10px 11px 12px}
+.wiki-gallery11 .g11-label{
+  display:-webkit-box!important;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+  white-space:normal!important;
+  line-height:1.25;
+  font-size:.9rem;
+  margin-bottom:8px;
+}
+.wiki-gallery11 .g11-open-btn{
+  width:100%;
+  border-radius:12px;
+  background:#1e3b31;
+  border:1px solid #496f5d;
+}
+.wiki-gallery11.g11-blur-on .g11-card-img{filter:blur(14px) saturate(.75)}
+.wiki-gallery11 .g11-toolbar{
+  display:grid!important;
+  grid-template-columns:1fr 1fr;
+  gap:8px!important;
+}
+.wiki-gallery11 .g11-search{grid-column:1/-1}
+.wiki-gallery11 .g11-blur-btn{min-height:44px}
+.g11-sheet{
+  width:min(430px,calc(100vw - 24px));
+  max-height:82vh;
+  overflow:auto;
+  background:#10251f;
+  color:var(--ink);
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:16px;
+}
+.g11-sheet::backdrop{background:#000a;backdrop-filter:blur(5px)}
+.g11-sheet-close{float:right;font-size:1.4rem}
+.g11-sheet-img{width:100%;max-height:42vh;object-fit:contain;border-radius:14px;margin:8px 0 12px}
+.g11-sheet-actions{display:grid;gap:8px;margin-top:12px}
+.g11-sheet-btn{width:100%}
+.g11-related{display:flex;flex-wrap:wrap;gap:6px}
+.g11-related h4{width:100%}
+@media(min-width:760px){
+  .wiki-gallery11 .g11-grid{column-count:3}
+}
+@media(min-width:1180px){
+  .wiki-gallery11 .g11-grid{column-count:4}
+}

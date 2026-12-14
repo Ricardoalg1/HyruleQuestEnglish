@@ -244,7 +244,7 @@ $('galleryTab').onclick=async()=>{
  if(!galleryHandle){
   els.gallery.textContent='Cargando galería…';
   try{
-   const {mountGallery}=await import('/wiki-gallery11.mjs?v=1036.1');
+   const {mountGallery}=await import('/wiki-gallery11.mjs?v=1036.2');
    galleryHandle=mountGallery(els.gallery,{api,offline,openArticle:slug=>openArticle(slug),catalog});
   }catch(e){
    els.gallery.textContent='No se pudo iniciar la galería: '+e.message;

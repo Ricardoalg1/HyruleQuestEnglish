@@ -34,12 +34,16 @@
       <label><input id="offlineOnly" type="checkbox"> Solo offline</label>
     </div>
 
-    <div class="bulk">
-      <button id="downloadFilter" type="button">Descargar artículos visibles</button>
-      <button id="pauseDownload" type="button" disabled>Pausar</button>
-      <progress id="bulkProgress" value="0" max="1" hidden></progress>
-      <small id="bulkStatus"></small>
-    </div>
+    <details class="offline-tools">
+      <summary>Descargas offline</summary>
+      <p>No necesitas descargar nada para leer mientras estés conectado.</p>
+      <div class="bulk">
+        <button id="downloadFilter" type="button">Guardar artículos visibles offline</button>
+        <button id="pauseDownload" type="button" disabled>Pausar</button>
+        <progress id="bulkProgress" value="0" max="1" hidden></progress>
+        <small id="bulkStatus"></small>
+      </div>
+    </details>
 
     <nav id="wikiTree" aria-label="Índice de artículos"></nav>
   </aside>
@@ -56,6 +60,8 @@
       <p>Busca por nombre, categoría o juego. Los artículos descargados se conservan en este dispositivo y pueden abrirse sin conexión.</p>
       <div id="catalogStats" class="stats"></div>
     </section>
+
+    <section id="articleCatalog" class="article-catalog"></section>
 
     <article id="articleView" class="article-view" hidden>
       <div class="article-head">

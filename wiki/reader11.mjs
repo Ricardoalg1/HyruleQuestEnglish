@@ -310,12 +310,78 @@ function renderBlock(value,parent,depth=0,context='',interactive=true){
  if(text){renderTextBlock('p',text,parent,text,undefined,interactive);return}
  for(const [k,v] of Object.entries(value)){if(['slug','source_url','license','content_hash','approved','body_path','body_sha256','license_evidence','license_links','history_links','original_file'].includes(k))continue;if(v&&typeof v==='object')renderBlock(v,parent,depth+1,context,interactive)}
 }
+
+function slugId11(text){return 'sec-'+String(text||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80)}
+function splitArticleContent11(content,title){
+ const clean=(content||[]).filter(v=>!(v?.type==='source')&&!isTechnicalWikiText(textOf(v)));
+ const titleIndex=clean.findIndex(v=>/heading|title|section/i.test(String(v?.type||''))&&textOf(v).trim().toLowerCase()===String(title||'').trim().toLowerCase());
+ if(titleIndex<0)return {infobox:[],main:clean};
+ const metaHead=/^(main appearance\(s\)|appearance\(s\)|race|gender|era\(s\)|use\(s\)|type|location|owner|cost|price|stock|model|game|games|species|affiliation|occupation)$/i;
+ const sectionHead=/^(biography|location and uses|trivia|nomenclature|gallery|see also|references|history|overview|description|gameplay|breath of the wild|tears of the kingdom|ocarina of time|major.?s mask|twilight princess|skyward sword|the adventure of link)$/i;
+ let end=titleIndex+1,seenField=false,fieldOpen=false,seenValue=false;
+ for(let i=titleIndex+1;i<clean.length;i++){
+  const v=clean[i],type=String(v?.type||'').toLowerCase(),text=textOf(v).trim();
+  if(/heading|title|section/.test(type)){
+   if(sectionHead.test(text))break;
+   if(metaHead.test(text)){seenField=true;fieldOpen=true;seenValue=false;end=i+1;continue}
+   if(seenField)break;
+   end=i+1;continue;
+  }
+  if(/figure|image|gallery|media/.test(type)){end=i+1;continue}
+  if(/list/.test(type)){end=i+1;fieldOpen=false;seenValue=true;continue}
+  if(type==='paragraph'||type==='text'||type==='description'||type==='note'||!type){
+   if(!text){end=i+1;continue}
+   if(!seenField){end=i+1;continue}
+   if(fieldOpen&&!seenValue){end=i+1;seenValue=true;fieldOpen=false;continue}
+   break;
+  }
+  end=i+1;
+ }
+ const infobox=clean.slice(titleIndex,end);
+ const main=[...clean.slice(0,titleIndex),...clean.slice(end)];
+ return {infobox,main};
+}
+function buildContents11(blocks,parent){
+ const headings=blocks.filter(v=>/heading|title|section/i.test(String(v?.type||''))).map(v=>textOf(v).trim()).filter(t=>t&&!/^References$/i.test(t));
+ if(!headings.length)return;
+ const toc=node('details',null,parent,'article-toc11');toc.open=true;
+ const sum=node('summary','Contents',toc);sum.setAttribute('role','button');
+ const list=node('ol',null,toc);
+ const seen=new Map();
+ for(const h of headings){
+  const base=slugId11(h)||'section',n=(seen.get(base)||0)+1;seen.set(base,n);const id=n===1?base:base+'-'+n;
+  const li=node('li',null,list);const a=node('a',h,li);a.href='#'+id;a.dataset.target=id;
+ }
+}
+function assignHeadingIds11(parent){
+ const seen=new Map();
+ for(const h of parent.querySelectorAll('h2,h3,h4')){
+  const base=slugId11(h.textContent)||'section',n=(seen.get(base)||0)+1;seen.set(base,n);h.id=n===1?base:base+'-'+n;
+ }
+}
 function renderArticleData(data,meta){
  els.body.replaceChildren();
  const content=Array.isArray(data?.content)?data.content:(data?.content?[data.content]:[]);
- if(content.length)renderBlock(content,els.body,0,data?.title||'');
- else{const fallback=data?.body??data?.sections??data?.paragraphs??data?.text;if(fallback)renderBlock(fallback,els.body,0,data?.title||'');else node('p','El artículo no contiene bloques de texto compatibles.',els.body)}
-
+ if(content.length){
+  const split=splitArticleContent11(content,data?.title||meta?.title||'');
+  const layout=node('div',null,els.body,'article-content-layout11');
+  const main=node('div',null,layout,'article-main11');
+  if(split.infobox.length){
+   const aside=node('aside',null,layout,'article-infobox11');
+   const head=node('div',data?.title||meta?.title||'Article',aside,'article-infobox-title11');
+   renderBlock(split.infobox,aside,0,data?.title||meta?.title||'',true);
+  }
+  buildContents11(split.main,main);
+  renderBlock(split.main,main,0,data?.title||meta?.title||'');
+  assignHeadingIds11(main);
+  for(const a of main.querySelectorAll('.article-toc11 a')){
+   a.onclick=e=>{e.preventDefault();document.getElementById(a.dataset.target)?.scrollIntoView({behavior:'smooth',block:'start'})};
+  }
+ }else{
+  const fallback=data?.body??data?.sections??data?.paragraphs??data?.text;
+  if(fallback)renderBlock(fallback,els.body,0,data?.title||'');
+  else node('p','El artículo no contiene bloques de texto compatibles.',els.body)
+ }
 }
 async function getArticle(meta){
  const local=await offline.read(meta.slug);if(local)return {data:local,offline:true};

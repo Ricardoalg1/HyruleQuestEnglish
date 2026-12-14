@@ -30,6 +30,9 @@ export function mountGallery(root,{api,offline,openArticle,catalog=[]}){
  const style=node('style',[
  'dialog.g11-portal{position:fixed!important;inset:auto!important;top:50%!important;left:50%!important;transform:translate(-50%,-50%)!important;margin:0!important;width:min(760px,calc(100vw - 26px));max-width:calc(100vw - 26px);max-height:86dvh;overflow:auto;box-sizing:border-box;border:1px solid #bba06c;border-radius:20px;padding:14px 18px 18px;background:#10251f;color:#f5ebd5;box-shadow:0 25px 80px #000a;z-index:2147483647}',
  'dialog.g11-portal::backdrop{background:#000b;backdrop-filter:blur(10px)}',
+ 'dialog.g11-portal.g11-light{background:#fff6df;color:#2c3025;border-color:#bdac80}',
+ 'dialog.g11-portal.g11-light .g11-portal-picture{background:#eee1bf}',
+ 'dialog.g11-portal.g11-light .g11-portal-meta{color:#605c50}',
  '.g11-portal-top{display:flex;justify-content:flex-end}',
  '.g11-portal-close{width:40px;height:40px;border:1px solid #668373;border-radius:12px;background:#244435;color:#fff;font-size:24px;cursor:pointer}',
  '.g11-portal-picture{display:flex;align-items:center;justify-content:center;min-height:80px;max-height:57dvh;background:#19332a;border-radius:12px;overflow:hidden}',
@@ -95,13 +98,14 @@ export function mountGallery(root,{api,offline,openArticle,catalog=[]}){
     downloaded.add(a.sha256);save.hidden=true;details.textContent='Guardada offline';
    }catch(e){details.textContent='No se pudo guardar: '+e.message}finally{save.disabled=false}
   };
+  modal.classList.toggle('g11-light',doc.documentElement.classList.contains('theme-light11'));
   if(!modal.open)modal.showModal();
   resource(a).then(result=>{if(id!==requestId)return;large.src=result.url;large.style.width=result.width+'px';large.style.height='auto'}).catch(()=>{if(id===requestId)details.textContent='Imagen no disponible'});
   api.relationsForAsset(a.sha256,signal,60).then(rels=>{
    if(id!==requestId)return;
    const slug=matchArticle(rels,a);goto.disabled=!slug;
    goto.textContent=slug?'Ir al artículo':'Sin artículo relacionado';
-   goto.onclick=()=>{if(slug){modal.close();openArticle(slug)}};
+   goto.onclick=()=>{if(slug){modal.close();try{window.frameElement?.scrollIntoView({behavior:'smooth',block:'start'})}catch{}openArticle(slug)}};
    if(slug)goto.title=articleMap.get(slug)?.title||slug;
   }).catch(()=>{if(id===requestId){goto.disabled=true;goto.textContent='Sin artículo relacionado'}});
  }

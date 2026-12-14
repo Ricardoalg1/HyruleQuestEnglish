@@ -1,5 +1,3 @@
-import * as THREE from '/vendor112/three.module.js';
-
 export function mountGallery(root,{api,offline,openArticle,catalog=[]}){
  const d=root.ownerDocument;
  const controller=new AbortController(),signal=controller.signal;
@@ -36,9 +34,10 @@ export function mountGallery(root,{api,offline,openArticle,catalog=[]}){
 
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let renderer=null,scene=null,camera=null,points=null,raf=0,last=0;
- function mountThree(){
+ async function mountThree(){
   if(reduced)return;
   try{
+   const THREE=await import('/vendor112/three.module.js?v=1036.1');
    renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:false,powerPreference:'low-power'});
    renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
    scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(55,1,.1,100);camera.position.z=8;
@@ -52,7 +51,7 @@ export function mountGallery(root,{api,offline,openArticle,catalog=[]}){
    const tick=t=>{if(document.hidden){raf=requestAnimationFrame(tick);return}if(t-last>34){last=t;points.rotation.y+=.0009;points.rotation.x=Math.sin(t*.00015)*.08;renderer.render(scene,camera)}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick);
   }catch{}
  }
- mountThree();
+ void mountThree();
 
  async function cachedBlob(a){
   const row=await offline.get('assets',a.sha256);

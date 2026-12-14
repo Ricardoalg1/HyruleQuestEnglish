@@ -176,3 +176,27 @@ start('home');status(localFile?tr('Edición local · 156 palabras','Local editio
 let cv=$('motes'),pc=cv.getContext('2d'),motes=[],cw=0,ch=0;function resize(){let d=Math.min(devicePixelRatio||1,1.5);cw=innerWidth;ch=innerHeight;cv.width=cw*d;cv.height=ch*d;pc?.setTransform(d,0,0,d,0,0);motes=Array.from({length:Math.max(35,Math.min(90,Math.floor(cw/10)))},(_,i)=>({x:Math.random()*cw,y:Math.random()*ch,r:1.2+Math.random()*2.2,v:.32+Math.random()*.65,a:.45+Math.random()*.4,t:i%3}))}resize();addEventListener('resize',resize);function animate(t){if(pc&&!document.hidden&&!document.body.classList.contains('reduce')&&settings.particles){pc.clearRect(0,0,cw,ch);const style=document.body.dataset.particles105||'snow';for(let m of motes){m.y+=style==='snow'?m.v:style==='aura'?-m.v*.3:-m.v;m.x+=Math.sin(t*.001+m.y*.013)*(style==='aura'?.65:.34);if(m.y< -12){m.y=ch+10;m.x=Math.random()*cw}if(m.y>ch+12){m.y=-10;m.x=Math.random()*cw}pc.beginPath();pc.shadowBlur=style==='aura'?15:7;pc.shadowColor=style==='snow'?'#f5fbff':style==='sparkle'?'#ffdd77':'#7fe3cb';pc.fillStyle=style==='snow'?'rgba(235,248,255,'+m.a*.8+')':style==='sparkle'?'rgba(255,219,118,'+m.a+')':'rgba(108,220,193,'+m.a*.32+')';if(style==='sparkle'){let r=m.r*1.8;pc.moveTo(m.x,m.y-r);pc.lineTo(m.x+r*.35,m.y-r*.35);pc.lineTo(m.x+r,m.y);pc.lineTo(m.x+r*.35,m.y+r*.35);pc.lineTo(m.x,m.y+r);pc.lineTo(m.x-r*.35,m.y+r*.35);pc.lineTo(m.x-r,m.y);pc.lineTo(m.x-r*.35,m.y-r*.35);pc.closePath()}else pc.arc(m.x,m.y,m.r*(style==='aura'?2.5:1),0,Math.PI*2);pc.fill()}}requestAnimationFrame(animate)}requestAnimationFrame(animate);
 
 window.HYRULE_WORD_LOOKUP11={open:(term,context='')=>lookup(term,context)};
+
+;(()=>{
+ if(window.HYRULE_MOBILE_DOCK_1036)return;
+ window.HYRULE_MOBILE_DOCK_1036=true;
+ const mobile=()=>matchMedia('(max-width:760px)').matches;
+ const dock=()=>document.querySelector('.top-actions95');
+ document.addEventListener('pointerup',e=>{
+  if(!mobile())return;
+  const b=e.target.closest('.top95 button');
+  if(!b)return;
+  b.classList.remove('dock-pop95');
+  void b.offsetWidth;
+  b.classList.add('dock-pop95');
+  setTimeout(()=>b.classList.remove('dock-pop95'),420);
+  requestAnimationFrame(()=>b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'}));
+ },{passive:true});
+ const syncKeyboard=()=>{
+  const a=document.activeElement;
+  const open=mobile()&&!!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
+  document.body.classList.toggle('keyboard-open95',open);
+ };
+ document.addEventListener('focusin',syncKeyboard);
+ document.addEventListener('focusout',()=>setTimeout(syncKeyboard,80));
+})();

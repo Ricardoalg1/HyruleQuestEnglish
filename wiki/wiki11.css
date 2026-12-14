@@ -190,3 +190,66 @@
 @media(min-width:760px){
   .article-media-grid11{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* v10.36.3 article UX */
+.article-open11 .wiki-side{display:none!important}
+.article-open11 .wiki-shell{grid-template-columns:1fr!important}
+.article-open11 .wiki-main{padding-left:clamp(12px,3vw,34px)!important;padding-right:clamp(12px,3vw,34px)!important}
+.article-open11 .article-view{max-width:1180px!important}
+.article-download-icon11{
+  width:46px!important;height:46px!important;min-width:46px!important;
+  display:grid!important;place-items:center!important;padding:0!important;border-radius:14px!important
+}
+.article-download-icon11 svg,.section-download11 svg{width:22px;height:22px}
+.section-download11{
+  flex:0 0 34px!important;width:34px!important;height:34px!important;min-width:34px!important;
+  display:grid!important;place-items:center!important;padding:0!important;border-radius:10px!important;
+  background:#1a3028!important;border:1px solid #496f5d!important;color:var(--gold)!important
+}
+.catalog-group>summary,.wiki-tree-group>summary{cursor:pointer}
+.summary-label11{flex:1;min-width:0}
+.catalog-group>summary::after,.wiki-tree-group>summary::after{display:none!important}
+
+.article-loading11{
+  position:fixed;inset:0;z-index:9999;
+  display:grid;place-content:center;justify-items:center;gap:10px;
+  background:rgba(5,15,12,.72);
+  backdrop-filter:blur(9px);
+  color:#f4ead3;text-align:center
+}
+.article-loading11[hidden]{display:none!important}
+.article-loading11 small{color:#b9c6bd}
+.article-spinner11{
+  width:44px;height:44px;border-radius:50%;
+  border:3px solid #d8b86a33;border-top-color:#d8b86a;
+  animation:articleSpin11 .8s linear infinite
+}
+@keyframes articleSpin11{to{transform:rotate(360deg)}}
+
+.download-dialog11{
+  width:min(520px,calc(100vw - 28px));
+  border:0!important;padding:0!important;border-radius:22px!important;
+  background:transparent!important;color:var(--ink)!important
+}
+.download-dialog11::backdrop{background:#000b;backdrop-filter:blur(8px)}
+.download-card11{
+  background:linear-gradient(180deg,#173128,#10241e);
+  border:1px solid #4b6e5d;border-radius:22px;padding:20px;
+  box-shadow:0 24px 70px #0008
+}
+.download-head11{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.download-head11 h3{margin:0;color:var(--gold);font-size:1.35rem}
+.download-close11{width:38px;height:38px;padding:0;border-radius:12px}
+.download-copy11{color:var(--muted);line-height:1.5}
+.download-progress11{width:100%;height:10px;accent-color:var(--gold);margin:8px 0 14px}
+.download-actions11{display:flex;justify-content:flex-end;gap:10px}
+.download-actions11 button{min-width:110px}
+
+.article-body.references-mode11 .word11{all:unset}
+
+@media(max-width:780px){
+  .article-open11 .wiki-main{padding:8px!important}
+  .article-open11 .view-tabs{position:sticky;top:0;z-index:20;background:#0d1714e8;backdrop-filter:blur(10px);padding:8px 0}
+  .article-view{border-radius:14px!important}
+  .download-actions11{display:grid;grid-template-columns:1fr 1fr}
+}

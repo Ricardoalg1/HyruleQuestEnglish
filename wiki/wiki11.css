@@ -120,3 +120,73 @@
 @media(min-width:1180px){
   .wiki-gallery11 .g11-grid{column-count:4}
 }
+
+/* v10.36 article media */
+.article-media11{
+  margin:24px 0 8px;
+  padding-top:18px;
+  border-top:1px solid var(--line);
+}
+.article-media-head11{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:12px;
+}
+.article-media-head11 h3{margin:0;color:var(--gold)}
+.article-media-head11 small{color:var(--muted)}
+.article-media-grid11{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+.article-media-card11{
+  position:relative;
+  padding:0;
+  overflow:hidden;
+  border-radius:16px;
+  background:#13241e;
+  border:1px solid #4b6e5d;
+  aspect-ratio:4/3;
+}
+.article-media-card11 img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  transition:transform .35s ease,filter .25s ease;
+}
+.article-media-card11:hover img{transform:scale(1.035)}
+.article-media-label11{
+  position:absolute;
+  inset:auto 8px 8px 8px;
+  padding:6px 8px;
+  border-radius:10px;
+  background:#09130fbb;
+  color:#fff;
+  font-size:.78rem;
+  line-height:1.2;
+  backdrop-filter:blur(8px);
+}
+.article-image-dialog11{
+  width:min(860px,94vw);
+  max-height:90vh;
+  overflow:auto;
+  background:#0d1714;
+  color:var(--ink);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:16px;
+}
+.article-image-dialog11::backdrop{background:#000b;backdrop-filter:blur(4px)}
+.article-image-dialog11 img{
+  display:block;
+  width:100%;
+  max-height:75vh;
+  object-fit:contain;
+  border-radius:12px;
+}
+@media(min-width:760px){
+  .article-media-grid11{grid-template-columns:repeat(3,minmax(0,1fr))}
+}

@@ -1,98 +1,134 @@
-/* Gallery v11: approved assets, shared offline repository, progressive rendering. */
-export function mountGallery(root,{api,offline,openArticle,manifest}){
- const d=root.ownerDocument, controller=new AbortController(), signal=controller.signal;
- const node=(tag,text,parent)=>{const n=d.createElement(tag);if(text!=null)n.textContent=text;if(parent)parent.append(n);return n};
- const button=(text,fn,parent)=>{const b=node('button',text,parent);b.type='button';b.onclick=fn;return b};
+import * as THREE from '/vendor112/three.module.js';
+
+export function mountGallery(root,{api,offline,openArticle,catalog=[]}){
+ const d=root.ownerDocument;
+ const controller=new AbortController(),signal=controller.signal;
+ const objectURLs=new Set();
+ const articleMap=new Map(catalog.map(a=>[a.slug,a]));
+ const node=(tag,text,parent,cls)=>{const n=d.createElement(tag);if(text!=null)n.textContent=String(text);if(cls)n.className=cls;if(parent)parent.append(n);return n};
+ const button=(text,fn,parent,cls)=>{const b=node('button',text,parent,cls);b.type='button';b.onclick=fn;return b};
  root.replaceChildren();root.classList.add('wiki-gallery11');
- const style=node('style',null,root);style.textContent='.wiki-gallery11 .g11-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}.wiki-gallery11 .g11-card{display:block;width:100%;overflow:hidden;border:1px solid #a68d594d;border-radius:12px;background:transparent;color:inherit;text-align:left;padding:8px}.wiki-gallery11 .g11-card img{width:100%;aspect-ratio:4/3;object-fit:contain;border-radius:8px;background:#7771;transition:transform .25s,opacity .25s}.wiki-gallery11 .g11-card:hover img{transform:scale(1.04)}.wiki-gallery11 .g11-card span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wiki-gallery11 .g11-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.wiki-gallery11 dialog{max-width:min(720px,92vw);max-height:85vh;overflow:auto;background:#20382e;color:#f4e6c7;border:1px solid #a68d59;border-radius:16px;padding:20px}.wiki-gallery11 dialog img{max-width:100%;max-height:48vh;display:block;margin:auto;object-fit:contain}.wiki-gallery11 dialog::backdrop{background:#0009}.wiki-gallery11 dialog a,.wiki-gallery11 dialog button{margin:5px}.wiki-gallery11 .g11-grid button:focus-visible{outline:2px solid #d4b779}@media(prefers-reduced-motion:reduce){.wiki-gallery11 *{transition:none!important;animation:none!important}}';
- node('h2','Galería de Hyrule',root);
- const tools=node('div',null,root);tools.className='g11-toolbar';
- const search=node('input',null,tools);search.type='search';search.placeholder='Buscar imágenes o artículos';search.setAttribute('aria-label','Buscar imágenes');
- const category=node('select',null,tools);category.setAttribute('aria-label','Categoría');
- const game=node('select',null,tools);game.setAttribute('aria-label','Videojuego');
- const local=node('label',null,tools);const only=node('input',null,local);only.type='checkbox';local.append(' Solo descargadas');
- const status=node('p','Cargando catálogo…',root);status.setAttribute('role','status');
- const progress=node('progress',null,root);progress.hidden=true;
- const grid=node('div',null,root);grid.className='g11-grid';
- const more=button('Mostrar más',()=>appendPage(),root);more.hidden=true;
- const dlg=node('dialog',null,root);const urls=new Set();let modalURL=null,observer=null,filtered=[],visible=0,entries=[],saved=new Set(),downloadController=null,disposed=false,revision=0;
- const urlFor=blob=>{const url=URL.createObjectURL(blob);urls.add(url);return url};
- const release=url=>{if(url){URL.revokeObjectURL(url);urls.delete(url)}};
- dlg.addEventListener('close',()=>{release(modalURL);modalURL=null});
- dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
- const label=x=>x.links.find(l=>l.alt)?.alt||x.links[0]?.article.title||'Imagen';
- async function blobFor(x,network=true,s=signal){
-  const cached=await offline.get('assets',x.sha256);
-  if(cached?.hash===x.sha256&&cached.blob instanceof Blob)return cached.blob;
-  if(!network||!navigator.onLine)throw Error('Imagen no descargada');
-  const blob=await api.object(x.object_path,s);
-  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())),v=>v.toString(16).padStart(2,'0')).join('');
-  if(hash!==x.sha256)throw Error('Integridad incorrecta');
-  return blob;
- }
- async function save(x){
-  const blob=await blobFor(x);await offline.put('assets',x.sha256,{blob,hash:x.sha256,meta:x});
-  saved.add(x.sha256);status.textContent='Imagen guardada en este dispositivo';return blob;
- }
- async function show(x){
-  release(modalURL);modalURL=null;dlg.replaceChildren();
-  const title=node('h3',label(x),dlg);title.id='gallery11-title';dlg.setAttribute('aria-labelledby',title.id);
-  button('Cerrar',()=>dlg.close(),dlg);
-  const im=node('img',null,dlg);im.alt=label(x);
-  const msg=node('p',saved.has(x.sha256)?'Disponible sin conexión':'Imagen de la Wiki',dlg);
-  const first=x.links[0]?.article;
-  node('p',first?.summary||'No hay una descripción específica disponible.',dlg);
-  button('Guardar imagen offline',async()=>{try{await save(x);msg.textContent='Guardada sin conexión'}catch(e){msg.textContent=e.message}},dlg);
-  node('h4','Artículos relacionados',dlg);
-  for(const l of x.links){const b=button(l.article.title,()=>{dlg.close();openArticle(l.article.slug)},dlg);b.title=l.article.category||''}
-  if(!dlg.open)dlg.showModal();
-  try{const blob=await blobFor(x);if(dlg.open&&im.isConnected&&!disposed){modalURL=urlFor(blob);im.src=modalURL}}catch(e){if(im.isConnected)msg.textContent=e.message}
- }
- function appendPage(){
-  const end=Math.min(visible+48,filtered.length);
-  for(;visible<end;visible++){
-   const x=filtered[visible],card=button('',()=>show(x),grid);card.className='g11-card';
-   const im=node('img',null,card);im.alt=label(x);im.loading='lazy';im.decoding='async';
-   node('span',label(x),card);node('small',x.links[0]?.article.category||'Imagen',card);
-   const rev=revision;const load=async()=>{try{const blob=await blobFor(x);if(!disposed&&rev===revision&&im.isConnected)im.src=urlFor(blob)}catch{if(im.isConnected)im.alt=label(x)+' · no disponible'}};
-   if(observer){im._galleryLoad=load;observer.observe(im)}else load();
-  }
-  more.hidden=visible>=filtered.length;status.textContent=visible+' de '+filtered.length+' imágenes';
- }
- function filter(){
-  revision++;observer?.disconnect();for(const u of [...urls])if(u!==modalURL)release(u);
-  grid.replaceChildren();visible=0;const q=search.value.trim().toLowerCase();
-  filtered=entries.filter(x=>(!only.checked||saved.has(x.sha256))&&x.links.some(l=>(!category.value||l.article.category===category.value)&&(!game.value||(l.article.games||[]).includes(game.value))&&(!q||[l.alt,l.article.title,l.article.summary].join(' ').toLowerCase().includes(q))));
-  appendPage();
- }
- if('IntersectionObserver'in globalThis)observer=new IntersectionObserver(items=>{for(const item of items)if(item.isIntersecting){observer.unobserve(item.target);item.target._galleryLoad?.()}},{rootMargin:'200px'});
- let timer;search.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(filter,180)});
- for(const field of [category,game,only])field.addEventListener('change',filter);
- const download=button('Descargar imágenes del filtro',async()=>{
-  if(downloadController||!filtered.length)return;
-  const items=filtered.slice(),bytes=items.reduce((n,x)=>n+Number(x.bytes||0),0);
-  if(!confirm('Guardar '+items.length+' imágenes ('+(bytes/1e6).toFixed(1)+' MB) en este dispositivo?'))return;
-  downloadController=new AbortController();download.disabled=true;progress.hidden=false;
-  try{await offline.persist();await offline.download({articles:[],assets:items,fetchObject:(p,s)=>api.object(p,s),signal:downloadController.signal,onProgress:p=>{progress.max=p.total;progress.value=p.completed;status.textContent='Descarga '+p.completed+'/'+p.total}});status.textContent='Descarga completa'}catch(e){status.textContent=e.name==='AbortError'?'Descarga pausada':e.message}finally{downloadController=null;download.disabled=false;saved=new Set(await offline.keys('assets'));if(!disposed)filter()}
- },tools);
- button('Pausar',()=>downloadController?.abort(),tools);
- const ready=(async()=>{
+
+ const visual=node('div',null,root,'g11-visual');
+ const canvas=node('canvas',null,visual,'g11-canvas');
+ const content=node('div',null,root,'g11-content');
+ node('h2','Galería de Hyrule',content);
+ node('p','Las imágenes se cargan progresivamente al acercarse a tu pantalla. No necesitas descargar la galería completa.',content,'g11-intro');
+
+ const tools=node('div',null,content,'g11-toolbar');
+ const search=node('input',null,tools);search.type='search';search.placeholder='Buscar por archivo o fuente…';search.autocomplete='off';
+ const mime=node('select',null,tools);mime.append(new Option('Todas las imágenes',''),new Option('WebP','image/webp'),new Option('PNG','image/png'),new Option('JPEG','image/jpeg'));
+ const offlineOnly=node('label',null,tools,'g11-check');const ck=node('input',null,offlineOnly);ck.type='checkbox';offlineOnly.append(' Solo descargadas');
+ const status=node('div','Cargando galería…',content,'g11-status');
+ const grid=node('div',null,content,'g11-grid');
+ const sentinel=node('div','',content,'g11-sentinel');
+
+ const dialog=node('dialog',null,content,'g11-dialog');
+ const close=button('×',()=>dialog.close(),dialog,'g11-close');close.setAttribute('aria-label','Cerrar');
+ const dialogTitle=node('h3','',dialog);
+ const dialogImg=node('img',null,dialog);dialogImg.alt='';
+ const dialogMeta=node('p','',dialog,'g11-meta');
+ const related=node('div',null,dialog,'g11-related');
+ const dialogActions=node('div',null,dialog,'g11-actions');
+
+ let assets=[],filtered=[],rendered=0,offlineKeys=new Set(),loadObserver=null,moreObserver=null,currentAsset=null;
+ const BATCH=36;
+
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let renderer=null,scene=null,camera=null,points=null,raf=0,last=0;
+ function mountThree(){
+  if(reduced)return;
   try{
-   let data=manifest;
-   if(!data){
-    try{data={articles:await api.catalog(signal),assets:await api.assets(signal),relations:await api.relations(signal)};await offline.put('catalog','gallery11',data)}
-    catch(e){data=await offline.get('catalog','gallery11');if(!data)throw e}
-   }else await offline.put('catalog','gallery11',data);
-   if(disposed)return;
-   const arts=new Map(data.articles.map(a=>[a.slug,a])),assets=new Map(data.assets.map(a=>[a.sha256,{...a,links:[]}]));
-   for(const r of data.relations){const x=assets.get(r.sha256),a=arts.get(r.slug);if(x&&a)x.links.push({article:a,alt:r.alt||''})}
-   entries=[...assets.values()].filter(x=>x.links.length);
-   saved=new Set(await offline.keys('assets'));
-   function options(select,values,first){const o=node('option',first,select);o.value='';for(const v of [...new Set(values.filter(Boolean))].sort()){const opt=node('option',v,select);opt.value=v}}
-   options(category,data.articles.map(a=>a.category),'Todas las categorías');
-   options(game,data.articles.flatMap(a=>a.games||[]),'Todos los juegos');
-   filter();
-  }catch(e){if(!disposed)status.textContent='Galería no disponible: '+e.message}
+   renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:false,powerPreference:'low-power'});
+   renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
+   scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(55,1,.1,100);camera.position.z=8;
+   const count=120,pos=new Float32Array(count*3);
+   for(let i=0;i<count;i++){pos[i*3]=(Math.random()-.5)*12;pos[i*3+1]=(Math.random()-.5)*9;pos[i*3+2]=(Math.random()-.5)*7}
+   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+   const mat=new THREE.PointsMaterial({size:.055,transparent:true,opacity:.5});
+   points=new THREE.Points(geo,mat);scene.add(points);
+   const resize=()=>{const r=root.getBoundingClientRect(),w=Math.max(1,r.width),h=Math.max(360,innerHeight*.7);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};resize();
+   const ro=new ResizeObserver(resize);ro.observe(root);root._g11Resize=ro;
+   const tick=t=>{if(document.hidden){raf=requestAnimationFrame(tick);return}if(t-last>34){last=t;points.rotation.y+=.0009;points.rotation.x=Math.sin(t*.00015)*.08;renderer.render(scene,camera)}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick);
+  }catch{}
+ }
+ mountThree();
+
+ async function cachedBlob(a){
+  const row=await offline.get('assets',a.sha256);
+  if(row?.blob)return row.blob;
+  if(!navigator.onLine)throw Error('Esta imagen no está descargada.');
+  return api.object(a.object_path,signal);
+ }
+ async function loadCard(card,img,a){
+  if(card.dataset.loaded)return;
+  card.dataset.loaded='1';
+  try{
+   const blob=await cachedBlob(a),url=URL.createObjectURL(blob);objectURLs.add(url);
+   img.onload=()=>{card.classList.add('loaded');img.onload=null};
+   img.src=url;
+  }catch{card.classList.add('failed');img.alt='Imagen no disponible'}
+ }
+ function labelFor(a){
+  const src=(a.source_url||'').split('/').pop();
+  return decodeURIComponent((src||a.object_path.split('/').pop()||'Imagen').replace(/_/g,' '));
+ }
+ function card(a,index){
+  const b=node('button',null,grid,'g11-card g11-reveal');b.type='button';
+  b.style.setProperty('--delay',Math.min(index%12,8)*32+'ms');
+  const frame=node('span',null,b,'g11-frame');
+  const img=node('img',null,frame);img.alt=labelFor(a);img.loading='lazy';
+  node('span',labelFor(a),b,'g11-label');
+  b.onclick=()=>openAsset(a);
+  loadObserver.observe(b);requestAnimationFrame(()=>b.classList.add('visible'));
+ }
+ function renderMore(){
+  if(rendered>=filtered.length)return;
+  const end=Math.min(rendered+BATCH,filtered.length);
+  for(let i=rendered;i<end;i++)card(filtered[i],i);
+  rendered=end;status.textContent=filtered.length+' imágenes · '+rendered+' preparadas';
+ }
+ function apply(){
+  const q=search.value.trim().toLowerCase(),m=mime.value;
+  filtered=assets.filter(a=>(!m||a.mime===m)&&(!ck.checked||offlineKeys.has(a.sha256))&&(!q||[a.object_path,a.source_url].join(' ').toLowerCase().includes(q)));
+  rendered=0;grid.replaceChildren();renderMore();
+  status.textContent=filtered.length+' imágenes';
+ }
+ async function openAsset(a){
+  currentAsset=a;dialogTitle.textContent=labelFor(a);dialogMeta.textContent='Cargando imagen y artículos relacionados…';related.replaceChildren();dialogActions.replaceChildren();
+  try{
+   const blob=await cachedBlob(a),url=URL.createObjectURL(blob);objectURLs.add(url);dialogImg.src=url;dialogImg.alt=labelFor(a);
+   const rels=await api.relationsForAsset(a.sha256,signal,80);
+   const alts=[...new Set(rels.map(r=>r.alt).filter(Boolean))];dialogMeta.textContent=(alts[0]||labelFor(a))+' · '+Math.round(Number(a.bytes||0)/1024)+' KB';
+   if(rels.length){
+    node('h4','Artículos relacionados',related);
+    for(const r of rels){const meta=articleMap.get(r.slug);button(meta?.title||r.slug,()=>{dialog.close();openArticle(r.slug)},related,'g11-related-btn')}
+   }else node('p','Sin artículos relacionados visibles.',related);
+  }catch(e){dialogMeta.textContent='No se pudo cargar: '+e.message}
+  if(!offlineKeys.has(a.sha256))button('Guardar imagen offline',async()=>{
+    try{await offline.download({articles:[],assets:[a],fetchObject:(p,s)=>api.object(p,s),signal});offlineKeys.add(a.sha256);dialogMeta.textContent+=' · Guardada offline'}catch(e){dialogMeta.textContent=e.message}
+  },dialogActions,'g11-save');
+  dialog.showModal();
+ }
+ loadObserver=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){const card=e.target;loadObserver.unobserve(card);const idx=[...grid.children].indexOf(card);const a=filtered[idx];if(a)loadCard(card,card.querySelector('img'),a)}},{rootMargin:'420px 0px'});
+ moreObserver=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))renderMore()},{rootMargin:'700px 0px'});moreObserver.observe(sentinel);
+ search.oninput=apply;mime.onchange=apply;ck.onchange=apply;
+
+ (async()=>{
+  try{
+   const cached=await offline.get('catalog','gallery11-v2');
+   if(cached?.assets?.length)assets=cached.assets;
+   if(!assets.length||navigator.onLine){
+    try{assets=await api.assets(signal);await offline.put('catalog','gallery11-v2',{assets,at:Date.now()})}catch(e){if(!assets.length)throw e}
+   }
+   offlineKeys=new Set(await offline.keys('assets'));apply();
+  }catch(e){status.textContent='Galería no disponible: '+e.message}
  })();
- return {ready,destroy(){disposed=true;controller.abort();downloadController?.abort();observer?.disconnect();clearTimeout(timer);if(dlg.open)dlg.close();for(const u of urls)URL.revokeObjectURL(u);urls.clear();root.replaceChildren()}};
+
+ return {destroy(){
+  controller.abort();loadObserver?.disconnect();moreObserver?.disconnect();root._g11Resize?.disconnect();cancelAnimationFrame(raf);
+  for(const u of objectURLs)URL.revokeObjectURL(u);
+  try{points?.geometry?.dispose();points?.material?.dispose();renderer?.dispose()}catch{}
+  root.replaceChildren();
+ }};
 }

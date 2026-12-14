@@ -1,6 +1,5 @@
 import {WikiAPI} from '/wiki-api11.mjs';
 import {WikiOffline} from '/wiki-offline11.mjs';
-import {mountGallery} from '/wiki-gallery11.mjs';
 
 const SUPABASE_URL='https://gfuhbsorsvhbilijkixu.supabase.co';
 const SUPABASE_KEY='sb_publishable_ihQdYzbQmVZJra8vuxpFJQ_qoZQP0lp';
@@ -180,7 +179,19 @@ function showArticles(){
  $('articlesTab').classList.add('active');$('galleryTab').classList.remove('active');
 }
 $('articlesTab').onclick=()=>{current=null;const u=new URL(location.href);u.searchParams.delete('article');history.replaceState({},'',u);els.article.hidden=true;els.welcome.hidden=false;els.catalog.hidden=false;els.gallery.hidden=true;$('articlesTab').classList.add('active');$('galleryTab').classList.remove('active');scrollTo({top:0,behavior:'smooth'})};
-$('galleryTab').onclick=async()=>{current=null;els.article.hidden=true;els.welcome.hidden=true;els.catalog.hidden=true;els.gallery.hidden=false;$('galleryTab').classList.add('active');$('articlesTab').classList.remove('active');if(!galleryHandle)galleryHandle=mountGallery(els.gallery,{api,offline,openArticle:slug=>openArticle(slug),catalog})};
+$('galleryTab').onclick=async()=>{
+ current=null;els.article.hidden=true;els.welcome.hidden=true;els.catalog.hidden=true;els.gallery.hidden=false;
+ $('galleryTab').classList.add('active');$('articlesTab').classList.remove('active');
+ if(!galleryHandle){
+  els.gallery.textContent='Cargando galería…';
+  try{
+   const {mountGallery}=await import('/wiki-gallery11.mjs?v=1036.1');
+   galleryHandle=mountGallery(els.gallery,{api,offline,openArticle:slug=>openArticle(slug),catalog});
+  }catch(e){
+   els.gallery.textContent='No se pudo iniciar la galería: '+e.message;
+  }
+ }
+};
 
 async function loadCatalog(force=false){
  els.bulkStatus.textContent='Cargando catálogo…';

@@ -1,0 +1,1 @@
+window.HYRULE_WORDS107=[];

@@ -1,0 +1,16 @@
+/* Hyrule English Quest — responsive landscape, independent of app state. */
+#hyrule-parallax {position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0;background:#243b49;}
+#hyrule-parallax .hyrule-art {position:absolute;inset:-7%;background-image:url('/assets/hyrule-landscape.webp');background-position:50% 50%;background-size:cover;background-repeat:no-repeat;transform:translate3d(var(--hq-x,0px),var(--hq-y,0px),0) scale(1.015);will-change:transform;}
+#hyrule-parallax .hyrule-veil {position:absolute;inset:0;background:linear-gradient(180deg,rgba(30,39,43,.06),rgba(24,38,46,.1) 45%,rgba(13,28,36,.32));}
+body.dark95 #hyrule-parallax .hyrule-veil,.dark95 #hyrule-parallax .hyrule-veil {background:linear-gradient(180deg,rgba(12,21,35,.38),rgba(9,19,27,.55));}
+body.hyrule-parallax-on {background:#243b49;}
+body.hyrule-parallax-on > main {position:relative;z-index:2;}
+body.hyrule-parallax-on > #motes {pointer-events:none;}
+/* The original study surfaces, text, modals, and controls retain their existing styling. */
+body.hyrule-parallax-on header {background:linear-gradient(110deg,rgba(251,235,198,.92),rgba(225,208,161,.81) 55%,rgba(140,173,144,.63));}
+body.hyrule-parallax-on.dark95 header,.dark95 body.hyrule-parallax-on header {background:linear-gradient(110deg,rgba(26,43,37,.94),rgba(38,57,45,.8) 60%,rgba(36,66,61,.64));}
+@media (orientation:portrait) and (max-width:1100px) {
+ #hyrule-parallax .hyrule-art {background-image:url('/assets/hyrule-portrait.webp');background-position:50% 50%;inset:-5%;}
+}
+@media (prefers-reduced-motion:reduce) {#hyrule-parallax .hyrule-art{transform:none;will-change:auto;}}
+.reader-landscape133{opacity:.58}.land-layer-0{background-image:url('/assets/hyrule-landscape.webp');background-position:center 48%}.land-layer-1{background:linear-gradient(180deg,transparent,#f5edd435 65%,#f5edd4bb)}.dark95 .land-layer-1{background:linear-gradient(180deg,transparent,#162b2466 60%,#162b24db)}@media (orientation:portrait) and (max-width:1100px){.land-layer-0{background-image:url('/assets/hyrule-portrait.webp');background-position:center 55%}}@media(prefers-reduced-motion:reduce){.land-layer133{transform:none!important}}

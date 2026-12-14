@@ -1,0 +1,3 @@
+import {TtsSession} from '@mintplex-labs/piper-tts-web';
+let session,queue=Promise.resolve();
+self.onmessage=e=>{let {id,text}=e.data;queue=queue.catch(()=>{}).then(async()=>{try{self.postMessage({id,progress:'Piper'});session||=await TtsSession.create({voiceId:'en_US-hfc_female-medium'});let result=await session.predict(text);self.postMessage({id,result})}catch(e){session=null;self.postMessage({id,error:String(e.message||e)})}})};

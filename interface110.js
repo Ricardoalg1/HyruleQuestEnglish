@@ -1,0 +1,59 @@
+(() => {
+  'use strict';
+  const ns='http://www.w3.org/2000/svg';
+  if(settings.writingAuto===undefined)settings.writingAuto=true;
+  const sword='<svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><path fill="#4c3d89" d="M3 18h3v3H3zM5 16h3v3H5zM7 14h3v3H7z"/><path fill="#71a0dc" d="M5 12h3v2h2v2h2v3h-2v-2H8v-2H6v-1H5z"/><path fill="#e8c878" d="M8 12h3v3H8z"/><path fill="#8eabb9" d="M10 11h2V9h2V7h2V5h2V3h4v4h-2v2h-2v2h-2v2h-2v2h-2v-2h-2z"/><path fill="#ecf9ff" d="M11 11h2V9h2V7h2V5h2V4h2v2h-2v2h-2v2h-2v2h-2v1h-2z"/></svg>';
+  function progressBars(){
+    for(const progress of document.querySelectorAll('#study progress')){
+      if(progress.closest('.sword-progress106'))continue;
+      const wrap=document.createElement('div');wrap.className='sword-progress106';progress.before(wrap);wrap.append(progress);progress.classList.add('native-progress106');
+      const track=document.createElement('div');track.className='progress-track106';track.setAttribute('aria-hidden','true');const fill=document.createElement('div');fill.className='progress-fill106';track.append(fill);wrap.append(track);
+      const tip=document.createElement('span');tip.className='sword-tip106';tip.innerHTML=sword;wrap.append(tip);
+      const update=()=>{let ratio=Math.max(0,Math.min(100,progress.value/(progress.max||1)*100));fill.style.width=ratio+'%';tip.style.left='clamp(10px, '+ratio+'%, calc(100% - 10px))';};
+      new MutationObserver(update).observe(progress,{attributes:true,attributeFilter:['value','max']});update();
+    }
+    for(const meter of document.querySelectorAll('#study .meter')){
+      if(meter.querySelector('.sword-tip106'))continue;const fill=meter.querySelector('span');if(!fill)continue;
+      meter.classList.add('meter-sword106');const tip=document.createElement('i');tip.className='sword-tip106';tip.innerHTML=sword;meter.append(tip);
+      const update=()=>{let ratio=Math.max(0,Math.min(100,parseFloat(fill.style.width)||0));tip.style.left='clamp(10px, '+ratio+'%, calc(100% - 10px))';};
+      new MutationObserver(update).observe(fill,{attributes:true,attributeFilter:['style']});update();
+    }
+  }
+  function fitWriting(input){
+    input.dataset.fitWidth106=String(input.clientWidth);
+    const maxHeight=260,minSize=16;let size=Math.min(40,Math.max(26,input.clientWidth*.075));
+    if(input.value.length>100)size=Math.max(minSize,size*Math.sqrt(100/input.value.length));
+    input.style.height='150px';input.style.fontSize=size+'px';
+    while(input.scrollHeight>maxHeight&&size>minSize){size-=1;input.style.fontSize=size+'px';}
+    input.style.height=Math.min(maxHeight,Math.max(150,input.scrollHeight+3))+'px';input.style.overflowY=input.scrollHeight>maxHeight?'auto':'hidden';
+  }
+  function writing(){
+    if(mode!=='writing'||!state)return;const panel=document.querySelector('.writing-panel106'),input=panel?.querySelector('textarea');if(!input)return;
+    if(!input.dataset.fit106){input.dataset.fit106='1';input.addEventListener('input',()=>fitWriting(input));fitWriting(input);}
+    if(input.dataset.fitWidth106!==String(input.clientWidth))fitWriting(input);
+    if(!input.dataset.focus107){input.dataset.focus107='1';requestAnimationFrame(()=>{if(mode!=='writing'||!input.isConnected||!$('overlay').hidden||document.querySelector('#avatar-menu106'))return;if(!input.disabled){input.focus({preventScroll:true});input.setSelectionRange(input.value.length,input.value.length)}else document.querySelector('#bottom button')?.focus({preventScroll:true});});}
+    const toolbar=document.querySelector('#study .toolbar');if(toolbar&&!toolbar.querySelector('.writing-auto106')){const label=document.createElement('label');label.className='writing-auto106';const toggle=document.createElement('input');toggle.type='checkbox';toggle.checked=settings.writingAuto!==false;toggle.onchange=()=>{settings.writingAuto=toggle.checked;applySettings();const button=document.querySelector('#bottom button');if(button)delete button.dataset.autoClicked;writing()};label.append(toggle,document.createTextNode(tr(' Avanzar al acertar',' Advance on correct answer')));toolbar.append(label);}
+    if(state.answered&&!state.errors.includes(state.ids[state.pos])&&settings.writingAuto!==false){const button=[...document.querySelectorAll('#bottom button')].find(b=>/continuar|continue/i.test(b.textContent));if(button&&!button.dataset.autoClicked){button.dataset.autoClicked='1';const active=state,pos=state.pos;const advance=()=>{if(mode!=='writing'||state!==active||state.pos!==pos||!button.isConnected||settings.writingAuto===false)return;if(!$('overlay').hidden||document.querySelector('#avatar-menu106')){setTimeout(advance,250);return}button.click()};setTimeout(advance,850)}}
+  }
+  function listening(){
+    if(mode!=='listening')return;const panel=document.querySelector('.listening-panel106');if(panel&&state?.answered){const word=current(),correct=!state.errors.includes(state.ids[state.pos]),shown=panel.querySelector('.word');if(shown&&!shown.classList.contains('listening-word107')){shown.classList.add('listening-word107');shown.setAttribute('role','status');const label=document.createElement('small');label.className='listening-label107';label.textContent=correct?tr('✓ Palabra acertada','✓ Correct word'):tr('Palabra a recordar','Word to remember');shown.prepend(label);}if(correct&&word&&state.lastListeningAnswer107?.id!==word.id){state.lastListeningAnswer107={id:word.id,english:word.english,spanish:word.spanish};persist();}}else if(panel&&state?.lastListeningAnswer107&&!panel.querySelector('.listening-previous107')){const previous=state.lastListeningAnswer107,chip=document.createElement('div');chip.className='listening-previous107';const caption=document.createElement('small');caption.textContent=tr('Anterior acertada','Previous correct answer');const word=document.createElement('strong');word.textContent=previous.english;const translation=document.createElement('span');translation.textContent=previous.spanish||'';chip.append(caption,word,translation);panel.prepend(chip);}for(const row of document.querySelectorAll('.listening-panel106 .soundrow9')){const labels=[tr('Reproducir','Play'),tr('Más lento','Slower'),tr('Escuchar frase','Sentence'),tr('Detener','Stop')];for(const button of row.querySelectorAll('.sound9')){if(button.querySelector('.audio-label106'))continue;const label=document.createElement('span');label.className='audio-label106';const description=button.getAttribute('aria-label')||'';label.textContent=/lenta|slow/i.test(description)?labels[1]:/detener|stop/i.test(description)?labels[3]:/frase|sentence/i.test(description)?labels[2]:/diccionario|dictionary/i.test(description)?tr('Diccionario','Dictionary'):labels[0];button.append(label)}}
+  }
+  const baseNext=next;
+  next=function(){const play=mode==='listening'&&state?.answered&&!state.errors.includes(state.ids[state.pos]);baseNext();if(play&&mode==='listening'&&state.pos<state.ids.length){const word=current();if(word)speak(word.english)}};
+  const avatar=$('avatar106');let menu=null;
+  function menuIcon107(label){const paths={download:'M12 3v12m-4-4 4 4 4-4M5 16v5h14v-5',backup:'M6 3h8l4 4v14H6zM14 3v5h5M9 13h6M9 17h6',bank:'M4 4h7l1 2 1-2h7v16h-7l-1 2-1-2H4zM12 6v16',logout:'M9 3H4v18h5M14 8l5 4-5 4M8 12h11',user:'M8 8a4 4 0 1 0 8 0 4 4 0 0 0-8 0ZM4 21v-2a8 8 0 0 1 16 0v2'};const type=/descargar contenido|download offline/i.test(label)?'download':/exportar|export/i.test(label)?'backup':/colección|collection/i.test(label)?'bank':/cerrar sesión|sign out/i.test(label)?'logout':'user';const svg=document.createElementNS(ns,'svg');for(const [key,value] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.7','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',class:'user-menu-icon107'}))svg.setAttribute(key,value);const path=document.createElementNS(ns,'path');path.setAttribute('d',paths[type]);svg.append(path);return svg;}
+
+  function name(){const user=session?.user;const metadata=user?.user_metadata||{};const value=metadata.full_name||metadata.name||metadata.username||user?.email?.split('@')[0];if(value&&profile)store(scope()+':displayName106',String(value).slice(0,80));return String(value||(profile&&load(scope()+':displayName106',''))||tr('Viajero','Traveler'));}
+  function avatarState(){const userName=name(),initials=userName.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();if(avatar.textContent!==initials)avatar.textContent=initials;avatar.title=tr('Cuenta de ','Account for ')+userName;avatar.setAttribute('aria-label',avatar.title);if(menu){const welcome=menu.querySelector('.avatar-welcome106');const text=tr('Hola, ','Hello, ')+userName;if(welcome.textContent!==text)welcome.textContent=text;}}
+  function closeMenu(){menu?.remove();menu=null;avatar.setAttribute('aria-expanded','false');}
+  async function logout(){closeMenu();if(!db){toast(tr('Conéctate para cerrar tu sesión de forma segura','Connect to sign out securely'));return}await flush();const result=await db.auth.signOut({scope:'local'});const currentSession=(await db.auth.getSession()).data.session;if(result.error&&currentSession){toast(result.error.message);return}session=null;profile=null;store('hyrule8:offlineProfile',null);local();HYRULE_SETTINGS105.reset();syncSignal104();avatarState();}
+  function openMenu(){if(menu){closeMenu();return}avatarState();menu=document.createElement('section');menu.id='avatar-menu106';menu.className='avatar-menu106';menu.setAttribute('aria-label',tr('Menú de usuario','User menu'));const welcome=document.createElement('strong');welcome.className='avatar-welcome106';welcome.textContent=tr('Hola, ','Hello, ')+name();menu.append(welcome);const account=document.createElement('small');account.textContent=session?.user?.email||tr('Tu colección y tus descargas','Your collection and downloads');menu.append(account);const add=(label,action,primary=false)=>{const button=document.createElement('button');button.type='button';button.append(menuIcon107(label),document.createTextNode(label.replace(/^↓\s*/,'')));if(primary)button.className='primary';button.onclick=()=>{closeMenu();action()};menu.append(button)};add(tr('↓ Descargar contenido offline','↓ Download offline content'),offlinePack,true);add(tr('↓ Exportar mi progreso','↓ Export my progress'),exportBackup);add(tr('Mi colección · Word Bank','My collection · Word Bank'),()=>start('bank'));if(session)add(tr('Cerrar sesión','Sign out'),logout);else add(tr('Iniciar sesión','Sign in'),()=>{start('settings');requestAnimationFrame(()=>[...$('study').querySelectorAll('h3')].find(e=>/cuenta y|account and/i.test(e.textContent))?.scrollIntoView({block:'center'}))});document.body.append(menu);avatar.setAttribute('aria-expanded','true');menu.querySelector('button')?.focus();}
+  avatar.onclick=openMenu;avatar.setAttribute('aria-haspopup','true');avatar.setAttribute('aria-expanded','false');avatar.setAttribute('aria-controls','avatar-menu106');
+  document.addEventListener('pointerdown',event=>{if(menu&&!menu.contains(event.target)&&!avatar.contains(event.target))closeMenu()});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&menu){event.preventDefault();event.stopImmediatePropagation();closeMenu();avatar.focus()}},true);
+  addEventListener('hyrule:sync',avatarState);addEventListener('hyrule:preferences',avatarState);
+  addEventListener('hyrule:settings-closed',()=>{if(mode==='writing')requestAnimationFrame(()=>{const input=document.querySelector('.writing-panel106 textarea');if(input&&!input.disabled)input.focus({preventScroll:true})})});
+  addEventListener('resize',()=>document.querySelectorAll('.writing-panel106 textarea').forEach(fitWriting));
+  const run=()=>{progressBars();writing();listening();avatarState()};new MutationObserver(run).observe($('study'),{childList:true,subtree:true});run();
+  window.HYRULE_INTERFACE106={refresh:run};
+})();

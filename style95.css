@@ -185,3 +185,13 @@ body.dark95{color-scheme:dark;--ink:#e7dbbc;--green:#b9d2a6;--paper:#28362d;--li
   }
   .top-actions95{gap:8px!important}
 }
+
+@keyframes dockPop95{
+  0%{transform:translateY(0) scale(1) rotate(0)}
+  42%{transform:translateY(-8px) scale(1.12) rotate(-6deg)}
+  72%{transform:translateY(-3px) scale(1.04) rotate(3deg)}
+  100%{transform:translateY(0) scale(1) rotate(0)}
+}
+@media(max-width:760px){
+  .top95 button.dock-pop95{animation:dockPop95 .38s cubic-bezier(.2,.9,.28,1.25)}
+}

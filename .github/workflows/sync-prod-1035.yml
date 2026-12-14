@@ -1,0 +1,430 @@
+name: Sync v11 from production 10.35
+
+on:
+  push:
+    branches: [v11]
+    paths:
+      - ".github/workflows/sync-prod-1035.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  sync-production:
+    if: ${{ !contains(github.event.head_commit.message, '[sync-10.35]') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout v11
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: v11
+          fetch-depth: 1
+          persist-credentials: true
+
+      - name: Download exact production 10.35 files
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > /tmp/prod_paths.txt <<'EOF'
+adventure110.js
+adventure111.js
+adventure118.js
+adventure96.js
+aliases107.js
+app108.js
+app109.js
+app110.js
+app111.js
+app112.js
+app113.js
+app114.js
+app115.js
+app116.js
+app117.js
+app120.js
+app125.js
+app126.js
+app128.js
+app129.js
+app95.js
+assets/hyrule-landscape.webp
+assets/hyrule-portrait.webp
+audio107-index.js
+audio107/pack-000.bin
+audio107/pack-001.bin
+audio107/pack-002.bin
+audio107/pack-003.bin
+audio107/pack-004.bin
+audio107/pack-005.bin
+audio107/pack-006.bin
+audio107/pack-007.bin
+audio107/pack-008.bin
+audio107/pack-009.bin
+audio107/pack-010.bin
+audio107/pack-011.bin
+audio107/pack-012.bin
+audio107/pack-013.bin
+audio107/pack-014.bin
+audio107/pack-015.bin
+audio107/pack-016.bin
+audio107/pack-017.bin
+audio107/pack-018.bin
+audio107/pack-019.bin
+audio107/pack-020.bin
+audio107/pack-021.bin
+audio107/pack-022.bin
+audio107/pack-023.bin
+audio107/pack-024.bin
+audio107/pack-025.bin
+audio107/pack-026.bin
+audio107/pack-027.bin
+audio107/pack-028.bin
+audio107/pack-029.bin
+audio107/pack-030.bin
+audio107/pack-031.bin
+audio107/pack-032.bin
+audio107/pack-033.bin
+audio107/pack-034.bin
+audio107/pack-035.bin
+audio107/pack-036.bin
+audio107/pack-037.bin
+audio107/pack-038.bin
+audio107/pack-039.bin
+audio107/pack-040.bin
+audio107/pack-041.bin
+audio107/pack-042.bin
+audio107/pack-043.bin
+audio107/pack-044.bin
+audio107/pack-045.bin
+audio107/pack-046.bin
+audio107/pack-047.bin
+audio107/pack-048.bin
+audio107/pack-049.bin
+audio107/pack-050.bin
+audio107/pack-051.bin
+audio107/pack-052.bin
+audio107/pack-053.bin
+audio107/pack-054.bin
+audio107/pack-055.bin
+audio107/pack-056.bin
+audio107/pack-057.bin
+audio107/pack-058.bin
+audio107/pack-059.bin
+audio107/pack-060.bin
+audio107/pack-061.bin
+audio107/pack-062.bin
+audio107/pack-063.bin
+audio107/pack-064.bin
+audio107/pack-065.bin
+audio107/pack-066.bin
+audio107/pack-067.bin
+audio107/pack-068.bin
+audio107/pack-069.bin
+audio107/pack-070.bin
+audio107/pack-071.bin
+audio107/pack-072.bin
+audio107/pack-073.bin
+audio107/pack-074.bin
+audio107/pack-075.bin
+audio107/pack-076.bin
+audio107/pack-077.bin
+audio107/pack-078.bin
+audio107/pack-079.bin
+audio107/pack-080.bin
+audio107/pack-081.bin
+audio107/pack-082.bin
+audio107/pack-083.bin
+audio107/pack-084.bin
+audio107/pack-085.bin
+audio107/pack-086.bin
+audio107/pack-087.bin
+audio107/pack-088.bin
+audio107/pack-089.bin
+audio107/pack-090.bin
+audio107/pack-091.bin
+audio107/pack-092.bin
+audio107/pack-093.bin
+audio107/pack-094.bin
+audio107/pack-095.bin
+audio107/pack-096.bin
+audio107/pack-097.bin
+audio107/pack-098.bin
+audio107/pack-099.bin
+audio107/pack-100.bin
+audio107/pack-101.bin
+audio107/pack-102.bin
+audio107/pack-103.bin
+audio107/pack-104.bin
+audio107/pack-105.bin
+audio107/pack-106.bin
+audio107/pack-107.bin
+audio107/pack-108.bin
+audio107/pack-109.bin
+audio107/pack-110.bin
+audio107/pack-111.bin
+audio107/pack-112.bin
+audio107/pack-113.bin
+audio107/pack-114.bin
+audio107/pack-115.bin
+audio107/pack-116.bin
+audio107/pack-117.bin
+audio107/pack-118.bin
+audio107/pack-119.bin
+audio107/pack-120.bin
+audio107/pack-121.bin
+audio107/pack-122.bin
+audio107/pack-123.bin
+audio107/pack-124.bin
+audio107/pack-125.bin
+audio107/pack-126.bin
+audio107/pack-127.bin
+audio107/pack-128.bin
+audio107/pack-129.bin
+audio107/pack-130.bin
+audio107/pack-131.bin
+audio107/pack-132.bin
+audio107/pack-133.bin
+audio107/pack-134.bin
+audio107/pack-135.bin
+audio107/pack-136.bin
+audio107/pack-137.bin
+audio107/pack-138.bin
+audio107/pack-139.bin
+audio107/pack-140.bin
+audio107/pack-141.bin
+audio107/pack-142.bin
+audio107/pack-143.bin
+audio109-index.js
+audio109/pack-000.bin
+audio109/pack-001.bin
+audio109/pack-002.bin
+bank106.js
+catalog107-00.js
+catalog107-01.js
+catalog107-02.js
+catalog107-03.js
+catalog107-04.js
+catalog107-05.js
+catalog107-06.js
+catalog107-07.js
+catalog107-08.js
+catalog107-09.js
+catalog107-10.js
+catalog107-11.js
+catalog107-12.js
+catalog107-13.js
+catalog107-14.js
+catalog107-15.js
+catalog107-16.js
+catalog107-17.js
+catalog107-18.js
+catalog107-19.js
+catalog107-20.js
+catalog107-21.js
+catalog107-22.js
+catalog107-23.js
+catalog107-24.js
+catalog107-25.js
+catalog107-26.js
+catalog107-27.js
+catalog107-init.js
+catalog107.csv
+catalog107.js
+catalog109.js
+catalog95.js
+corpus107.js
+corpus109.js
+corpus128.js
+double118.js
+enhancements108.css
+enhancements108.js
+enhancements109.js
+enhancements110.js
+enhancements111.js
+enhancements112.js
+enhancements113.js
+enhancements114.js
+enhancements115.js
+enhancements116.js
+enhancements117.js
+enhancements120.js
+enhancements96.css
+enhancements96.js
+glossary109.css
+guide124.js
+hyrule-landscape133.svg
+hyrule-parallax.css
+hyrule-parallax.js
+icon.svg
+icon192.png
+icon512.png
+interface106.js
+interface110.js
+interface111.js
+interface112.js
+interface117.js
+journey110.css
+journey110.js
+journey111.js
+lexicon107.json
+manifest.webmanifest
+media-loader96.js
+media96-00.js
+media96-01.js
+media96-02.js
+media96-03.js
+media96-04.js
+media96-05.js
+media96-06.js
+media96-07.js
+media96-08.js
+media96-09.js
+media96-10.js
+media96-11.js
+navigation105.js
+navigation108.js
+navigation109.js
+navigation128.js
+offline.html
+offline112.css
+offline112.js
+offline113.css
+offline113.js
+offline114.css
+offline114.js
+offline115.css
+offline115.js
+offline116.css
+offline116.js
+offline117.css
+offline117.js
+offline119.js
+offline120.css
+offline120.js
+offline121.css
+offline121.js
+offline122.css
+offline122.js
+offline123.css
+offline123.js
+offline124.css
+offline124.js
+offline125.css
+offline125.js
+offline126.css
+offline126.js
+offline127.css
+offline127.js
+offline128.css
+offline128.js
+offline129.css
+offline129.js
+offline130.css
+offline130.js
+offline131.css
+offline131.js
+offline132.css
+offline132.js
+offline133.css
+offline133.js
+platform104.js
+reader111.css
+reader111.js
+reader112.js
+reader113.js
+reader114.js
+reader115.js
+reader116.js
+reader117.js
+reader119.js
+reader120.js
+reader121.js
+reader122.js
+reader123.js
+reader127.js
+reader129.js
+reader130.js
+reader131.js
+reader132.js
+reader133.js
+route-auto117.js
+route-auto118.js
+scene112.js
+scene95.js
+sources107.json
+style95.css
+translate-worker121.js
+voice-worker121.mjs
+voice107.js
+EOF
+          python3 - <<'PY'
+          from pathlib import Path
+          from urllib.parse import quote
+          from urllib.request import Request, urlopen
+
+          base = "https://hyrule-english-quest.vercel.app"
+          root = Path(".")
+          paths = [x.strip() for x in Path("/tmp/prod_paths.txt").read_text().splitlines() if x.strip()]
+
+          def download(rel, url):
+              req = Request(url, headers={"User-Agent": "HyruleQuestEnglish-sync/1.0"})
+              with urlopen(req, timeout=60) as r:
+                  if r.status != 200:
+                      raise RuntimeError(f"{rel}: HTTP {r.status}")
+                  data = r.read()
+              target = root / rel
+              target.parent.mkdir(parents=True, exist_ok=True)
+              target.write_bytes(data)
+
+          download("index.html", base + "/")
+          for i, rel in enumerate(paths, 1):
+              download(rel, base + "/" + quote(rel, safe="/"))
+              if i % 50 == 0:
+                  print(f"Downloaded {i}/{len(paths)}")
+
+          print(f"Downloaded production index + {len(paths)} files")
+          PY
+
+      - name: Reapply Hyrule Wiki v11 integration
+        shell: bash
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs=require('fs');
+          let h=fs.readFileSync('index.html','utf8');
+          if(!/Hyrule English Quest 10\.35/.test(h) || !/v10\.35/.test(h)){
+            throw new Error('Production source is not 10.35');
+          }
+          if(!h.includes('id="wikiNav11"')){
+            h=h.replace(
+              '<nav id="nav" aria-label="Navigation"></nav>',
+              '<nav id="nav" aria-label="Navigation"></nav><a id="wikiNav11" href="/wiki/" style="display:block;margin:10px 12px;padding:10px 12px;border:1px solid #a68d5966;border-radius:10px;color:inherit;text-decoration:none;font-weight:700">⌘ Hyrule Wiki <small style="opacity:.7">· offline</small></a>'
+            );
+          }
+          const marker='"/vendor112/three.module.js"]';
+          if(h.includes(marker)&&!h.includes('"/wiki/index.html"')){
+            h=h.replace(marker,'"/vendor112/three.module.js","/wiki/","/wiki/index.html","/wiki/wiki11.css","/wiki/reader11.mjs","/wiki-api11.mjs","/wiki-offline11.mjs","/wiki-gallery11.mjs"]');
+          }
+          fs.writeFileSync('index.html',h);
+          NODE
+          test -f wiki/index.html
+          test -f wiki/reader11.mjs
+          test -f wiki-api11.mjs
+          test -f wiki-offline11.mjs
+          test -f wiki-gallery11.mjs
+          grep -q 'Hyrule English Quest 10.35' index.html
+          grep -q 'id="wikiNav11"' index.html
+
+      - name: Commit synchronized production baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "Hyrule Sync"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git commit -m "chore(v11): base on production 10.35 [sync-10.35]"
+          git push origin HEAD:v11

@@ -203,6 +203,15 @@ function appendInteractiveText(parent,text,context){
 function renderTextBlock(tag,text,parent,context,cls,interactive=true){const n=node(tag,null,parent,cls);if(interactive)appendInteractiveText(n,text,context);else n.textContent=String(text??'');return n}
 
 const articleObjectUrls=new Set();
+const seenStandaloneMedia11=new Set();
+function imageKey11(x){return String(x?.sha256||x?.source_url||x?.file_page||'').trim()}
+function articleTableImage11(image,cell,kind='item'){
+ if(!image)return;
+ const img=node('img',null,cell,'article-cell-icon11 article-cell-icon-'+kind+'11');
+ img.loading='lazy';img.decoding='async';img.alt=image.alt||'';
+ resolveArticleImage(image).then(res=>{if(res)img.src=res.url;else img.remove()}).catch(()=>img.remove());
+ img.onerror=()=>img.remove();
+}
 function imageLabel(img,meta){
  const alt=String(img?.alt||'').trim();
  if(alt && !/^icon$/i.test(alt))return alt;
@@ -244,6 +253,9 @@ function renderInlineImages(images,parent,meta={},variant='figure'){
  if(!valid.length)return;
  const group=inlineFigureContainer(parent);
  for(const imageData of valid){
+  const key=imageKey11(imageData);
+  if(key&&seenStandaloneMedia11.has(key))continue;
+  if(key)seenStandaloneMedia11.add(key);
   const card=node('figure',null,group,'article-inline-figure11 '+(variant==='table'?'table-image11':''));
   const media=node('button',null,card,'article-inline-image-btn11');media.type='button';
   const skeleton=node('span','',media,'article-image-skeleton11');
@@ -260,7 +272,15 @@ function renderInlineImages(images,parent,meta={},variant='figure'){
 }
 function renderSequence(arr,parent,depth=0,context=''){
  let interactive=true;
- for(const item of arr){
+ for(let i=0;i<arr.length;i++){
+  const item=arr[i],next=arr[i+1];
+  // MediaWiki exports both mobile (transposed) and desktop versions of some tables.
+  // Render the wider table once, rather than duplicate the images and fields.
+  if(item?.type==='table'&&next?.type==='table'&&
+     Array.isArray(item.rows)&&Array.isArray(next.rows)&&
+     (item.rows[0]?.length||0)<(next.rows[0]?.length||0)&&
+     item.images?.length&&next.images?.length&&
+     item.images.map(imageKey11).join('|')===next.images.map(imageKey11).join('|'))continue;
   const type=String(item?.type||item?.kind||item?.tag||'').toLowerCase();
   const text=textOf(item).trim();
   if(/heading|title|section/.test(type)&&/^References$/i.test(text))interactive=false;
@@ -289,20 +309,33 @@ function renderBlock(value,parent,depth=0,context='',interactive=true){
  if(/list/.test(type)||Array.isArray(value.items)){const list=node(value.ordered?'ol':'ul',null,parent);for(const item of value.items||[]){const li=node('li',null,list);if(interactive)appendInteractiveText(li,textOf(item),textOf(item));else li.textContent=textOf(item)}return}
  if(/figure|image|gallery|media/.test(type)){renderInlineImages(value.images||[value],parent,{title:context},type);return}
  if(/table/.test(type)&&Array.isArray(value.rows)){
-  if(value.images?.length)renderInlineImages(value.images,parent,{title:context},'table');
   const wrap=node('div',null,parent,'article-table-wrap11');
   if(value.caption)node('div',value.caption,wrap,'article-table-caption11');
   const table=node('table',null,wrap);
-  for(const row of value.rows){
+  const images=value.images||[],rows=value.rows;
+  const header=(rows[0]||[]).map(textOf);
+  const isInventory=header.length>=3 && /^item$/i.test(header[0]||'');
+  const isRegionTable=images.some(im=>/United Kingdom|Japan|Republic|Canada|Latin America|Netherlands/i.test(im.alt||''))&&header.some(h=>/language/i.test(h));
+  rows.forEach((row,rowIndex)=>{
    const tr=node('tr',null,table);
-   for(const cell of Array.isArray(row)?row:Object.values(row||{})){
+   (Array.isArray(row)?row:Object.values(row||{})).forEach((cell,colIndex)=>{
     const tag=cell?.header?'th':'td',td=node(tag,null,tr);
     if(cell?.rowspan)td.rowSpan=Number(cell.rowspan)||1;
     if(cell?.colspan)td.colSpan=Number(cell.colspan)||1;
-    if(interactive)appendInteractiveText(td,textOf(cell),textOf(cell));else td.textContent=textOf(cell)
-   }
-  }
-  return
+    if(rowIndex>0&&isInventory&&colIndex===0){
+      articleTableImage11(images[(rowIndex-1)*2],td);
+    }
+    if(rowIndex>0&&isInventory&&colIndex===1){
+      articleTableImage11(images[(rowIndex-1)*2+1],td,'currency');
+    }
+    if(rowIndex>1&&isRegionTable&&colIndex===0){
+      const text=String(textOf(cell)||'');
+      images.filter(im=>im.alt&&text.includes(im.alt)).forEach(im=>articleTableImage11(im,td,'flag'));
+    }
+    if(interactive)appendInteractiveText(td,textOf(cell),textOf(cell));else td.append(document.createTextNode(textOf(cell)));
+   });
+  });
+  return;
  }
  if(text&&['paragraph','text','description','note','infobox'].some(k=>type.includes(k))){renderTextBlock('p',text,parent,text,undefined,interactive);return}
  const children=value.children??value.blocks??value.sections;
@@ -360,6 +393,7 @@ function assignHeadingIds11(parent){
  }
 }
 function renderArticleData(data,meta){
+ seenStandaloneMedia11.clear();
  els.body.replaceChildren();
  const content=Array.isArray(data?.content)?data.content:(data?.content?[data.content]:[]);
  if(content.length){

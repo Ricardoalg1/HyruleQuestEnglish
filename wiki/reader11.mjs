@@ -201,6 +201,63 @@ function appendInteractiveText(parent,text,context){
  if(last<value.length)parent.append(document.createTextNode(value.slice(last)));
 }
 function renderTextBlock(tag,text,parent,context,cls,interactive=true){const n=node(tag,null,parent,cls);if(interactive)appendInteractiveText(n,text,context);else n.textContent=String(text??'');return n}
+
+const articleObjectUrls=new Set();
+function imageLabel(img,meta){
+ const alt=String(img?.alt||'').trim();
+ if(alt && !/^icon$/i.test(alt))return alt;
+ const raw=String(img?.file_page||img?.source_url||'').split('/').pop()||meta?.title||'Imagen';
+ try{return decodeURIComponent(raw).replace(/^File:/i,'').replace(/\.(png|jpe?g|webp|gif|svg)$/i,'').replace(/_/g,' ').replace(/\+/g,' ')}catch{return raw}
+}
+async function resolveArticleImage(img){
+ if(img?.sha256){
+  try{
+   const [asset]=await api.assetsByHashes([img.sha256]);
+   if(asset){
+    const blob=await api.object(asset.object_path);
+    const url=URL.createObjectURL(blob);articleObjectUrls.add(url);
+    return {url,local:true};
+   }
+  }catch{}
+ }
+ const remote=safeUrl(img?.source_url);
+ if(remote)return {url:remote,local:false};
+ return null;
+}
+function openImageViewer(url,label){
+ const dlg=node('dialog',null,document.body,'article-image-dialog11');
+ const top=node('div',null,dlg,'article-image-dialog-head11');
+ node('strong',label||'Imagen',top);
+ const close=button('×',()=>dlg.close(),top,'g11-close');
+ const big=node('img',null,dlg);big.src=url;big.alt=label||'Imagen';
+ if(label)node('p',label,dlg,'article-image-caption11');
+ dlg.addEventListener('close',()=>dlg.remove(),{once:true});
+ dlg.showModal();
+}
+function inlineFigureContainer(parent){
+ const last=parent.lastElementChild;
+ if(last?.classList?.contains('article-inline-gallery11'))return last;
+ return node('div',null,parent,'article-inline-gallery11');
+}
+function renderInlineImages(images,parent,meta={},variant='figure'){
+ const valid=(images||[]).filter(Boolean);
+ if(!valid.length)return;
+ const group=inlineFigureContainer(parent);
+ for(const imageData of valid){
+  const card=node('figure',null,group,'article-inline-figure11 '+(variant==='table'?'table-image11':''));
+  const media=node('button',null,card,'article-inline-image-btn11');media.type='button';
+  const skeleton=node('span','',media,'article-image-skeleton11');
+  const img=node('img',null,media);img.alt=imageLabel(imageData,meta);img.loading='lazy';
+  const label=imageLabel(imageData,meta);
+  if(label && !/^imagen$/i.test(label))node('figcaption',label,card);
+  resolveArticleImage(imageData).then(res=>{
+   if(!res){card.remove();return}
+   img.src=res.url;media.onclick=()=>openImageViewer(res.url,label);
+   img.onload=()=>{skeleton.remove();card.classList.add('loaded')};
+   img.onerror=()=>{card.remove()};
+  });
+ }
+}
 function renderSequence(arr,parent,depth=0,context=''){
  let interactive=true;
  for(const item of arr){
@@ -230,59 +287,35 @@ function renderBlock(value,parent,depth=0,context='',interactive=true){
  if(/quote/.test(type)){renderTextBlock('blockquote',text,parent,text,undefined,interactive);return}
  if(/code|pre/.test(type)){node('pre',text,parent);return}
  if(/list/.test(type)||Array.isArray(value.items)){const list=node(value.ordered?'ol':'ul',null,parent);for(const item of value.items||[]){const li=node('li',null,list);if(interactive)appendInteractiveText(li,textOf(item),textOf(item));else li.textContent=textOf(item)}return}
- if(/image/.test(type)){if(value.alt||value.caption)node('p',value.alt||value.caption,parent,'image-note');return}
- if(/table/.test(type)&&Array.isArray(value.rows)){const table=node('table',null,parent);for(const row of value.rows){const tr=node('tr',null,table);for(const cell of Array.isArray(row)?row:Object.values(row||{})){const td=node('td',null,tr);if(interactive)appendInteractiveText(td,textOf(cell),textOf(cell));else td.textContent=textOf(cell)}}return}
+ if(/figure|image|gallery|media/.test(type)){renderInlineImages(value.images||[value],parent,{title:context},type);return}
+ if(/table/.test(type)&&Array.isArray(value.rows)){
+  if(value.images?.length)renderInlineImages(value.images,parent,{title:context},'table');
+  const wrap=node('div',null,parent,'article-table-wrap11');
+  if(value.caption)node('div',value.caption,wrap,'article-table-caption11');
+  const table=node('table',null,wrap);
+  for(const row of value.rows){
+   const tr=node('tr',null,table);
+   for(const cell of Array.isArray(row)?row:Object.values(row||{})){
+    const tag=cell?.header?'th':'td',td=node(tag,null,tr);
+    if(cell?.rowspan)td.rowSpan=Number(cell.rowspan)||1;
+    if(cell?.colspan)td.colSpan=Number(cell.colspan)||1;
+    if(interactive)appendInteractiveText(td,textOf(cell),textOf(cell));else td.textContent=textOf(cell)
+   }
+  }
+  return
+ }
  if(text&&['paragraph','text','description','note','infobox'].some(k=>type.includes(k))){renderTextBlock('p',text,parent,text,undefined,interactive);return}
  const children=value.children??value.blocks??value.sections;
  if(children){renderBlock(children,parent,depth+1,context,interactive);return}
  if(text){renderTextBlock('p',text,parent,text,undefined,interactive);return}
  for(const [k,v] of Object.entries(value)){if(['slug','source_url','license','content_hash','approved','body_path','body_sha256','license_evidence','license_links','history_links','original_file'].includes(k))continue;if(v&&typeof v==='object')renderBlock(v,parent,depth+1,context,interactive)}
 }
-async function renderArticleMedia(meta){
- const wrap=node('section',null,els.body,'article-media11');
- const head=node('div',null,wrap,'article-media-head11');
- node('h3','Imágenes',head);
- node('small','Relacionadas con este artículo',head);
- const grid=node('div',null,wrap,'article-media-grid11');
- try{
-  const rels=await api.relationsForArticle(meta.slug,undefined,80);
-  const assets=await api.assetsByHashes(rels.map(r=>r.sha256));
-  const relMap=new Map(rels.map(r=>[r.sha256,r]));
-  const useful=assets.filter(a=>{
-   const alt=(relMap.get(a.sha256)?.alt||'').trim();
-   if(Number(a.bytes||0)<700)return false;
-   if(/^(icon|canada|japan|latin america|the .* republic|the kingdom of|the russian federation)$/i.test(alt))return false;
-   return /^image\//.test(a.mime||'');
-  }).slice(0,10);
-  if(!useful.length){wrap.remove();return}
-  for(const a of useful){
-   const card=node('button',null,grid,'article-media-card11');card.type='button';
-   const img=node('img',null,card);img.loading='lazy';img.alt=relMap.get(a.sha256)?.alt||meta.title;
-   const label=node('span',relMap.get(a.sha256)?.alt||meta.title,card,'article-media-label11');
-   let blob=null,url='';
-   try{
-    blob=await api.object(a.object_path);
-    url=URL.createObjectURL(blob);
-    img.src=url;
-   }catch{card.remove();continue}
-   card.onclick=()=>{
-    const dlg=document.createElement('dialog');dlg.className='article-image-dialog11';
-    const close=button('×',()=>dlg.close(),dlg,'g11-close');
-    const big=node('img',null,dlg);const bigUrl=URL.createObjectURL(blob);big.src=bigUrl;big.alt=img.alt;
-    node('p',label.textContent,dlg);
-    dlg.addEventListener('close',()=>{URL.revokeObjectURL(bigUrl);dlg.remove()});
-    document.body.append(dlg);dlg.showModal();
-   };
-   card.addEventListener('DOMNodeRemoved',()=>{if(url)URL.revokeObjectURL(url)},{once:true})
-  }
- }catch{wrap.remove()}
-}
 function renderArticleData(data,meta){
  els.body.replaceChildren();
  const content=Array.isArray(data?.content)?data.content:(data?.content?[data.content]:[]);
  if(content.length)renderBlock(content,els.body,0,data?.title||'');
  else{const fallback=data?.body??data?.sections??data?.paragraphs??data?.text;if(fallback)renderBlock(fallback,els.body,0,data?.title||'');else node('p','El artículo no contiene bloques de texto compatibles.',els.body)}
- void renderArticleMedia(meta);
+
 }
 async function getArticle(meta){
  const local=await offline.read(meta.slug);if(local)return {data:local,offline:true};
@@ -290,6 +323,7 @@ async function getArticle(meta){
  return {data:await api.article(meta),offline:false};
 }
 async function openArticle(slug,push=true){
+ for(const url of articleObjectUrls)URL.revokeObjectURL(url);articleObjectUrls.clear();
  const meta=catalog.find(x=>x.slug===slug);if(!meta)return;
  current=meta;document.body.classList.add('article-open11');
  let loader=document.querySelector('.article-loading11');if(!loader){loader=node('div',null,document.body,'article-loading11');const ring=node('div',null,loader,'article-spinner11');node('strong','Abriendo artículo…',loader);node('small','Cargando contenido e imágenes',loader)}loader.hidden=false;els.welcome.hidden=true;els.catalog.hidden=true;els.gallery.hidden=true;els.article.hidden=false;

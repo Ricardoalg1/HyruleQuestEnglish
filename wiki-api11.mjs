@@ -30,6 +30,19 @@ export class WikiAPI {
  relationsForAsset(sha256,signal,limit=60){
   return this.page('hyrule_wiki_article_assets',{select:'slug,sha256,alt',sha256:'eq.'+sha256,order:'slug.asc',limit:String(limit)},signal);
  }
+ relationsForArticle(slug,signal,limit=80){
+  return this.page('hyrule_wiki_article_assets',{select:'slug,sha256,alt',slug:'eq.'+slug,order:'sha256.asc',limit:String(limit)},signal);
+ }
+ assetsByHashes(hashes,signal){
+  const clean=[...new Set((hashes||[]).filter(x=>/^[a-f0-9]{64}$/i.test(x)))];
+  if(!clean.length)return Promise.resolve([]);
+  return this.page('hyrule_wiki_assets',{
+   select:'sha256,object_path,mime,bytes,source_url,license',
+   approved:'eq.true',
+   sha256:'in.('+clean.join(',')+')',
+   order:'bytes.desc'
+  },signal);
+ }
  async object(path,signal){
   if(!/^(articles|assets)\/[a-zA-Z0-9_.\/-]+$/.test(path)||path.split('/').includes('..'))throw Error('Invalid object path');
   const url='/storage/v1/object/authenticated/hyrule-wiki/'+path.split('/').map(encodeURIComponent).join('/');

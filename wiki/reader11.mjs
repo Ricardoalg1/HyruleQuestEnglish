@@ -18,7 +18,8 @@ const textOf=x=>{
  return '';
 };
 
-if(new URLSearchParams(location.search).get('embedded')==='1')document.documentElement.classList.add('embedded');
+const embedded=new URLSearchParams(location.search).get('embedded')==='1';
+if(embedded){document.documentElement.classList.add('embedded');document.body?.classList.add('embedded-mode')}
 
 const els={
  search:$('wikiSearch'),category:$('categoryFilter'),game:$('gameFilter'),offlineOnly:$('offlineOnly'),
@@ -88,10 +89,13 @@ function renderCatalog(){
   const draw=()=>{const end=Math.min(shown+80,filtered.length);for(;shown<end;shown++){const a=filtered[shown];const card=button('',()=>openArticle(a.slug),list,'search-card');node('strong',a.title,card);node('small',[a.category,a.branch,...(a.games||[])].filter(Boolean).join(' · '),card)}more.hidden=shown>=filtered.length};
   const more=button('Mostrar más resultados',draw,els.catalog,'catalog-more');draw();return;
  }
+ let groupIndex=0;
  for(const [cat,branches] of groupArticles(filtered)){
   const d=node('details',null,els.catalog,'catalog-group');
   node('summary',cat+' · '+countBranches(branches),d);
   d.addEventListener('toggle',()=>{if(d.open&&!d.dataset.ready){d.dataset.ready='1';renderBranches(branches,d,140)}});
+  if(groupIndex<2){d.open=true;d.dataset.ready='1';renderBranches(branches,d,40)}
+  groupIndex++;
  }
 }
 els.search.addEventListener('input',applyFilter);els.category.addEventListener('change',applyFilter);els.game.addEventListener('change',applyFilter);els.offlineOnly.addEventListener('change',applyFilter);

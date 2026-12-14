@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173b2f">
+<title>Hyrule Wiki · English Quest</title>
+<link rel="icon" href="/icon192.png">
+<link rel="stylesheet" href="/wiki/wiki11.css">
+</head>
+<body>
+<header class="wiki-top">
+  <a class="brand" href="/" aria-label="Volver a Hyrule English Quest">← Hyrule English Quest</a>
+  <div class="top-actions">
+    <span id="netState" class="pill">Conectando…</span>
+    <button id="storageBtn" type="button">Almacenamiento</button>
+  </div>
+</header>
+
+<main class="wiki-shell">
+  <aside class="wiki-side">
+    <div class="side-title">
+      <div>
+        <small>ENCICLOPEDIA</small>
+        <h1>Hyrule Wiki</h1>
+      </div>
+      <button id="sideToggle" type="button" aria-label="Ocultar índice">☰</button>
+    </div>
+
+    <input id="wikiSearch" type="search" placeholder="Buscar artículo…" autocomplete="off">
+    <div class="filters">
+      <select id="categoryFilter" aria-label="Categoría"><option value="">Todas las categorías</option></select>
+      <select id="gameFilter" aria-label="Juego"><option value="">Todos los juegos</option></select>
+      <label><input id="offlineOnly" type="checkbox"> Solo offline</label>
+    </div>
+
+    <div class="bulk">
+      <button id="downloadFilter" type="button">Descargar artículos visibles</button>
+      <button id="pauseDownload" type="button" disabled>Pausar</button>
+      <progress id="bulkProgress" value="0" max="1" hidden></progress>
+      <small id="bulkStatus"></small>
+    </div>
+
+    <nav id="wikiTree" aria-label="Índice de artículos"></nav>
+  </aside>
+
+  <section class="wiki-main">
+    <div class="view-tabs" role="tablist">
+      <button id="articlesTab" class="active" role="tab" aria-selected="true">Artículos</button>
+      <button id="galleryTab" role="tab" aria-selected="false">Galería</button>
+    </div>
+
+    <section id="welcome" class="welcome-card">
+      <span class="eyebrow">HYRULE KNOWLEDGE BASE</span>
+      <h2>Explora la enciclopedia de Hyrule</h2>
+      <p>Busca por nombre, categoría o juego. Los artículos descargados se conservan en este dispositivo y pueden abrirse sin conexión.</p>
+      <div id="catalogStats" class="stats"></div>
+    </section>
+
+    <article id="articleView" class="article-view" hidden>
+      <div class="article-head">
+        <div>
+          <div id="articleTags" class="tags"></div>
+          <h2 id="articleTitle"></h2>
+          <p id="articleSummary"></p>
+        </div>
+        <div class="article-actions">
+          <button id="downloadArticle" type="button">Descargar offline</button>
+          <button id="removeArticle" type="button" hidden>Eliminar offline</button>
+        </div>
+      </div>
+      <div id="articleStatus" class="article-status" role="status"></div>
+      <div id="articleBody" class="article-body"></div>
+      <footer id="articleSource" class="article-source"></footer>
+    </article>
+
+    <section id="galleryView" hidden></section>
+  </section>
+</main>
+
+<dialog id="storageDialog">
+  <form method="dialog">
+    <button class="dialog-close" aria-label="Cerrar">×</button>
+    <h2>Contenido offline</h2>
+    <div id="storageInfo"></div>
+    <button id="clearOffline" type="button" class="danger">Eliminar todo el contenido descargado</button>
+  </form>
+</dialog>
+
+<script type="module" src="/wiki/reader11.mjs"></script>
+</body>
+</html>

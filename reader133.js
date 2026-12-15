@@ -42,6 +42,37 @@ function clearDialogueLink133(){
  history.replaceState(history.state,'',u.pathname+u.search+u.hash);
 }
 
+/* Same-document navigation: open an exact dialogue from the word modal without
+ * destroying the current application page, audio element or reader selection. */
+function openDialogueInPlace139(url,{pop=false}={}){
+ const u=new URL(url,location.href);
+ if(u.origin!==location.origin)return false;
+ const r={group:u.searchParams.get('group'),table:u.searchParams.get('table'),label:u.searchParams.get('label')};
+ if(!valid(r))return false;
+ selectedDialogue133={...r};
+ selectedTerm133=u.searchParams.get('dialogue')||'';
+ deepLinkScrollPending133=true;
+ if(!pop)history.pushState({...history.state,dialogue:r},'',u.pathname+u.search+u.hash);
+ const overlay=$('overlay');
+ if(overlay&&!overlay.hidden){const close=$('close');if(close)close.click();else overlay.hidden=true}
+ if(mode==='dialogue')render();else start('dialogue');
+ requestAnimationFrame(()=>document.querySelector('.reader-shell133')?.scrollIntoView({behavior:'instant',block:'start'}));
+ return true;
+}
+addEventListener('click',event=>{
+ if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
+ const a=event.target.closest?.('a[href]');
+ if(!a||a.target&&a.target!=='_self'||a.hasAttribute('download'))return;
+ let u;try{u=new URL(a.href,location.href)}catch{return}
+ if(u.origin!==location.origin||!u.searchParams.has('dialogue'))return;
+ const r={group:u.searchParams.get('group'),table:u.searchParams.get('table'),label:u.searchParams.get('label')};
+ if(!valid(r))return;
+ event.preventDefault();event.stopImmediatePropagation();
+ openDialogueInPlace139(u.href);
+},true);
+addEventListener('popstate',()=>{const p=params();if(valid(p.ref))openDialogueInPlace139(location.href,{pop:true})});
+window.HYRULE_OPEN_DIALOGUE139=openDialogueInPlace139;
+
 
 
 const titles116={EventFlowMsg:'Personajes y eventos',DemoMsg:'Escenas cinematográficas',QuestMsg:'Misiones',ShoutMsg:'Exclamaciones',ActorType:'Objetos y personajes',LayoutMsg:'Interfaz',StaticMsg:'Textos generales',Tips:'Consejos'};

@@ -1,4 +1,4 @@
-const CACHE='hyrule-chronicle-v1036';
+const CACHE='hyrule-chronicle-v1037';
 const CORE=['/','/index.html','/style95.css','/app129.js','/navigation128.js','/interface117.js','/reader133.js','/offline133.js','/wiki-api11.mjs','/wiki-offline11.mjs','/wiki-gallery11.mjs','/wiki/','/wiki/index.html','/wiki/wiki11.css','/wiki/reader11.mjs','/vendor112/three.module.js'];
 
 self.addEventListener('install',event=>{

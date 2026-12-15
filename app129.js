@@ -109,14 +109,38 @@ function syncWikiFrame129(frame){
 function syncWikiTheme129(){document.querySelectorAll('.wiki-frame129').forEach(syncWikiFrame129)}
 function renderWiki(g){
   g.classList.add('wiki-host129');
-  let frame=el('iframe','',g,'wiki-frame129');
-  frame.src='/wiki/?embedded=1';
+  const frame=el('iframe','',g,'wiki-frame129');
   frame.title=tr('Hyrule Wiki','Hyrule Wiki');
   frame.loading='eager';
   frame.scrolling='no';
   frame.setAttribute('allow','clipboard-write');
   frame.style.cssText='display:block;width:100%;height:760px;border:0;border-radius:18px;background:transparent;box-shadow:none;overflow:hidden';
+  const loading=el('div','',g,'wiki-embed-loading134');
+  loading.setAttribute('role','status');
+  loading.setAttribute('aria-live','polite');
+  el('span','',loading,'wiki-embed-ring134');
+  el('strong',tr('Abriendo enciclopedia de Hyrule…','Opening Hyrule encyclopedia…'),loading);
+  const hint=el('small',tr('Preparando categorías y artículos','Preparing categories and articles'),loading);
+  let done=false,timer=null;
+  function finish(status='ready'){
+    if(done)return;
+    done=true;
+    clearTimeout(timer);
+    removeEventListener('message',onReady);
+    if(!loading.isConnected)return;
+    if(status==='error')hint.textContent=tr('El catálogo no respondió. Revisa tu conexión.','The catalog did not respond. Check your connection.');
+    loading.classList.add('wiki-embed-loaded134');
+    setTimeout(()=>loading.remove(),status==='error'?1300:300);
+  }
+  function onReady(event){
+    if(event.origin!==location.origin||event.source!==frame.contentWindow||event.data?.type!=='hyrule:wiki-ready')return;
+    finish(event.data.status);
+  }
+  addEventListener('message',onReady);
   frame.addEventListener('load',()=>syncWikiFrame129(frame));
+  frame.addEventListener('error',()=>finish('error'));
+  timer=setTimeout(()=>finish('error'),25000);
+  frame.src='/wiki/?embedded=1';
 }
 function renderBank(g){el('h2','My Word Bank',g);let entries=Object.entries(bank),due=entries.filter(([k,x])=>!x.due||x.due<=Date.now());el('p',entries.length+' '+tr('palabras · ','words · ')+due.length+' '+tr('pendientes de repaso','due for review'),g,'muted');let r=el('div','',g,'row');for(let [m,n] of [['flash','Flashcards'],['quiz','Quiz'],['listening','Listening'],['writing','Writing']])btn(n,()=>start(m,true,null,true),r,'primary').disabled=!entries.length;btn(tr('Repasar pendientes','Review due'),()=>start('flash',true,due.map(([k])=>k),true),r).disabled=!due.length;let s=el('input','',g,'search');s.placeholder=tr('Buscar palabra','Search word');s.value=bankSearch;let p=el('div','',g,'panel');function draw(){p.replaceChildren();let list=entries.filter(([k,x])=>norm(x.english+' '+x.spanish).includes(norm(s.value)));if(!list.length)el('p',tr('Añade palabras desde Wiki o los ejercicios.','Add words from Wiki or exercises.'),p);for(let [k,x] of list){let row=el('div','',p,'bankrow'),d=el('div','',row);el('strong',x.english,d);el('p',(x.ipa||ipaFor9(x.english)||'')+' · '+(x.spanish||x.definition||tr('Sin traducción','No translation')),d,'muted');el('small',(x.correct||0)+' '+tr('aciertos','correct')+' · '+(x.wrong||0)+' '+tr('errores','errors'),d);soundIcon9(row,'volume',tr('Pronunciación de la palabra','Word pronunciation'),()=>speak(x.english));soundIcon9(row,'turtle',tr('Pronunciación lenta','Slow pronunciation'),()=>speak(x.english,.74));btn(tr('Ver','View'),()=>lookup(x.english,x.example,x),row);btn(tr('Quitar','Remove'),()=>{delete bank[k];persistBank();render()},row)}}s.oninput=()=>{bankSearch=s.value;draw()};draw();let a=el('div','',g,'row'),i=el('input','',a);i.placeholder=tr('Palabra o expresión','Word or phrase');chest(a,()=>{if(i.value.trim())lookup(i.value.trim())});btn('CSV',()=>{let q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';download('hyrule-word-bank.csv','text/csv;charset=utf-8','English,Spanish,IPA,Example\n'+entries.map(([k,x])=>[x.english,x.spanish,x.ipa,x.example].map(q).join(',')).join('\n'))},a).disabled=!entries.length}
 function renderGuide(g){el('h2',tr('Tu aventura antes de Zora','Your adventure before Zora'),g);let n=guide.filter(x=>checks[x.id]).length;el('p',n+'/'+guide.length+' '+tr('objetivos completados','completed objectives'),g);meter(g,n*100/guide.length);let r=el('div','',g,'row'),s=el('select','',r);s.append(new Option(tr('Todas las categorías','All categories'),'all'));for(let c of new Set(guide.map(x=>x.category)))s.append(new Option(cat(c),c));s.value=guideFilter;s.onchange=()=>{guideFilter=s.value;render()};let i=el('input','',r);i.placeholder=tr('Buscar objetivo','Search objective');i.value=guideSearch;i.onchange=()=>{guideSearch=i.value;render()};for(let [label,value,fn] of [[tr('Ocultar completados','Hide completed'),hideDone,x=>hideDone=x],[tr('Incluir DLC','Include DLC'),includeDLC,x=>includeDLC=x]]){let l=el('label','',r),c=el('input','',l);c.type='checkbox';c.checked=value;c.onchange=()=>{fn(c.checked);render()};l.append(document.createTextNode(label))}let grid=el('div','',g,'grid guidegrid');for(let x of guide.filter(x=>(guideFilter==='all'||x.category===guideFilter)&&(!hideDone||!checks[x.id])&&(includeDLC||!x.dlc)&&norm(x.title+' '+x.location).includes(norm(guideSearch)))){let p=el('article','',grid,'panel'+(checks[x.id]?' done':'')),en=D.guideEnglish[x.id],content=settings.lang==='en'&&en?en:[x.location,x.steps,x.reward];el('small',cat(x.category)+' · '+(settings.lang==='en'?['','Priority','Recommended','Optional']:['','Prioritario','Recomendado','Opcional'])[x.priority]+(x.dlc?' · DLC':''),p,'tag');clickable(el('h3','',p),x.title);el('p',tr('Ubicación: ','Location: ')+content[0],p,'muted');el('p',content[1],p);el('p',tr('Recompensa: ','Reward: ')+content[2],p);link(p,x.source_url,tr('Guía original ↗','Original guide ↗'));let rr=el('div','',p,'row');btn(checks[x.id]?tr('Desmarcar','Undo'):tr('Marcar conseguido','Mark complete'),()=>{checks[x.id]=!checks[x.id];persistGuide();if(checks[x.id]){sfx('save');toast(tr('Objetivo conseguido','Objective complete'))}render()},rr,checks[x.id]?'good':'primary')}link(g,'https://www.zeldadungeon.net/breath-of-the-wild-interactive-map/',tr('Mapa interactivo ↗','Interactive map ↗'))}

@@ -22,11 +22,22 @@ function $button(label,parent,action,cls=''){
 function readable(bytes){return bytes>=1048576?(bytes/1048576).toFixed(1)+' MB':(bytes/1024).toFixed(0)+' KB'}
 function errorText(e){return (e?.message||String(e)||'Error').slice(0,450)}
 function safeFile(file){
- const pdf=file.type==='application/pdf'||/\.pdf$/i.test(file.name);
- const mp3=file.type==='audio/mpeg'||file.type==='audio/mp3'||/\.mp3$/i.test(file.name);
- if(!pdf&&!mp3)throw Error('Solo se admiten archivos MP3 o PDF.');
- if(!file.size||file.size>MAX_BYTES)throw Error('Este archivo supera 50 MB. Comprímelo o utiliza otro plan de Storage.');
- return {kind:pdf?'pdf':'audio',mime:pdf?'application/pdf':'audio/mpeg',ext:pdf?'pdf':'mp3'};
+ const types=[
+  [/\.pdf$/i,'pdf','application/pdf','pdf'],
+  [/\.mp3$/i,'audio','audio/mpeg','mp3'],
+  [/\.png$/i,'image','image/png','png'],
+  [/\.jpe?g$/i,'image','image/jpeg','jpg'],
+  [/\.webp$/i,'image','image/webp','webp'],
+  [/\.gif$/i,'image','image/gif','gif'],
+  [/\.avif$/i,'image','image/avif','avif'],
+  [/\.mp4$/i,'video','video/mp4','mp4'],
+  [/\.webm$/i,'video','video/webm','webm'],
+  [/\.mov$/i,'video','video/quicktime','mov']
+ ];
+ const match=types.find(([ext,kind,mime])=>ext.test(file.name)&&(!file.type||file.type===mime||(kind==='audio'&&file.type==='audio/mp3')));
+ if(!match)throw Error('Solo se admiten MP3, PDF, imágenes (JPG/PNG/WebP/GIF/AVIF) o videos (MP4/WebM/MOV).');
+ if(!file.size||file.size>MAX_BYTES)throw Error('Límite actual: 50 MB por archivo. Reduce el tamaño del video antes de subirlo.');
+ return {kind:match[1],mime:match[2],ext:match[3]};
 }
 export async function mountPersonalLibrary(root,{projectUrl,key,openSettings=()=>{}}={}){
  let dead=false,client=null,user=null,currentUpload=null,currentReject=null,documents=[],player=null,currentDoc=null,pdf=null,pdfjs=null;
@@ -36,12 +47,12 @@ export async function mountPersonalLibrary(root,{projectUrl,key,openSettings=()=
  const hero=$el('header',root,'media-hero137');
  $el('span',hero,'media-kicker137','HYRULE · PERSONAL LIBRARY');
  $el('h2',hero,null,'Mi biblioteca multimedia');
- $el('p',hero,null,'Tus discos y libros permanecen privados en tu cuenta. Las descargas se realizan bajo demanda.');
+ $el('p',hero,null,'Discos MP3, enciclopedias, imágenes y videos privados de tus partidas. Acceso desde tu cuenta.');
  const status=$el('p',root,'media-status137','Conectando a tu biblioteca…');
  const controls=$el('section',root,'media-controls137');
  const pick=$el('input',controls,'media-file-input137');
- pick.type='file';pick.multiple=true;pick.accept='.mp3,audio/mpeg,.pdf,application/pdf';
- pick.setAttribute('aria-label','Seleccionar MP3 o PDF para subir');
+ pick.type='file';pick.multiple=true;pick.accept='.mp3,audio/mpeg,.pdf,application/pdf,.png,.jpg,.jpeg,.webp,.gif,.avif,.mp4,.webm,.mov,image/*,video/mp4,video/webm,video/quicktime';
+ pick.setAttribute('aria-label','Subir MP3, PDF, imágenes o videos a Mi biblioteca');
  const progress=$el('progress',controls,'media-progress137');progress.max=100;progress.value=0;progress.hidden=true;
  const pause=$button('Pausar carga',controls,()=>{currentUpload?.abort(false);currentUpload=null;currentReject?.(new Error('Subida pausada. Vuelve a seleccionar el archivo para reanudarla.'));currentReject=null;status.textContent='Subida pausada. Selecciona de nuevo el archivo para reanudarla.'},'media-secondary137');
  pause.hidden=true;
@@ -53,8 +64,10 @@ export async function mountPersonalLibrary(root,{projectUrl,key,openSettings=()=
  const tAll=$button('Todos',tabs,()=>{filter='all';drawList()},'active');
  const tAudio=$button('Discos MP3',tabs,()=>{filter='audio';drawList()});
  const tBooks=$button('Enciclopedia PDF',tabs,()=>{filter='pdf';drawList()});
+ const tPhotos=$button('Imágenes',tabs,()=>{filter='image';drawList()});
+ const tVideos=$button('Videos',tabs,()=>{filter='video';drawList()});
  function markTabs(){
-  for(const [b,v] of [[tAll,'all'],[tAudio,'audio'],[tBooks,'pdf']])b.classList.toggle('active',v===filter);
+  for(const [b,v] of [[tAll,'all'],[tAudio,'audio'],[tBooks,'pdf'],[tPhotos,'image'],[tVideos,'video']])b.classList.toggle('active',v===filter);
  }
  function setStatus(s){if(!dead)status.textContent=s}
  function requireUser(){if(!user)throw Error('Inicia sesión para acceder a tu biblioteca privada.')}
@@ -82,7 +95,7 @@ export async function mountPersonalLibrary(root,{projectUrl,key,openSettings=()=
  function drawList(){
   list.replaceChildren();markTabs();
   const subset=documents.filter(d=>filter==='all'||d.kind===filter);
-  if(!subset.length){$el('p',list,'media-empty137','Todavía no hay archivos. Utiliza el selector para subir un MP3 o PDF.');return}
+  if(!subset.length){$el('p',list,'media-empty137','Todavía no hay archivos. Sube MP3, PDF, imágenes o videos para comenzar.');return}
   for(const d of subset){
    const card=$el('article',list,'media-item137');
    const symbol=$el('div',card,'media-item-symbol137',d.kind==='pdf'?'PDF':'♪');

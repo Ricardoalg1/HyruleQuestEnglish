@@ -7,7 +7,8 @@ const PDFJS_VERSION='5.4.449';
 const pdfModuleUrl='https://cdn.jsdelivr.net/npm/pdfjs-dist@'+PDFJS_VERSION+'/build/pdf.min.mjs';
 const pdfWorkerUrl='https://cdn.jsdelivr.net/npm/pdfjs-dist@'+PDFJS_VERSION+'/build/pdf.worker.min.mjs';
 const supabaseModule='https://esm.sh/@supabase/supabase-js@2.49.4';
-const tusModule='https://esm.sh/tus-js-client@4.3.1';
+// CDN resolves directly to lib.esm/browser/index.js. esm.sh default chooses Node's adapter.
+const tusModule='https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/+esm';
 function $el(tag,parent,cls,text){
  const e=document.createElement(tag);
  if(cls)e.className=cls;
@@ -76,6 +77,7 @@ export async function mountPersonalLibrary(root,{projectUrl,key,openSettings=()=
   documents=data||[];
   setStatus(documents.length+' archivos en tu biblioteca.');
   drawList();
+  dispatchEvent(new CustomEvent('hyrule:personal-media-updated'));
  }
  function drawList(){
   list.replaceChildren();markTabs();
@@ -163,6 +165,16 @@ export async function mountPersonalLibrary(root,{projectUrl,key,openSettings=()=
   const token=++renderToken;
   currentDoc=d;player?.pause();player=null;
   viewer.replaceChildren();
+  if(d.kind==='audio'&&window.HYRULE_MUSIC138){
+   const notice=$el('section',viewer,'media-audio-reader137');
+   $el('h3',notice,null,d.title);
+   $el('p',notice,null,'Reproducción continua desde el minicontrol superior derecho.');
+   $button('⏮ Anterior',notice,()=>window.HYRULE_MUSIC138?.previous(),'media-secondary137');
+   $button('⏯ Reproducir / Pausar',notice,()=>window.HYRULE_MUSIC138?.toggle(),'media-primary137');
+   $button('Siguiente ⏭',notice,()=>window.HYRULE_MUSIC138?.next(),'media-secondary137');
+   void window.HYRULE_MUSIC138.playUploadedTrack(d);
+   return;
+  }
   $el('div',viewer,'media-reader-loading137','Abriendo '+d.title+'…');
   try{
    const url=await signedUrl(d);

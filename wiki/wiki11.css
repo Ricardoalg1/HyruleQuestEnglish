@@ -730,3 +730,132 @@ html.theme-light11 .wiki-gallery11.g11-pinterest .g11-tile-caption{color:#443d2e
 .wiki-section-loading11 .article-spinner11{width:36px;height:36px}
 @keyframes wiki-section-shimmer11{to{background-position:220% 0}}
 @media(prefers-reduced-motion:reduce){.wiki-section-loading11{animation:none}}
+
+
+/* v10.36.11 — stable natural-resolution bento masonry and native-motion reveal. */
+.wiki-gallery11.g11-pinterest .g11-masonry{
+ display:grid!important;
+ grid-template-columns:repeat(var(--g11-cols,2),minmax(0,1fr))!important;
+ align-items:start!important;
+ gap:clamp(9px,1.1vw,16px)!important;
+ width:100%!important;
+ margin:16px 0 24px!important;
+}
+.wiki-gallery11.g11-pinterest .g11-column{
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:stretch!important;
+ min-width:0!important;
+ gap:clamp(9px,1.1vw,16px)!important;
+}
+.wiki-gallery11.g11-pinterest .g11-tile{
+ box-sizing:border-box!important;
+ display:block!important;
+ width:100%!important;
+ height:calc(var(--g11-media-h) + 43px)!important;
+ min-height:0!important;
+ padding:0!important;
+ position:relative!important;
+ border-radius:17px!important;
+ overflow:hidden!important;
+ opacity:1!important;
+ transform:translate3d(0,0,0) scale(1)!important;
+ will-change:auto!important;
+ background:#172e26!important;
+ border:1px solid rgba(178,163,111,.32)!important;
+ box-shadow:0 8px 22px rgba(0,0,0,.16)!important;
+ transition:transform .5s cubic-bezier(.22,1,.36,1),box-shadow .5s cubic-bezier(.22,1,.36,1),border-color .35s ease!important;
+ contain:layout style paint;
+}
+.wiki-gallery11.g11-pinterest .g11-tile:hover{
+ transform:translate3d(0,-4px,0) scale(1.018)!important;
+ border-color:var(--gold)!important;
+ box-shadow:0 17px 38px rgba(0,0,0,.30)!important;
+ z-index:2;
+}
+.wiki-gallery11.g11-pinterest .g11-tile-media{
+ display:flex!important;
+ position:relative!important;
+ width:100%!important;
+ height:var(--g11-media-h)!important;
+ min-height:var(--g11-media-h)!important;
+ padding:9px!important;
+ box-sizing:border-box!important;
+ justify-content:center!important;
+ align-items:center!important;
+ overflow:hidden!important;
+ border-radius:0!important;
+ background:radial-gradient(circle at 52% 42%,rgba(107,145,116,.22),transparent 75%),linear-gradient(135deg,#1d392e,#152a23)!important;
+}
+.wiki-gallery11.g11-pinterest .g11-tile-image{
+ display:block!important;
+ flex:none!important;
+ width:auto!important;
+ height:auto!important;
+ max-width:100%!important;
+ max-height:100%!important;
+ min-width:0!important;
+ min-height:0!important;
+ object-fit:contain!important;
+ image-rendering:auto!important;
+ opacity:0!important;
+ transform:none!important;
+ filter:none;
+ transition:none!important;
+}
+.wiki-gallery11.g11-pinterest .g11-tile.g11-shown .g11-tile-image{
+ opacity:1!important;
+}
+.wiki-gallery11.g11-pinterest .g11-tile-skeleton{
+ position:absolute;
+ inset:0;
+ z-index:1;
+ display:grid;
+ place-items:center;
+ background:linear-gradient(105deg,rgba(135,174,150,.045) 8%,rgba(209,223,194,.16) 20%,rgba(135,174,150,.045) 34%);
+ background-size:225% 100%;
+ color:#b5cbbb;
+ font-size:.78rem;
+ animation:g11-bento-shimmer 2.1s ease-in-out infinite;
+}
+.wiki-gallery11.g11-pinterest .g11-tile.g11-failed .g11-tile-skeleton{animation:none}
+@keyframes g11-bento-shimmer{to{background-position-x:-225%}}
+.wiki-gallery11.g11-pinterest .g11-tile-caption{
+ display:-webkit-box!important;
+ -webkit-line-clamp:2!important;
+ -webkit-box-orient:vertical!important;
+ overflow:hidden!important;
+ height:43px!important;
+ max-height:43px!important;
+ min-height:43px!important;
+ padding:8px 10px 7px!important;
+ margin:0!important;
+ background:linear-gradient(180deg,#172f27,#132821)!important;
+ color:#e9e8db!important;
+ font:500 .81rem/1.3 system-ui,sans-serif!important;
+ overflow-wrap:anywhere!important;
+}
+.wiki-gallery11.g11-pinterest.g11-blur-on .g11-tile-image{filter:blur(12px)!important}
+html.theme-light11 .wiki-gallery11.g11-pinterest .g11-tile{
+ background:#f5ead6!important;
+ border-color:#caba92!important;
+}
+html.theme-light11 .wiki-gallery11.g11-pinterest .g11-tile-media{
+ background:radial-gradient(circle at center,#f3e7c9,#eee1ca)!important;
+}
+html.theme-light11 .wiki-gallery11.g11-pinterest .g11-tile-caption{
+ color:#3c392f!important;
+ background:#f5ead6!important;
+}
+@media(max-width:619px){
+ .wiki-gallery11.g11-pinterest .g11-masonry,
+ .wiki-gallery11.g11-pinterest .g11-column{gap:9px!important}
+ .wiki-gallery11.g11-pinterest .g11-tile-media{padding:5px!important}
+ .wiki-gallery11.g11-pinterest .g11-tile{border-radius:13px!important}
+ .wiki-gallery11.g11-pinterest .g11-tile-caption{font-size:.72rem!important;padding:7px 7px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .wiki-gallery11.g11-pinterest .g11-tile-skeleton{animation:none!important}
+ .wiki-gallery11.g11-pinterest .g11-tile{transition:none!important}
+ .wiki-gallery11.g11-pinterest .g11-tile-image{opacity:1!important}
+}

@@ -28,7 +28,7 @@ function safeFile(file){
  return {kind:pdf?'pdf':'audio',mime:pdf?'application/pdf':'audio/mpeg',ext:pdf?'pdf':'mp3'};
 }
 export async function mountPersonalLibrary(root,{projectUrl,key,openSettings=()=>{}}={}){
- let dead=false,client=null,user=null,currentUpload=null,documents=[],player=null,currentDoc=null,pdf=null,pdfjs=null;
+ let dead=false,client=null,user=null,currentUpload=null,currentReject=null,documents=[],player=null,currentDoc=null,pdf=null,pdfjs=null;
  let renderToken=0,selectionRects=null,chosenPage=1,scaleFactor=1,pdfCanvas=null,selectionQuote='';
  root.classList.add('hyrule-private-library137');
  root.replaceChildren();
@@ -42,7 +42,7 @@ export async function mountPersonalLibrary(root,{projectUrl,key,openSettings=()=
  pick.type='file';pick.multiple=true;pick.accept='.mp3,audio/mpeg,.pdf,application/pdf';
  pick.setAttribute('aria-label','Seleccionar MP3 o PDF para subir');
  const progress=$el('progress',controls,'media-progress137');progress.max=100;progress.value=0;progress.hidden=true;
- const pause=$button('Pausar carga',controls,()=>{currentUpload?.abort(false);currentUpload=null;status.textContent='Subida pausada. Selecciona de nuevo el archivo para reanudarla.'},'media-secondary137');
+ const pause=$button('Pausar carga',controls,()=>{currentUpload?.abort(false);currentUpload=null;currentReject?.(new Error('Subida pausada. Vuelve a seleccionar el archivo para reanudarla.'));currentReject=null;status.textContent='Subida pausada. Selecciona de nuevo el archivo para reanudarla.'},'media-secondary137');
  pause.hidden=true;
  const reload=$button('Actualizar',controls,()=>loadList(),'media-secondary137');
  const tabs=$el('div',root,'media-tabs137');
@@ -118,6 +118,7 @@ export async function mountPersonalLibrary(root,{projectUrl,key,openSettings=()=
   const {default:tus}=await import(tusModule);
   const projectId=new URL(projectUrl).hostname.split('.')[0];
   await new Promise((resolve,reject)=>{
+   currentReject=reject;
    const upload=new tus.Upload(file,{
     endpoint:'https://'+projectId+'.storage.supabase.co/storage/v1/upload/resumable',
     retryDelays:[0,3000,5000,10000,20000],
@@ -135,7 +136,7 @@ export async function mountPersonalLibrary(root,{projectUrl,key,openSettings=()=
     upload.start();
    }).catch(reject);
   });
-  currentUpload=null;
+  currentUpload=null;currentReject=null;
   const {error}=await client.from('hyrule_personal_media').insert({
    user_id:user.id,kind:type.kind,title:file.name.replace(/\.[^.]+$/,'').slice(0,250),
    storage_path:path,mime:type.mime,bytes:file.size
@@ -322,7 +323,7 @@ export async function mountPersonalLibrary(root,{projectUrl,key,openSettings=()=
  try{await connect()}
  catch(e){setStatus('No se pudo conectar: '+errorText(e))}
  return {destroy(){
-  dead=true;renderToken++;currentUpload?.abort(false);
+  dead=true;renderToken++;currentUpload?.abort(false);currentReject?.(new Error('Vista cerrada'));currentReject=null;
   player?.pause();pdf?.destroy();
   root.replaceChildren();
  }};

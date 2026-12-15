@@ -1,0 +1,70 @@
+/* v10.36.17 · discreet version label and context-aware sidebar trigger. */
+body[data-hyrule-palette] #versionTrigger141 {
+  position:absolute!important;
+  top:calc(88px + env(safe-area-inset-top,0px))!important;
+  right:18px!important;
+  z-index:180!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:max-content!important;
+  min-width:0!important;
+  height:auto!important;
+  min-height:24px!important;
+  max-height:24px!important;
+  padding:4px 6px!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  color:#264739!important;
+  text-shadow:0 1px 3px rgba(255,252,235,.94)!important;
+  font:600 9px/1.1 system-ui,-apple-system,sans-serif!important;
+  letter-spacing:.01em!important;
+  opacity:.88!important;
+  transform:none!important;
+  cursor:pointer!important;
+  transition:opacity .18s ease,color .18s ease!important;
+}
+body[data-hyrule-palette] #versionTrigger141:hover {
+  opacity:1!important;
+  text-decoration:underline!important;
+  box-shadow:none!important;
+  transform:none!important;
+}
+body.dark95[data-hyrule-palette] #versionTrigger141 {
+  color:#f7e4b7!important;
+  text-shadow:0 1px 3px rgba(9,21,16,.9)!important;
+}
+body #versionTrigger141:focus-visible {
+  outline:2px solid var(--h-accent,#4a8265)!important;
+  outline-offset:2px!important;
+  border-radius:4px!important;
+}
+/* On desktop the sidebar is permanently visible from offline133.css.
+   The "open menu" control serves no purpose and must not cover the layout. */
+@media(min-width:1000px) {
+  body[data-hyrule-palette].sidebar95 .top95 #menuToggle95,
+  body[data-hyrule-palette].compact95 .top95 #menuToggle95 {
+    display:none!important;
+  }
+}
+/* On narrow screens the sidebar is a drawer. Hide its opener only while
+   the drawer is open; its own close button and the backdrop remain active. */
+body[data-hyrule-palette].sidebar95.drawer-open95 .top95 #menuToggle95,
+body[data-hyrule-palette].compact95 .top95 #menuToggle95 {
+  display:none!important;
+}
+@media(max-width:760px) {
+  body[data-hyrule-palette] #versionTrigger141 {
+    top:calc(87px + env(safe-area-inset-top,0px))!important;
+    right:11px!important;
+    font-size:8.5px!important;
+    min-height:22px!important;
+    max-height:22px!important;
+    padding:4px 3px!important;
+  }
+}

@@ -138,3 +138,21 @@ body.dark95 #study.settings-page104 .panel.settings h3 .settings-heading-icon141
 .hyrule-music-dock138 .hyrule-music-controls138 button:focus-visible,
 .hyrule-music-dock138 .hyrule-music-volume-toggle141:focus-visible{outline:2px solid var(--music-accent);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.hyrule-versions-overlay141,.hyrule-versions-dialog141,.hyrule-music-volume139{animation:none!important}}
+
+/* Settings icon treatments */
+#study.settings-page104 .settings-page-heading141{display:flex;align-items:center;gap:12px}
+#study.settings-page104 .settings-page-heading141>svg{width:28px;height:28px;flex:0 0 28px;color:var(--h-accent,#285b46)}
+#study.settings-page104 .settings-control-icon141{width:18px;height:18px;vertical-align:-4px;flex:0 0 18px;margin-right:7px;color:var(--h-accent,#285b46)}
+#study.settings-page104 .settings-button-icon141{width:17px;height:17px;flex:0 0 17px;margin-right:7px;vertical-align:-3px;color:currentColor}
+#study.settings-page104 .panel.settings button:not(.hyrule-theme-swatch140){
+ display:inline-flex;align-items:center;justify-content:center;gap:5px;
+ min-height:37px;border-radius:11px;
+}
+#study.settings-page104 .panel.settings input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),#study.settings-page104 .panel.settings select{
+ max-width:100%;min-height:38px;border-radius:10px;
+}
+#study.settings-page104 .panel.settings h3{
+ border-bottom:1px solid var(--h-edge,#9ba98c);
+ padding-bottom:10px;
+}
+#study.settings-page104 .panel.settings:has(> .settings-page-heading141){background:var(--h-menu)}

@@ -156,3 +156,14 @@ body.dark95 #study.settings-page104 .panel.settings h3 .settings-heading-icon141
  padding-bottom:10px;
 }
 #study.settings-page104 .panel.settings:has(> .settings-page-heading141){background:var(--h-menu)}
+
+/* Keep the version badge clickable independently of the draggable player. */
+body .version-badge141{z-index:11000!important}
+.hyrule-music-dock138:not(.is-dragging139):not([style*="left:"]){
+ top:calc(114px + env(safe-area-inset-top))!important;
+}
+@media(max-width:650px){
+ .hyrule-music-dock138:not(.is-dragging139):not([style*="left:"]){
+  top:calc(113px + env(safe-area-inset-top))!important;
+ }
+}

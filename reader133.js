@@ -39,7 +39,7 @@ function clearDialogueLink133(){
  const u=new URL(location.href);
  if(!['dialogue','group','table','label'].some(k=>u.searchParams.has(k)))return;
  for(const k of ['dialogue','group','table','label'])u.searchParams.delete(k);
- history.replaceState(history.state,'',u.pathname+u.search+u.hash);
+ window.history.replaceState(window.history.state,'',u.pathname+u.search+u.hash);
 }
 
 /* Same-document navigation: open an exact dialogue from the word modal without
@@ -52,7 +52,7 @@ function openDialogueInPlace139(url,{pop=false}={}){
  selectedDialogue133={...r};
  selectedTerm133=u.searchParams.get('dialogue')||'';
  deepLinkScrollPending133=true;
- if(!pop)history.pushState({...history.state,dialogue:r},'',u.pathname+u.search+u.hash);
+ if(!pop)window.history.pushState({...window.history.state,dialogue:r},'',u.pathname+u.search+u.hash);
  const overlay=$('overlay');
  if(overlay&&!overlay.hidden){const close=$('close');if(close)close.click();else overlay.hidden=true}
  if(mode==='dialogue')render();else start('dialogue');

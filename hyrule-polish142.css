@@ -76,3 +76,40 @@ body[data-hyrule-palette].compact95 .top95 #menuToggle95 {
  body.sidebar95.drawer-open95 .shade95 { z-index:240!important; }
  body.sidebar95.drawer-open95 .top95 { pointer-events:none!important; }
 }
+
+/* v10.36.18 · version text spacing and robust sidebar toggle visibility. */
+body[data-hyrule-palette] #versionTrigger141.version-badge141 {
+  top:calc(112px + env(safe-area-inset-top,0px))!important;
+  right:14px!important;
+  font:500 8px/1.15 system-ui,-apple-system,sans-serif!important;
+  letter-spacing:0!important;
+  min-height:0!important;
+  max-height:none!important;
+  height:auto!important;
+  padding:2px 3px!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+@media(max-width:760px) {
+  body[data-hyrule-palette] #versionTrigger141.version-badge141 {
+    top:calc(112px + env(safe-area-inset-top,0px))!important;
+    right:10px!important;
+    font-size:8px!important;
+    padding:2px!important;
+  }
+}
+body.drawer-open95 .top95 #menuToggle95,
+body.sidebar95.drawer-open95 #menuToggle95,
+body.compact95 #menuToggle95 {
+  display:none!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
+@media(min-width:1000px) {
+  body.sidebar95 .top95 #menuToggle95 { display:none!important; }
+}

@@ -1,0 +1,75 @@
+/* Hyrule player 10.36.13: overlay outside all route containers. */
+.hyrule-music-dock138{
+ --music-bg:rgba(252,242,211,var(--menu-alpha,.82));
+ --music-ink:#2d493b;--music-stroke:rgba(109,133,98,.55);--music-accent:#326450;
+ position:fixed!important;z-index:9000;right:clamp(10px,2vw,28px);top:calc(env(safe-area-inset-top,0px) + 78px);
+ box-sizing:border-box;width:min(260px,calc(100vw - 24px));min-width:0;padding:9px 11px 8px;
+ border:1px solid var(--music-stroke);border-radius:19px;
+ background:var(--music-bg);color:var(--music-ink);
+ box-shadow:0 10px 40px rgba(0,0,0,.18), inset 0 1px rgba(255,255,255,.15);
+ -webkit-backdrop-filter:blur(15px);backdrop-filter:blur(15px);
+ font-family:system-ui,-apple-system,sans-serif;
+ transition:width .35s cubic-bezier(.22,1,.36,1),padding .35s cubic-bezier(.22,1,.36,1),
+  box-shadow .35s ease,background-color .2s ease;
+ isolation:isolate;
+}
+body.dark95 .hyrule-music-dock138{
+ --music-bg:rgba(24,44,34,var(--menu-alpha,.82));
+ --music-ink:#f7ebd2;--music-stroke:rgba(150,178,144,.48);--music-accent:#d7b66a;
+}
+.hyrule-music-dock138 *{box-sizing:border-box}
+.hyrule-music-dock138 button,.hyrule-music-dock138 input{font:inherit}
+.hyrule-music-head138{display:flex;align-items:center;gap:8px;min-width:0}
+.hyrule-music-symbol138{display:grid;place-items:center;flex-shrink:0;width:29px;height:29px;
+ border-radius:10px;color:#f8f2df;background:#3c7159;font-size:17px}
+body.dark95 .hyrule-music-symbol138{background:#346a54}
+.hyrule-music-names138{flex:1;min-width:0;line-height:1.2}
+.hyrule-music-names138 strong{font-size:12px;font-weight:800;white-space:nowrap;
+ display:block;overflow:hidden;text-overflow:ellipsis}
+.hyrule-music-names138 small{color:var(--music-ink);font-size:9px;opacity:.78;display:block;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.hyrule-music-eq138{display:flex;flex-shrink:0;align-items:center;justify-content:center;
+ width:31px;height:27px;gap:2px;border-radius:7px;background:rgba(70,110,89,.13)}
+.hyrule-music-eq-bar138{display:block;width:3px;height:5px;border-radius:3px;
+ background:var(--music-accent);transform-origin:center center;
+ transition:height .18s}
+.hyrule-music-dock138.is-playing138 .hyrule-music-eq-bar138{animation:music-equalize138 .66s ease-in-out infinite alternate}
+.hyrule-music-dock138.is-playing138 .hyrule-music-eq-bar138:nth-child(2){animation-duration:.48s;animation-delay:-.16s}
+.hyrule-music-dock138.is-playing138 .hyrule-music-eq-bar138:nth-child(3){animation-duration:.78s;animation-delay:-.34s}
+.hyrule-music-dock138.is-playing138 .hyrule-music-eq-bar138:nth-child(4){animation-duration:.55s;animation-delay:-.24s}
+.hyrule-music-dock138.is-playing138 .hyrule-music-eq-bar138:nth-child(5){animation-duration:.86s;animation-delay:-.4s}
+@keyframes music-equalize138{0%{height:4px;opacity:.7}45%{height:14px;opacity:1}100%{height:22px;opacity:.88}}
+.hyrule-music-dock138 button{display:grid;place-items:center;color:var(--music-ink);
+ padding:0;border:1px solid transparent;border-radius:10px;background:transparent;min-width:31px;
+ min-height:31px;cursor:pointer;transition:background .2s ease,transform .24s cubic-bezier(.22,1,.36,1)}
+.hyrule-music-dock138 button:hover:not(:disabled){background:rgba(83,121,98,.16);transform:scale(1.06)}
+.hyrule-music-dock138 button:disabled{opacity:.35;cursor:default}
+.hyrule-music-collapse138{font-size:13px;min-width:22px!important;width:22px}
+.hyrule-music-controls138{display:flex;align-items:center;justify-content:center;
+ gap:16px;margin:8px auto 5px}
+.hyrule-music-controls138 button{font-size:15px}
+.hyrule-music-controls138 .hyrule-music-play138{width:38px;height:36px;border:1px solid var(--music-stroke);
+ border-radius:13px;background:rgba(88,137,108,.21)}
+.hyrule-music-timeline138{display:flex;align-items:center;gap:6px;font-size:9px;font-variant-numeric:tabular-nums;opacity:.88}
+.hyrule-music-seek138{flex:1;min-width:0;height:4px;margin:0;accent-color:var(--music-accent);cursor:pointer}
+.hyrule-music-dock138.is-minimized138{width:188px}
+.hyrule-music-dock138.is-minimized138 .hyrule-music-controls138,
+.hyrule-music-dock138.is-minimized138 .hyrule-music-timeline138{display:none}
+.hyrule-music-dock138.is-minimized138 .hyrule-music-eq138{margin-left:auto}
+.hyrule-music-settings-row138{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0 8px}
+.hyrule-music-track-select138{width:min(350px,100%);flex:1 1 200px;min-height:40px;
+ border:1px solid var(--ml-border,#baa876);color:inherit;background:transparent;border-radius:11px;padding:8px}
+.hyrule-music-settings-title138{font-weight:700;margin:15px 0 0}
+.hyrule-music-settings-hint138{display:block;margin-top:8px;line-height:1.5;opacity:.78}
+.hyrule-music-manage138{margin:6px 0}
+@media(max-width:650px){
+ .hyrule-music-dock138{top:calc(env(safe-area-inset-top,0px) + 69px);
+  right:9px;width:min(222px,calc(100vw - 20px));padding:7px 9px;border-radius:16px}
+ .hyrule-music-controls138{margin:5px auto 2px;gap:10px}
+ .hyrule-music-dock138.is-minimized138{width:168px}
+ .hyrule-music-names138 strong{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+ .hyrule-music-dock138,.hyrule-music-dock138 button{transition:none!important}
+ .hyrule-music-dock138.is-playing138 .hyrule-music-eq-bar138{animation:none;height:12px}
+}

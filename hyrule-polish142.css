@@ -113,3 +113,39 @@ body.compact95 #menuToggle95 {
 @media(min-width:1000px) {
   body.sidebar95 .top95 #menuToggle95 { display:none!important; }
 }
+
+/* desktop sidebar collapse 143: the study area fills the released sidebar column */
+@media(min-width:1000px){
+ body.nav-collapsed143.sidebar95 .shell,
+ body.nav-collapsed143.compact95 .shell,
+ body.nav-collapsed143.reading123 .shell{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:0!important;
+ }
+ body.nav-collapsed143.sidebar95 #navwrap95,
+ body.nav-collapsed143.compact95 #navwrap95{display:none!important}
+ body.nav-collapsed143 #study{grid-column:1/-1!important;width:100%!important;min-width:0!important}
+ body.nav-collapsed143:not(.reading123) main{max-width:1600px!important}
+ body #desktopHide143{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;
+  flex:0 0 auto!important;min-width:0!important;min-height:32px!important;height:32px!important;
+  padding:4px 8px!important;font:600 11px/1 system-ui,sans-serif!important;
+  border-radius:9px!important;color:var(--h-menu-ink,#355a47)!important;
+  border:1px solid var(--h-edge,#b7aa83)!important;background:var(--h-menu,#f2e4be)!important;cursor:pointer!important;
+ }
+ body #desktopHide143:hover{background:var(--h-bar-button,#ddd8b7)!important}
+ body #desktopHide143 svg,body #desktopShow143 svg{
+  display:block;width:18px;height:18px;fill:none;stroke:currentColor;
+  stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round
+ }
+ body #desktopShow143{display:none!important}
+ body.nav-collapsed143 .top95 #desktopShow143{
+  display:inline-grid!important;place-items:center!important;position:fixed!important;
+  top:calc(10px + env(safe-area-inset-top,0px))!important;left:72px!important;z-index:175!important;
+  width:43px!important;min-width:43px!important;height:43px!important;min-height:43px!important;
+  border-radius:14px!important;cursor:pointer!important;
+ }
+ body #desktopShow143:focus-visible,body #desktopHide143:focus-visible{
+  outline:2px solid var(--h-accent,#4e9771)!important;outline-offset:3px!important
+ }
+}
+@media(max-width:999px){body #desktopShow143,body #desktopHide143{display:none!important}}

@@ -41,7 +41,7 @@ function safeFile(file){
 }
 export async function mountPersonalLibrary(root,{projectUrl,key,openSettings=()=>{}}={}){
  let dead=false,client=null,user=null,currentUpload=null,currentReject=null,documents=[],player=null,currentDoc=null,pdf=null,pdfjs=null;
- let renderToken=0,selectionRects=null,chosenPage=1,scaleFactor=1,pdfCanvas=null,selectionQuote='';
+ let renderToken=0,selectionRects=null,chosenPage=1,scaleFactor=1,pdfCanvas=null,selectionQuote='',thumbObserver=null;
  root.classList.add('hyrule-private-library137');
  root.replaceChildren();
  const hero=$el('header',root,'media-hero137');
@@ -93,19 +93,54 @@ export async function mountPersonalLibrary(root,{projectUrl,key,openSettings=()=
   dispatchEvent(new CustomEvent('hyrule:personal-media-updated'));
  }
  function drawList(){
+  thumbObserver?.disconnect();thumbObserver=null;
   list.replaceChildren();markTabs();
   const subset=documents.filter(d=>filter==='all'||d.kind===filter);
-  if(!subset.length){$el('p',list,'media-empty137','Todavía no hay archivos. Sube MP3, PDF, imágenes o videos para comenzar.');return}
+  if(!subset.length){
+   $el('p',list,'media-empty137','Todavía no hay archivos en esta sección. Sube tus MP3, PDF, fotos o videos.');
+   return;
+  }
+  const observed=[];
   for(const d of subset){
    const card=$el('article',list,'media-item137');
-   const symbol=$el('div',card,'media-item-symbol137',d.kind==='pdf'?'PDF':'♪');
+   card.classList.add('media-kind-'+d.kind+'139');
+   const visual=d.kind==='image'||d.kind==='video';
+   if(visual){
+    const thumb=$el('div',card,'media-thumb139');
+    $el('span',thumb,'media-thumb-placeholder139',d.kind==='video'?'▶ Video':'Imagen');
+    observed.push({thumb,d});
+   }else{
+    $el('div',card,'media-item-symbol137',d.kind==='pdf'?'PDF':'♪');
+   }
    const info=$el('div',card,'media-item-detail137');
    $el('strong',info,null,d.title);
-   $el('small',info,null,(d.kind==='pdf'?'Enciclopedia':'Disco MP3')+' · '+readable(d.bytes));
+   const kindName={pdf:'Enciclopedia',audio:'Disco MP3',image:'Imagen',video:'Video'};
+   $el('small',info,null,(kindName[d.kind]||'Archivo')+' · '+readable(d.bytes));
    const actions=$el('div',card,'media-item-actions137');
-   $button(d.kind==='pdf'?'Leer libro':'Reproducir',actions,()=>openDocument(d),'media-primary137');
+   const action={pdf:'Leer libro',audio:'Reproducir',image:'Ver imagen',video:'Ver video'};
+   $button(action[d.kind]||'Abrir',actions,()=>openDocument(d),'media-primary137');
    $button('Eliminar',actions,()=>removeDoc(d),'media-danger137');
   }
+  if(!observed.length)return;
+  const findByElement=new Map(observed.map(x=>[x.thumb,x.d]));
+  thumbObserver=new IntersectionObserver(entries=>{
+   for(const entry of entries){
+    if(!entry.isIntersecting)continue;
+    const thumb=entry.target,d=findByElement.get(thumb);
+    thumbObserver?.unobserve(thumb);
+    if(!d)continue;
+    signedUrl(d).then(url=>{
+     if(dead||!thumb.isConnected)return;
+     thumb.replaceChildren();
+     const media=$el(d.kind==='image'?'img':'video',thumb,'media-preview139');
+     if(d.kind==='image'){media.loading='lazy';media.alt=d.title;media.decoding='async'}
+     else {media.preload='metadata';media.muted=true;media.playsInline=true;media.setAttribute('aria-label','Vista previa: '+d.title)}
+     media.src=url;
+     media.addEventListener('error',()=>{thumb.replaceChildren();$el('span',thumb,'media-thumb-placeholder139','Vista previa no disponible')},{once:true});
+    }).catch(()=>{if(thumb.isConnected)$el('span',thumb,'media-thumb-placeholder139','No se pudo cargar')});
+   }
+  },{rootMargin:'400px 0px'});
+  for(const {thumb} of observed)thumbObserver.observe(thumb);
  }
  async function signedUrl(d){
   const {data,error}=await client.storage.from(BUCKET).createSignedUrl(d.storage_path,3600);
@@ -192,7 +227,18 @@ export async function mountPersonalLibrary(root,{projectUrl,key,openSettings=()=
   try{
    const url=await signedUrl(d);
    if(dead||token!==renderToken)return;
-   if(d.kind==='audio'){
+   if(d.kind==='image'||d.kind==='video'){
+    viewer.replaceChildren();
+    const panel=$el('section',viewer,'media-visual-reader139');
+    const headline=$el('header',panel,'media-visual-header139');
+    $el('h3',headline,null,d.title);
+    $button('Cerrar',headline,()=>{viewer.replaceChildren();++renderToken},'media-secondary137');
+    const media=$el(d.kind==='image'?'img':'video',panel,'media-visual-full139');
+    if(d.kind==='image'){media.alt=d.title;media.decoding='async'}
+    else {media.controls=true;media.playsInline=true;media.preload='metadata'}
+    media.src=url;
+    viewer.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth',block:'start'});
+   }else if(d.kind==='audio'){
     viewer.replaceChildren();
     const container=$el('section',viewer,'media-audio-reader137');
     $el('span',container,'media-audio-icon137','♫');
@@ -351,7 +397,7 @@ export async function mountPersonalLibrary(root,{projectUrl,key,openSettings=()=
  catch(e){setStatus('No se pudo conectar: '+errorText(e))}
  return {destroy(){
   dead=true;renderToken++;currentUpload?.abort(false);currentReject?.(new Error('Vista cerrada'));currentReject=null;
-  player?.pause();pdf?.destroy();
+  player?.pause();pdf?.destroy();thumbObserver?.disconnect();
   root.replaceChildren();
  }};
 }

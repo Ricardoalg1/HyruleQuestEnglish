@@ -266,10 +266,11 @@ export function mountGallery(root,{api,offline,openArticle,catalog=[]}){
   if(slot.shown||!slot.ready)return;
   slot.shown=true;
   slot.card.classList.add('g11-shown');
-  const img=slot.card.querySelector('.g11-tile-image');
-  if(reduce||!img?.animate)return;
-  // Native motion (Web Animations API) uses composited opacity and transform.
-  const fx=img.animate([
+  const media=slot.media;
+  if(reduce||!media?.animate)return;
+  // Animate the media container (not the image's !important visibility
+  // rules). This works reliably in WebKit, Chromium and Firefox.
+  const fx=media.animate([
    {opacity:0,transform:'translate3d(0,13px,0) scale(.975)',filter:'blur(5px)'},
    {opacity:1,transform:'translate3d(0,0,0) scale(1)',filter:'blur(0px)'}
   ],{duration:660,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});

@@ -16,3 +16,49 @@
  transform:translateY(-1px);
  box-shadow:0 0 0 3px rgba(225,194,105,.46)!important;
 }
+
+/* 10.36.10: consistent loading states for dialogue reader and wiki. */
+.reader-loading134{
+ display:flex;align-items:center;justify-content:flex-start;gap:13px;
+ padding:18px 20px;margin:10px 0 16px;
+ border:1px solid color-mix(in srgb,currentColor 21%,transparent);
+ border-radius:15px;background:color-mix(in srgb,currentColor 5%,transparent);
+ color:inherit;font:600 .91rem/1.5 system-ui,sans-serif;
+ animation:reader-loading-enter134 .38s cubic-bezier(.22,1,.36,1) both;
+}
+.reader-loading-spinner134,.wiki-embed-ring134{
+ display:inline-block;flex:none;width:28px;height:28px;
+ border:3px solid #b9a66a55;border-top-color:#d6b267;border-radius:50%;
+ animation:reader-loading-spin134 .85s linear infinite;
+}
+.reader-conversation-loading134{
+ min-height:150px;align-items:center;justify-content:center;
+ background:linear-gradient(100deg,rgba(130,110,60,.09),rgba(255,255,255,.12),rgba(130,110,60,.09));
+ background-size:220% 100%;
+ animation:reader-loading-enter134 .38s ease-out both,reader-loading-shimmer134 2s linear infinite;
+}
+.reader-chapter-entry134{
+ animation:reader-loading-enter134 .48s cubic-bezier(.22,1,.36,1) both;
+}
+.reader-chapter-entry134:nth-child(2n){animation-delay:65ms}
+.reader-chapter-entry134:nth-child(3n){animation-delay:120ms}
+.reader-shelf114.continuous115{animation:reader-loading-enter134 .35s ease-out both}
+.wiki-host129{position:relative;min-height:480px}
+.wiki-embed-loading134{
+ position:absolute;z-index:3;inset:0;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;
+ min-height:440px;border-radius:18px;
+ background:linear-gradient(135deg,#14281f,#1a382a);
+ color:#f6ead0;font:500 1rem/1.5 system-ui,sans-serif;
+ text-align:center;transition:opacity .28s ease,visibility .28s;
+}
+.wiki-embed-loading134 small{color:#c5d0c4}
+.wiki-embed-loading134.wiki-embed-loaded134{opacity:0;visibility:hidden;pointer-events:none}
+.wiki-embed-ring134{width:45px;height:45px}
+@keyframes reader-loading-spin134{to{transform:rotate(360deg)}}
+@keyframes reader-loading-enter134{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes reader-loading-shimmer134{to{background-position-x:-220%}}
+@media(prefers-reduced-motion:reduce){
+ .reader-loading134,.reader-chapter-entry134,.reader-shelf114.continuous115{animation:none!important}
+ .reader-loading-spinner134,.wiki-embed-ring134{animation-duration:2s}
+}

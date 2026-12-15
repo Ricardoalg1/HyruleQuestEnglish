@@ -1,5 +1,5 @@
-const CACHE='hyrule-chronicle-v1040';
-const CORE=['/','/index.html','/style95.css','/app129.js','/navigation128.js','/interface117.js','/reader133.js','/offline133.js','/wiki-api11.mjs','/wiki-offline11.mjs','/wiki-gallery11.mjs','/wiki/','/wiki/index.html','/wiki/wiki11.css','/wiki/reader11.mjs','/personal-library137.mjs','/personal-library137.css','/music-player138.mjs','/music-player138.css','/fairy-particles139.mjs','/fairy-particles139.css','/vendor112/three.module.js'];
+const CACHE='hyrule-chronicle-v1041';
+const CORE=['/','/index.html','/style95.css','/app129.js','/navigation128.js','/interface117.js','/reader133.js','/offline133.js','/wiki-api11.mjs','/wiki-offline11.mjs','/wiki-gallery11.mjs','/wiki/','/wiki/index.html','/wiki/wiki11.css','/wiki/reader11.mjs','/personal-library137.mjs','/personal-library137.css','/music-player138.mjs','/music-player138.css','/fairy-particles139.mjs','/fairy-particles139.css','/hyrule-themes140.css','/vendor112/three.module.js'];
 
 self.addEventListener('install',event=>{
   event.waitUntil(

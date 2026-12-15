@@ -176,27 +176,43 @@ function groupArticles(list){
 
 const countBranches=branches=>[...branches.values()].reduce((n,x)=>n+x.length,0);
 
-function renderBranches(branches,parent,initial=30){
- for(const [branch,arts] of [...branches.entries()].sort(([a],[b])=>String(a).localeCompare(String(b),'es'))){
-  const box=node('section',null,parent,'catalog-branch');
+function renderBranches(branches,parent,initial=20){
+ const sorted=[...branches.entries()].sort(([a],[b])=>String(a).localeCompare(String(b),'es'));
+ let branchCursor=0;
+ const appendBranch=()=>{
+  if(!parent.isConnected||branchCursor>=sorted.length)return;
+  const [branch,arts]=sorted[branchCursor++];
+  const box=node('section',null,parent,'catalog-branch wiki-reveal-pending11');
+  requestAnimationFrame(()=>box.classList.add('wiki-reveal-visible11'));
   if(branch!=='General')node('h4',branch,box);
   const list=node('div',null,box,'catalog-links');
-  let shown=0;
+  let shown=0,drawing=false;
   const more=button('',()=>add(initial),box,'catalog-more');
   function add(n=initial){
+   if(drawing)return;
    const end=Math.min(shown+n,arts.length);
-   for(;shown<end;shown++){
-    const a=arts[shown];
-    const b=button((offlineSlugs.has(a.slug)?'↓ ':'')+a.title,()=>openArticle(a.slug),list,'catalog-link');
-    b.dataset.slug=a.slug;
-   }
-   if(shown<arts.length){
-    more.hidden=false;
-    more.textContent='Mostrar '+Math.min(initial,arts.length-shown)+' más';
-   }else more.hidden=true;
+   drawing=true;more.hidden=true;
+   const chunk=()=>{
+    if(!list.isConnected)return;
+    const limit=Math.min(end,shown+5);
+    for(;shown<limit;shown++){
+     const a=arts[shown];
+     const b=button((offlineSlugs.has(a.slug)?'↓ ':'')+a.title,()=>openArticle(a.slug),list,'catalog-link wiki-reveal-pending11');
+     b.dataset.slug=a.slug;
+     requestAnimationFrame(()=>{if(b.isConnected)b.classList.add('wiki-reveal-visible11')});
+    }
+    if(shown<end)requestAnimationFrame(chunk);
+    else{
+     drawing=false;more.hidden=shown>=arts.length;
+     more.textContent='Mostrar '+Math.min(initial,arts.length-shown)+' más';
+    }
+   };
+   requestAnimationFrame(chunk);
   }
   add(initial);
- }
+  if(branchCursor<sorted.length)requestAnimationFrame(appendBranch);
+ };
+ requestAnimationFrame(appendBranch);
 }
 
 function renderCatalog(){
@@ -545,8 +561,9 @@ async function loadCatalog(force=false){
   fillSelect(els.category,catalog.map(x=>x.category),'Todas las categorías');fillSelect(els.game,catalog.flatMap(x=>x.games||[]),'Todos los juegos');
   if([...els.game.options].some(o=>o.value==='Breath of the Wild'))els.game.value='Breath of the Wild';
   renderStats();applyFilter();
+  if(embedded)window.parent.postMessage({type:'hyrule:wiki-ready',status:'ready'},location.origin);
   const slug=new URLSearchParams(location.search).get('article');if(slug)openArticle(slug,false);else showArticles();
- }catch(e){els.bulkStatus.textContent='No se pudo cargar el catálogo: '+e.message}
+ }catch(e){els.bulkStatus.textContent='No se pudo cargar el catálogo: '+e.message;if(embedded)window.parent.postMessage({type:'hyrule:wiki-ready',status:'error'},location.origin)}
 }
 
 els.download.innerHTML=downIcon();els.download.title='Descargar este artículo';els.download.setAttribute('aria-label','Descargar este artículo');els.download.classList.add('article-download-icon11');

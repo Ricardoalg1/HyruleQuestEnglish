@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const CACHE='hyrule-chronicle-v1036',STABLE='hyrule-library-stable-v1',heavy=p=>/^\/(?:catalog|media96-|aliases107|audio\d+-index|lexicon107|sources107|dictionary112|vendor112\/|offline\.html)/.test(p),VOICE='hyrule-voice-packs-v1',READ='hyrule-reading-assets-v1',DICT='/dictionary112.json',AT='/dictionary112-license.txt';
+const CACHE='hyrule-chronicle-v1037',STABLE='hyrule-library-stable-v1',heavy=p=>/^\/(?:catalog|media96-|aliases107|audio\d+-index|lexicon107|sources107|dictionary112|vendor112\/|offline\.html)/.test(p),VOICE='hyrule-voice-packs-v1',READ='hyrule-reading-assets-v1',DICT='/dictionary112.json',AT='/dictionary112-license.txt';
 const BASE=JSON.parse(document.getElementById('offline112-manifest').textContent);
 const norm112=s=>String(s??'').normalize('NFKC').toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();
 const local=new Map([...D.words,...(D.names107||[])].map(w=>[norm112(w.english),w]));

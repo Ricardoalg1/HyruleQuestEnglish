@@ -32,7 +32,7 @@ class HyrulePersistentPlayer{
   this.audio.volume=Math.min(1,Math.max(0,Number.isFinite(startingVolume)?startingVolume:.3));
   this.tracks=[];
   this.current=null;this.user=null;this.client=null;this.objectUrl=null;
-  this.busy=false;this.serial=0;this.refreshPending=null;this.settingsSlot=null;
+  this.busy=false;this.serial=0;this.refreshPending=null;this.settingsSlot=null;this.warning='';
   this.minimized=false;
   try{this.minimized=!!JSON.parse(localStorage.getItem(KEY)||'{}').minimized}catch{}
   this.createDock();
@@ -95,7 +95,7 @@ class HyrulePersistentPlayer{
  }
  bindAudioEvents(){
   for(const e of ['play','pause','waiting','playing','loadedmetadata','durationchange','timeupdate','error','ended']){
-   this.audio.addEventListener(e,()=>{if(e==='ended'){this.next(true);return}this.updateControls()});
+   this.audio.addEventListener(e,()=>{if(e==='ended'){this.next(true);return}if(e==='play')this.warning='';this.updateControls()});
   }
   if('mediaSession' in navigator){
    try{
@@ -119,7 +119,7 @@ class HyrulePersistentPlayer{
   this.duration.textContent=fmtTime(this.audio.duration);
   this.seek.value=String(Number.isFinite(this.audio.duration)&&this.audio.duration>0?Math.floor((this.audio.currentTime/this.audio.duration)*1000):0);
   this.heading.textContent=initials(this.current?.title||'Hyrule Music');
-  this.subheading.textContent=this.busy?'Preparando música…':this.current?.kind==='local'?'Archivo local':this.current?'Tu biblioteca privada':'Selecciona un disco';
+  this.subheading.textContent=this.busy?'Preparando música…':this.warning|| (this.current?.kind==='local'?'Archivo local':this.current?'Tu biblioteca privada':'Selecciona un disco');
   const canStep=!!this.tracks.length;
   this.prev.disabled=!canStep;this.nextButton.disabled=!canStep;
   if('mediaSession' in navigator){
@@ -191,7 +191,7 @@ class HyrulePersistentPlayer{
    this.audio.src=data.signedUrl;this.audio.preload='metadata';
    this.updateMediaSession();
    await this.audio.play();
-  }catch(e){if(serial===this.serial){this.heading.textContent='No se pudo reproducir';this.subheading.textContent=e?.message||'Pulsa reproducir';console.warn('Hyrule audio:',e)}}
+  }catch(e){if(serial===this.serial){this.warning=e?.name==='NotAllowedError'?'Pulsa ▶ para iniciar audio':String(e?.message||'No se pudo reproducir').slice(0,120);console.warn('Hyrule audio:',e)}}
   finally{if(serial===this.serial){this.busy=false;this.updateControls()}}
  }
  clearLocalObject(){

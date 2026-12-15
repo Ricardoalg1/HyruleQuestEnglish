@@ -423,24 +423,66 @@ window.HYRULE_MUSIC138=player;
  }
  addEventListener('resize',restore);
  player.setVisible(player.visible);restore();
- const row=h('label',player.dock,'hyrule-music-volume139');
- h('span',row,null,'Vol.');
+ const row=h('div',player.dock,'hyrule-music-volume139');
+ row.id='hyrule-volume-popover141';
+ const volumeCaption=h('span',row,null,'Volumen');
  const volume=h('input',row,'hyrule-music-volume-slider139');
  volume.type='range';volume.min='0';volume.max='100';volume.step='1';
  volume.value=String(Math.round(player.audio.volume*100));
  volume.setAttribute('aria-label','Volumen de música');
+ const speaker=button('',head,()=>toggleSpeaker141(),'hyrule-music-volume-toggle141');
+ speaker.type='button';speaker.title='Silenciar o activar música';
+ speaker.setAttribute('aria-controls',row.id);
+ speaker.setAttribute('aria-expanded','false');
+ speaker.setAttribute('aria-haspopup','true');
+ head.insertBefore(speaker,player.expand);
+ let volumeOpen141=false;
+ function speakerGlyph141(mute){
+  const ns='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(ns,'svg');
+  for(const [k,v] of Object.entries({viewBox:'0 0 24 24','aria-hidden':'true'}))svg.setAttribute(k,v);
+  const path=document.createElementNS(ns,'path');
+  path.setAttribute('d',mute?
+   'M11 5 6 9H3v6h3l5 4V5Zm5 4 6 6m0-6-6 6':
+   'M11 5 6 9H3v6h3l5 4V5Zm4 4a4 4 0 0 1 0 6m3-9a9 9 0 0 1 0 12');
+  svg.append(path);return svg;
+ }
+ function updateSpeaker141(){
+  const muted=player.audio.muted||player.audio.volume===0;
+  speaker.replaceChildren(speakerGlyph141(muted));
+  speaker.title=muted?'Activar sonido':'Silenciar música';
+  speaker.setAttribute('aria-label',speaker.title);
+  speaker.setAttribute('aria-pressed',String(muted));
+  speaker.setAttribute('aria-expanded',String(volumeOpen141));
+  row.classList.toggle('volume-open141',volumeOpen141);
+  volume.value=String(Math.round(player.audio.volume*100));
+ }
+ function toggleSpeaker141(){
+  // Opening the slider also toggles mute, making the crossed-out icon explicit.
+  player.audio.muted=!player.audio.muted;
+  volumeOpen141=true;
+  updateSpeaker141();
+ }
  volume.addEventListener('input',()=>{
-  player.setVolume(Number(volume.value)/100);
   const v=Number(volume.value)/100;
+  player.audio.muted=false;
+  player.setVolume(v);
   try{
-   const key='hyrule8:settings',pref=JSON.parse(localStorage.getItem(key)||'{}');
-   pref.volume=v;localStorage.setItem(key,JSON.stringify(pref));
+   const key='hyrule8:settings',prefs=JSON.parse(localStorage.getItem(key)||'{}');
+   prefs.volume=v;localStorage.setItem(key,JSON.stringify(prefs));
   }catch{}
+  updateSpeaker141();
  });
  const oldVolume=player.setVolume.bind(player);
- player.setVolume=value=>{oldVolume(value);volume.value=String(Math.round(player.audio.volume*100))};
- const refreshSlider=()=>{volume.value=String(Math.round(player.audio.volume*100))};
- player.audio.addEventListener('volumechange',refreshSlider);
+ player.setVolume=value=>{oldVolume(value);updateSpeaker141()};
+ player.audio.addEventListener('volumechange',updateSpeaker141);
+ document.addEventListener('pointerdown',event=>{
+  if(volumeOpen141&&!row.contains(event.target)&&!speaker.contains(event.target)){
+   volumeOpen141=false;updateSpeaker141();
+  }
+ },{capture:true});
+ player.audio.addEventListener('play',()=>{if(!player.audio.muted)updateSpeaker141()});
+ updateSpeaker141();
  window.HYRULE_TOGGLE_PLAYER139=()=>player.setVisible(!player.visible);
 }
 

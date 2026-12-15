@@ -204,7 +204,7 @@ class HyrulePersistentPlayer{
     if(!this.user)await this.refresh();
     if(!this.user||!track.storage_path.startsWith(this.user.id+'/'))throw Error('Inicia sesión para reproducir tu disco privado.');
    }
-   const {data,error}=await client.storage.from(BUCKET).createSignedUrl(track.storage_path,3600);
+   const {data,error}=await client.storage.from(BUCKET).createSignedUrl(track.storage_path,global?7200:3600);
    if(error||!data?.signedUrl)throw error||new Error('URL de audio no disponible.');
    if(serial!==this.serial)return;
    window.HYRULE_DISABLE_AMBIENT138?.();
@@ -325,7 +325,10 @@ window.HYRULE_MUSIC138=player;
  player.pause=()=>{player.userPaused140=true;oldPause()};
  const oldResume=player.resume.bind(player);
  player.resume=async()=>{player.userPaused140=false;await oldResume()};
- const startOnGesture=()=>{
+ const startOnGesture=event=>{
+  // An explicit play button has its own handler; don't resume in the capture
+  // phase and accidentally toggle it back to paused in the bubble phase.
+  if(event?.target?.closest?.('#ambient,.hyrule-music-play138,.hyrule-music-settings-play138'))return;
   if(player.autoplayBlocked140&&!player.userPaused140){
    player.autoplayBlocked140=false;
    player.resume().catch(()=>{});

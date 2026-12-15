@@ -115,11 +115,13 @@ export async function mountPersonalLibrary(root,{projectUrl,key,openSettings=()=
   localStorage.setItem(fp,path);
   const {data:{session}}=await client.auth.getSession();
   if(!session?.access_token)throw Error('Sesión caducada. Inicia sesión de nuevo.');
-  const {default:tus}=await import(tusModule);
+  const tus=await import(tusModule);
+  const Upload=tus.Upload||tus.default?.Upload;
+  if(!Upload)throw Error('No se pudo cargar el módulo de subida reanudable.');
   const projectId=new URL(projectUrl).hostname.split('.')[0];
   await new Promise((resolve,reject)=>{
    currentReject=reject;
-   const upload=new tus.Upload(file,{
+   const upload=new Upload(file,{
     endpoint:'https://'+projectId+'.storage.supabase.co/storage/v1/upload/resumable',
     retryDelays:[0,3000,5000,10000,20000],
     headers:{authorization:'Bearer '+session.access_token,apikey:key},

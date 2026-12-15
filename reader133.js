@@ -34,6 +34,7 @@ function params(){let p=new URLSearchParams(location.search);return {term:p.get(
 const initialRoute133=params();
 let selectedDialogue133=valid(initialRoute133.ref)?{...initialRoute133.ref}:null;
 let selectedTerm133=selectedDialogue133?initialRoute133.term:'';
+let deepLinkScrollPending133=!!selectedDialogue133;
 function clearDialogueLink133(){
  const u=new URL(location.href);
  if(!['dialogue','group','table','label'].some(k=>u.searchParams.has(k)))return;
@@ -227,6 +228,10 @@ function showConversation(root,r,term=''){readerStop121();cancelTranslation122()
    pane.scrollTop+=rect.top-paneRect.top-Math.min(90,pane.clientHeight*.22);
   }
   updateProgress();
+  if(term&&deepLinkScrollPending133){
+   deepLinkScrollPending133=false;
+   root.scrollIntoView({block:'start',behavior:'instant'});
+  }
  })}).catch(e=>el('p',String(e.message),view))}
 let imported133=false;
 function settingsImport133(){const root=$('study');if(mode!=='settings'||root.querySelector('.dialogue-settings133'))return;let panel=el('section','',root,'panel settings dialogue-settings133');el('h3',tr('Biblioteca de diálogos · archivos locales','Dialogue library · local files'),panel);el('p',tr('Importa el ZIP original de BotwText. Se conserva en este dispositivo y no se publica.','Import the original BotwText ZIP. It stays on this device and is not published.'),panel,'muted');importControl(panel,()=>{imported133=true});}

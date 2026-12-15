@@ -49,9 +49,13 @@
   function settingsPanel() {
     const study = document.querySelector('#study');
     if (mode !== 'settings' || !study || study.querySelector('.platform-settings104')) return;
-    const panel = document.createElement('section'); panel.className='panel settings platform-settings104';
+    const panel = document.createElement('div'); panel.className='platform-settings104';
     panel.innerHTML='<h3>'+tr('Conexión e instalación','Connection and installation')+'</h3><p id="connection-note104" role="status"></p><button id="sync104" type="button">'+tr('Sincronizar ahora','Sync now')+'</button><p class="muted">'+tr('Inicia sesión para guardar tu progreso en la nube. Los cambios offline se conservan y se envían al reconectar o al volver a abrir la app con conexión.','Sign in to save your progress in the cloud. Offline changes are kept and sent when reconnecting or reopening the app online.')+'</p><button id="install104" type="button" class="primary"></button><p id="install-note104" class="muted"></p><p id="notification-note104" class="muted"></p>';
-    study.querySelector('h2')?.after(panel);
+    (study.querySelector('.account-settings141')||study.querySelector('h2'))?.append(panel);
+    const platformHeading=panel.querySelector('h3');
+    if(platformHeading&&typeof icon==='function'){
+      const glyph=icon('cloud');glyph.classList.add('settings-heading-icon141');platformHeading.prepend(glyph);
+    }
     panel.querySelector('#sync104').onclick = retry;
     panel.querySelector('#install104').onclick = async () => {
       if (installed) return;

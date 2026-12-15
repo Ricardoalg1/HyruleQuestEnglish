@@ -38,7 +38,7 @@ export function mountGallery(root,{api,offline,openArticle,catalog=[]}){
  }catch{}
  const hostDoc=hostWin.document;
  const style=node('style',[
-  '.g11-portal{position:fixed!important;inset:auto!important;display:none!important;align-items:center;justify-content:center;box-sizing:border-box;z-index:2147483647!important;background:rgba(0,0,0,.77);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overscroll-behavior:contain;touch-action:none}',
+  '.g11-portal{position:fixed!important;inset:auto;display:none!important;align-items:center;justify-content:center;box-sizing:border-box;z-index:2147483647!important;background:rgba(0,0,0,.77);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overscroll-behavior:contain;touch-action:none}',
   '.g11-portal.g11-visible{display:flex!important}',
   '.g11-portal-panel{box-sizing:border-box;position:relative!important;display:block;width:min(760px,calc(100% - 26px));max-width:calc(100% - 26px);max-height:calc(100% - 26px);margin:0!important;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:14px 18px 18px;border:1px solid #bba06c;border-radius:20px;background:#10251f;color:#f5ebd5;box-shadow:0 25px 80px #000a}',
   '.g11-portal.g11-light .g11-portal-panel{background:#fff6df;color:#2c3025;border-color:#bdac80}',

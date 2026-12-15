@@ -277,6 +277,7 @@ export function mountGallery(root,{api,offline,openArticle,catalog=[]}){
   fx.onfinish=()=>fx.cancel();
  }
  function pump(){
+  if(root.hidden||!root.isConnected)return;
   while(!disposed&&activeLoads<MAX_PARALLEL&&queue.length){
    const slot=queue.shift(),token=generation;
    if(!slot||!slot.card.isConnected||slot.ready)continue;
@@ -296,7 +297,7 @@ export function mountGallery(root,{api,offline,openArticle,catalog=[]}){
   }
  }
  function scan(){
-  scheduled=false;if(disposed)return;
+  scheduled=false;if(disposed||root.hidden||!root.isConnected)return;
   rebalance();
   const h=windowHeight(),preload=h*6.5;
   // Large prefetch distance: loading starts several screens in advance,
@@ -353,7 +354,7 @@ export function mountGallery(root,{api,offline,openArticle,catalog=[]}){
   }
   downloaded=new Set(await offline.keys('assets'));apply();
  }catch(e){status.textContent='Galería no disponible: '+e.message}})();
- return {destroy(){
+ return {refresh:schedule,destroy(){
   disposed=true;generation++;aborter.abort();
   hostWin.removeEventListener('scroll',schedule);
   hostWin.removeEventListener('resize',schedule);

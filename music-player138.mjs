@@ -277,6 +277,8 @@ window.HYRULE_MUSIC138=player;
  player.setVisible=value=>{
   player.visible=!!value;
   player.dock.hidden=!player.visible;
+  const checkbox=document.querySelector('.hyrule-music-visible139');
+  if(checkbox)checkbox.checked=player.visible;
   save();
  };
  player.setShuffle=value=>{

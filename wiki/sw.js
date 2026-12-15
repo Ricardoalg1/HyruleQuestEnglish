@@ -1,4 +1,4 @@
-const CACHE='hyrule-wiki-shell-v11-2';
+const CACHE='hyrule-wiki-shell-v11-3';
 const SHELL=['/wiki/','/wiki/index.html','/wiki/wiki11.css','/wiki/reader11.mjs','/wiki-api11.mjs','/wiki-offline11.mjs','/wiki-gallery11.mjs','/vendor112/three.module.js','/icon192.png','/icon512.png'];
 const CACHEABLE=new Set(SHELL.map(x=>new URL(x,self.location.origin).pathname));
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));

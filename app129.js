@@ -185,10 +185,83 @@ async function legacyOffline112(){if(localFile)return;if(downloading108){toast(t
 async function refresh94(){try{if('serviceWorker' in navigator){for(let reg of await navigator.serviceWorker.getRegistrations())if(reg.scope.startsWith(location.origin+'/'))await reg.unregister()}/* Keep downloaded resources; the new service worker migrates unchanged assets. */location.replace('/?release=95&refresh='+Date.now())}catch{location.reload()}}
 async function standalone(){try{let r=await fetch('/offline.html');if(!r.ok)throw Error();download('Hyrule-Chronicle-9.5-offline.html','text/html',await r.text())}catch{toast(tr('Necesitas conexión para descargar el archivo','Connect to download the file'))}}
 function calendarReminder(){let date=new Date(),[h,m]=settings.time.split(':').map(Number);date.setHours(h,m,0,0);if(date<=new Date())date.setDate(date.getDate()+1);let stamp=day(date).replace(/-/g,'')+'T'+String(h).padStart(2,'0')+String(m).padStart(2,'0')+'00',now=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+Z/,'Z');download('hyrule-daily.ics','text/calendar;charset=utf-8',['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Hyrule//Study//EN','BEGIN:VEVENT','UID:hyrule-'+Date.now()+'@hyrule-english-quest.vercel.app','DTSTAMP:'+now,'DTSTART:'+stamp,'DURATION:PT10M','RRULE:FREQ=DAILY','SUMMARY:Hyrule English Quest','DESCRIPTION:https://hyrule-english-quest.vercel.app','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Daily word','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n'))}
-async function notify(test=false){if(!('Notification' in window)||Notification.permission!=='granted')return false;let w=dailyWord(),o={body:w.english+' — '+w.spanish,tag:test?'hyrule-test':'hyrule-'+day(),icon:'/icon.svg',data:{url:'/'}};try{if(!reg&&'serviceWorker' in navigator)reg=await navigator.serviceWorker.ready;if(reg)await reg.showNotification(test?'Hyrule · test':'Hyrule · '+tr('palabra del día','word of the day'),o);else new Notification('Hyrule',o);return true}catch{return false}}
-async function checkReminder(){if(!settings.reminder||!('Notification' in window)||Notification.permission!=='granted')return;let d=new Date(),hh=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');if(hh>=settings.time&&load('hyrule8:lastNotice','')!==day()){if(await notify())store('hyrule8:lastNotice',day())}}
-async function reminderConfig(){if(!reg?.active)return;reg.active.postMessage({type:'CONFIG',enabled:settings.reminder,time:settings.time,words:words.map(w=>({english:w.english,spanish:w.spanish}))});try{if(reg.periodicSync){if(settings.reminder)await reg.periodicSync.register('hyrule-daily',{minInterval:86400000});else await reg.periodicSync.unregister('hyrule-daily')}}catch{}}
-function renderSettings(g){el('h2',tr('Ajustes del viajero','Traveler settings'),g);let p=el('div','',g,'panel settings');el('h3',tr('Apariencia y navegación','Appearance and navigation'),p);let ml=el('label',tr('Tipo de menú','Menu layout'),p),menuChoice=el('select','',ml);menuChoice.append(new Option(tr('Lateral auto-ocultable','Auto-hiding sidebar'),'sidebar'),new Option(tr('Compacto superior','Compact top menu'),'compact'));menuChoice.value=settings.menuStyle;menuChoice.onchange=()=>{settings.menuStyle=menuChoice.value;applySettings();render()};let tl=el('label',tr('Tema','Theme'),p),themeChoice=el('select','',tl);themeChoice.append(new Option(tr('Claro · vela encendida','Light · candle lit'),'light'),new Option(tr('Oscuro · vela apagada','Dark · candle out'),'dark'));themeChoice.value=settings.theme;themeChoice.onchange=()=>{settings.theme=themeChoice.value;applySettings()};
+async function notify(test=false){
+ if(!('Notification' in window)||Notification.permission!=='granted')return false;
+ const w=dailyWord(),word=String(w?.english||'adventure'),spanish=String(w?.spanish||'aventura');
+ const title=test?'Hyrule · aviso de prueba':'Hyrule · '+tr('palabra del día','word of the day');
+ const options={body:word+' — '+spanish,tag:test?'hyrule-test':'hyrule-'+day(),icon:'/icon192.png',
+  badge:'/icon192.png',renotify:false,data:{url:'/?reminder=daily'}};
+ try{
+  let current=reg;
+  if(!current&&'serviceWorker' in navigator){
+   current=await navigator.serviceWorker.getRegistration();
+   if(current)reg=current;
+  }
+  if(current?.showNotification)await current.showNotification(title,options);
+  else if(typeof Notification==='function')new Notification(title,options);
+  else return false;
+  if(test)store('hyrule8:lastTestNotice141',new Date().toISOString());
+  return true;
+ }catch(e){console.warn('Hyrule notification:',e);return false}
+}
+function reminderStatus141(node){
+ if(!node?.isConnected)return;
+ const supported='Notification' in window&&window.isSecureContext;
+ const permission=supported?Notification.permission:'unsupported';
+ const enabled=settings.reminder;
+ const workerSupported=!!reg?.periodicSync;
+ const today=load('hyrule8:lastNotice','')===day();
+ let text;
+ if(permission==='unsupported')text='No disponible en este navegador. Para recibir avisos diarios, usa Añadir al calendario.';
+ else if(permission==='denied')text='Bloqueadas por el navegador: habilítalas en los permisos de este sitio.';
+ else if(permission==='default')text='Pendientes: activa los avisos y concede permiso para recibirlos.';
+ else if(!enabled)text='Permiso concedido. Recordatorios desactivados.';
+ else text='Activadas · '+settings.time+' · '+(today?'Aviso de hoy enviado.':'Próximo aviso al llegar la hora con la aplicación abierta.');
+ node.textContent=text;
+ node.dataset.permission=permission;
+ const extra=node.parentElement?.querySelector('.reminder-support141');
+ if(extra)extra.textContent=permission==='granted'&&enabled&&workerSupported?
+  'Sin la app abierta: intento periódico cuando el navegador lo permite; la hora exacta no está garantizada.':
+  'Con la app cerrada no hay avisos horarios garantizados. Añade también el recordatorio al calendario.';
+}
+async function requestReminderPermission141(){
+ if(!window.isSecureContext||!('Notification' in window))return false;
+ let permission=Notification.permission;
+ if(permission==='default'){
+  try{permission=await Notification.requestPermission()}catch(e){console.warn('Permission:',e);return false}
+ }
+ return permission==='granted';
+}
+async function checkReminder(){
+ if(!settings.reminder||!('Notification' in window)||Notification.permission!=='granted')return;
+ const now=new Date(),current=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+ if(current>=settings.time&&load('hyrule8:lastNotice','')!==day()){
+  if(await notify(false)){store('hyrule8:lastNotice',day());reminderStatus141(document.getElementById('reminder-status141'))}
+ }
+}
+async function reminderConfig(){
+ let current=reg;
+ if(!current&&'serviceWorker' in navigator)try{current=await navigator.serviceWorker.getRegistration()}catch{}
+ if(!current?.active)return;
+ const w=dailyWord()||{};
+ current.active.postMessage({type:'CONFIG',enabled:settings.reminder&&Notification?.permission==='granted',
+  time:settings.time,word:{english:w.english||'adventure',spanish:w.spanish||'aventura'}});
+ try{
+  if(current.periodicSync){
+   if(settings.reminder&&Notification?.permission==='granted')await current.periodicSync.register('hyrule-daily',{minInterval:86400000});
+   else await current.periodicSync.unregister('hyrule-daily');
+  }
+ }catch(e){console.info('Periodic background reminders unsupported or unavailable:',e?.message||e)}
+ reminderStatus141(document.getElementById('reminder-status141'));
+}
+function renderSettings(g){
+const settingsTitle141=el('h2',tr('Ajustes del viajero','Traveler settings'),g);
+settingsTitle141.classList.add('settings-page-heading141');
+settingsTitle141.prepend(icon('settings'));
+let ac=el('div','',g,'panel settings account-settings141');
+el('h3',tr('Cuenta y sincronización','Account and sync'),ac);
+renderAccount(ac);
+let p=el('div','',g,'panel settings');el('h3',tr('Apariencia y navegación','Appearance and navigation'),p);let ml=el('label',tr('Tipo de menú','Menu layout'),p),menuChoice=el('select','',ml);menuChoice.append(new Option(tr('Lateral auto-ocultable','Auto-hiding sidebar'),'sidebar'),new Option(tr('Compacto superior','Compact top menu'),'compact'));menuChoice.value=settings.menuStyle;menuChoice.onchange=()=>{settings.menuStyle=menuChoice.value;applySettings();render()};let tl=el('label',tr('Tema','Theme'),p),themeChoice=el('select','',tl);themeChoice.append(new Option(tr('Claro · vela encendida','Light · candle lit'),'light'),new Option(tr('Oscuro · vela apagada','Dark · candle out'),'dark'));themeChoice.value=settings.theme;themeChoice.onchange=()=>{settings.theme=themeChoice.value;applySettings()};
 let paletteGroup=el('div','',p,'hyrule-theme-palettes140');
 el('h3',tr('Paletas de Hyrule','Hyrule color palettes'),paletteGroup);
 el('p',tr('Selecciona los colores de la interfaz. Cada paleta funciona en claro y oscuro.','Choose the interface colors. All palettes support light and dark mode.'),paletteGroup,'muted');
@@ -214,7 +287,48 @@ let fairyWrap=el('label','',p),fairyToggle=el('input','',fairyWrap);fairyToggle.
 
 let a=el('div','',g,'panel settings');el('h3',tr('Pronunciación','Pronunciation'),a);el('p',tr('Versión 9.5 · '+Object.keys(audioData93).length+' audios incluidos','Version 9.5 · '+Object.keys(audioData93).length+' bundled audio clips'),a,'muted');el('p',window.VOICE95==='piper-ljspeech'?tr('Voz neuronal Piper · inglés estadounidense · disponible sin conexión.','Piper neural voice · US English · available offline.'):tr('Voz local de respaldo.','Local fallback voice.'),a,'muted');link(a,'https://keithito.com/LJ-Speech-Dataset/','LJ Speech Dataset ↗');btn(tr('Actualizar aplicación sin borrar progreso','Refresh app without deleting progress'),refresh94,a,'secondary');soundIcon9(a,'volume',tr('Probar MP3: Infused','Test MP3: Infused'),()=>speak('Infused'));soundIcon9(a,'document',tr('Probar oración MP3','Test MP3 sentence'),()=>speak('The armor is infused with ancient power.'));refreshVoices();let voice=el('select','',a,'search');voice.append(new Option(tr('Automática (prioriza inglés US local)','Automatic (prefer local US English)'),' '));for(let v of voices.filter(x=>/^en[-_]/i.test(x.lang)||x.lang==='en'))voice.append(new Option(v.name+' · '+v.lang+(v.localService?' · local':''),v.voiceURI));voice.value=settings.voice||' ';voice.onchange=()=>{settings.voice=voice.value.trim();applySettings()};btn(tr('Actualizar lista de voces','Refresh voices'),()=>{refreshVoices();render()},a);soundIcon9(a,'volume',tr('Probar voz','Test voice'),()=>speak('The treasure is hidden beyond the mountains.'));el('p',tr('El catálogo usa MP3 incorporados, incluso sin internet. Las palabras nuevas pueden utilizar la voz del dispositivo.','Catalog audio uses bundled MP3s, even offline. New words may use device speech.'),a,'muted');
 let o=el('div','',g,'panel');el('p',tr('Para el catálogo ampliado y la voz neuronal, instala la aplicación y descarga el contenido desde tu avatar. La copia clásica conserva el catálogo de v9.5.','For the expanded catalog and neural speech, install the app and download content from your avatar. The classic copy keeps the v9.5 catalog.'),o,'muted');el('h3',tr('Descarga sin conexión','Offline download'),o);el('p',localFile?tr('Edición HTML local','Standalone HTML edition'):load('hyrule8:offlineVersion108','')==='v1017'?tr('Paquete descargado anteriormente. Puedes verificarlo de nuevo.','Package previously downloaded. You can verify it again.'):tr('Descarga las actividades, lecturas, catálogo y guía al dispositivo.','Download activities, readings, catalog and guide to your device.'),o);let r=el('div','',o,'row');let b=btn('',offlinePack,r,'primary');b.append(icon('download'),document.createTextNode(tr(' Descargar para usar sin señal',' Download for offline use')));b.disabled=localFile;btn(tr('Exportar diccionario completo','Export full dictionary'),()=>window.HYRULE_OFFLINE112.exportDictionary(),r).disabled=localFile;btn(tr('Exportar respaldo','Export backup'),exportBackup,r);let fi=el('input','',o);fi.type='file';fi.accept='application/json,.json';fi.onchange=()=>{if(fi.files[0])importBackup(fi.files[0])};el('p',tr('Importa un respaldo para llevar tu banco y progreso a otro archivo o dispositivo. En iPhone usa la copia web añadida a inicio; la vista previa de Archivos puede no ejecutar JavaScript. Las búsquedas externas y las voces remotas requieren conexión.','Import a backup to move your bank and progress. On iPhone use the web app added to Home Screen; Files preview may not execute JavaScript. External search and remote voices require internet.'),o,'muted');
-let n=el('div','',g,'panel settings');el('h3',tr('Recordatorio diario','Daily reminder'),n);let time=el('input','',n);time.type='time';time.value=settings.time;time.onchange=()=>{if(time.value)settings.time=time.value;applySettings();reminderConfig()};let nr=el('div','',n,'row');btn(tr('Activar avisos','Enable notifications'),async()=>{try{if(!('Notification' in window)||await Notification.requestPermission()!=='granted')throw Error();settings.reminder=true;applySettings();reminderConfig();checkReminder();toast(tr('Avisos activados','Notifications enabled'))}catch{toast(tr('Permiso no disponible','Permission unavailable'))}},nr,'primary');btn(tr('Probar','Test'),async()=>toast(await notify(true)?tr('Aviso enviado','Notification sent'):tr('Activa el permiso','Enable permission')),nr);btn(tr('Desactivar','Disable'),()=>{settings.reminder=false;applySettings();reminderConfig();toast(tr('Desactivado','Disabled'))},nr);btn(tr('Añadir al calendario','Add to calendar'),calendarReminder,n);el('p',tr('Con la app abierta recibirás el recordatorio a la hora elegida. Con la app cerrada depende del soporte del navegador; puedes añadirlo al calendario.','Closed-app reminders depend on browser support. Calendar is an alternative.'),n,'muted');let ac=el('div','',g,'panel');el('h3',tr('Cuenta y sincronización','Account and sync'),ac);renderAccount(ac)}
+let n=el('div','',g,'panel settings reminder-settings141');
+el('h3',tr('Recordatorio diario','Daily reminder'),n);
+let timeLabel=el('label',tr('Hora del recordatorio','Reminder time'),n);
+let time=el('input','',timeLabel);time.type='time';time.value=settings.time;time.id='reminder-time141';
+time.setAttribute('aria-label','Hora del recordatorio');
+time.onchange=()=>{if(time.value)settings.time=time.value;applySettings();reminderConfig();reminderStatus141(note)};
+const note=el('p','',n,'reminder-status141');note.id='reminder-status141';note.setAttribute('role','status');
+const extra=el('p','',n,'reminder-note141 reminder-support141');
+const nr=el('div','',n,'row');
+const activate=btn(tr('Activar avisos','Enable notifications'),async()=>{
+ const allowed=await requestReminderPermission141();
+ if(!allowed){reminderStatus141(note);toast('No se concedió el permiso de notificaciones.');return}
+ settings.reminder=true;applySettings();await reminderConfig();await checkReminder();
+ reminderStatus141(note);toast('Recordatorios activados');
+},nr,'primary');
+activate.prepend(icon('bell'));
+const test=btn(tr('Enviar prueba','Send test notification'),async()=>{
+ if(!await requestReminderPermission141()){reminderStatus141(note);toast('Debes permitir las notificaciones.');return}
+ const sent=await notify(true);
+ reminderStatus141(note);
+ toast(sent?'Notificación de prueba enviada. Comprueba el centro de notificaciones.':'No se pudo enviar la notificación de prueba.');
+},nr);test.prepend(icon('bell'));
+const disable=btn(tr('Desactivar','Disable'),async()=>{
+ settings.reminder=false;applySettings();await reminderConfig();reminderStatus141(note);
+ toast('Recordatorios desactivados');
+},nr);disable.prepend(icon('x'));
+const calendar=btn(tr('Añadir al calendario','Add to calendar'),calendarReminder,n);
+calendar.prepend(icon('calendar'));
+reminderStatus141(note);
+/* Account + synchronization is now first. */
+for(const heading of g.querySelectorAll('.panel.settings h3')){
+ if(heading.querySelector('.settings-heading-icon141'))continue;
+ const t=heading.textContent.toLowerCase();
+ const type=/cuenta|account|conexión|connection/.test(t)?'user':
+ /apariencia|appearance|paleta|palette/.test(t)?'settings':
+ /idioma|language|pronunciación|pronunciation/.test(t)?'glossary':
+ /recordatorio|reminder|notific/.test(t)?'bell':
+ /descarga|download/.test(t)?'download':
+ /part[ií]culas|particle/.test(t)?'sun':'settings';
+ let ico=icon(type);ico.classList.add('settings-heading-icon141');heading.prepend(ico);
+ }
+}
 function renderAccount(p){if(localFile){el('p',tr('Edición independiente: datos locales.','Standalone edition: local data.'),p);return}if(session){el('p',session.user.email,p);btn(tr('Sincronizar','Sync now'),flush,p);btn(tr('Cerrar sesión','Sign out'),async()=>{await flush();await db.auth.signOut();session=null;profile=null;store('hyrule8:offlineProfile',null);local();start('home')},p);return}if(profile){el('p',tr('Perfil local sin conexión; reconecta para sincronizar.','Offline local profile; reconnect to sync.'),p);btn(tr('Salir del perfil local','Leave offline profile'),()=>{profile=null;store('hyrule8:offlineProfile',null);local();start('home')},p)}if(!db){el('p',tr('Supabase no disponible.','Supabase unavailable.'),p);return}let r=el('div','',p,'row'),email=el('input','',r),pw=el('input','',r);email.type='email';email.placeholder=tr('Correo','Email');email.autocomplete='email';pw.type='password';pw.placeholder=tr('Contraseña','Password');pw.autocomplete='current-password';async function auth(create){if(!email.value||pw.value.length<6){toast(tr('Correo y contraseña de al menos 6 caracteres','Email and password of at least 6 characters'));return}try{let x=create?await db.auth.signUp({email:email.value,password:pw.value}):await db.auth.signInWithPassword({email:email.value,password:pw.value});if(x.error)throw Error(x.error.message);if(x.data.session){session=x.data.session;await restore();toast(tr('Cuenta conectada','Account connected'))}else toast(tr('Confirma tu correo','Confirm your email'))}catch(e){toast(e.message)}}btn(tr('Entrar','Sign in'),()=>auth(false),r,'primary');btn(tr('Crear cuenta','Sign up'),()=>auth(true),r)}
 async function restore(){if(!session?.user?.id)return;let changed=profile!==session.user.id;profile=session.user.id;if(changed||!state)local();store('hyrule8:offlineProfile',profile);let uid=profile,r=await db.from('hyrule_english_progress').select('slot,state,updated_at').eq('user_id',uid);if(profile!==uid)return;if(!r.error){applyingCloud104=true;try{for(let x of r.data){pending=load(scope()+':pending8',{});if(pending[x.slot])continue;if(x.slot==='guide|all')checks=x.state;else if(x.slot==='bank|all')bank=x.state;else if(x.slot==='history|all')history=x.state;else if(x.slot==='stats8|all')stats=x.state;else if(x.slot==='route10|all')store(scope()+':route10',x.state);else if(x.slot==='preferences104|all'){settings={...settings,...x.state,ambient:false};applySettings()}else if(x.slot==='wiki104|all')store(scope()+':wiki',x.state);else if(x.slot==='custom104|all')store(scope()+':custom',x.state);else states[x.slot]=x.state}store(scope()+':states',states);store(scope()+':bank',bank);store(scope()+':guide',checks);store(scope()+':history',history);store(scope()+':stats8',stats)}finally{applyingCloud104=false}syncError104='';store(scope()+':lastSync104',new Date().toISOString());status(tr('Cuenta conectada','Account connected'));scheduleSync()}else{syncError104=r.error.message;status(tr('No se pudo recuperar la nube','Cloud restore failed'))}syncSignal104();if(!state)start(mode,false,null,bankOnly)}
 

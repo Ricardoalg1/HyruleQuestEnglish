@@ -183,6 +183,7 @@ export function mountGallery(root,{api,offline,openArticle,catalog=[]}){
   const n=numberColumns();
   if(n===colCount)return;
   colCount=n;
+  grid.style.setProperty('--g11-cols',String(n));
   grid.replaceChildren();
   columns=[];columnHeight=[];
   for(let i=0;i<n;i++){

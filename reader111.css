@@ -1,1 +1,18 @@
 .dialogue-preview111{border-top:1px solid #b49a5f;margin-top:20px;padding:13px 0 5px}.dialogue-preview111 a,.dialogue-reader111 a{display:inline-block;margin:8px 15px 8px 0}.dialogue-snippet111{font-size:21px;line-height:1.7;margin:12px 0;padding:15px 17px;border-left:4px solid #ae8a42;background:#fff6dd87;border-radius:8px;overflow-wrap:anywhere}.dialogue-hit111{background:#e6ca70;color:#302a1a;padding:2px 4px;border-radius:4px;font-weight:700}.dialogue-hit111 .token{color:inherit;font-weight:inherit}.dialogue-open111{padding:10px 13px;border-radius:8px;background:#325e47;color:#fff1cb!important;text-decoration:none}.dialogue-refs111{display:flex;flex-direction:column;gap:8px;margin:12px 0}.dialogue-refs111 button{text-align:left;overflow-wrap:anywhere}.dialogue-reader111{max-width:780px;margin:12px auto}.dark95 .dialogue-snippet111{background:#243c2e;border-color:#bba568}.immersive111 main>header,.immersive111 main>.headrow,.immersive111 main>footer{display:none}.immersive111 main{max-width:100%;min-height:100dvh;padding-bottom:calc(100px + env(safe-area-inset-bottom));padding-top:0}.immersive111 #study{max-width:900px;margin:0 auto;min-height:calc(100dvh - 155px);padding:8px 0 18px;scroll-margin-top:70px}.immersive111.compact95 #study{scroll-margin-top:118px}.mission111 #study:not(.settings-screen105) .toolbar{display:none}.mission-steps111{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:8px 0 12px}.mission-steps111 span{font-size:12px;text-align:center;padding:7px 4px;border-radius:6px;border:1px solid #ba9d63;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mission-steps111 span.current{background:#345c47;color:#fff1cf;opacity:1;border-color:#77946a}.mission-steps111 span.complete{background:#caddb9;color:#36573b;opacity:1}.dark95 .mission-steps111 span.complete{background:#46613f;color:#e4edca}.immersive111 .swipe-stage92{width:min(100%,420px,calc(100dvh - 260px));min-width:min(100%,240px)}@media(max-width:450px){.mission-steps111 span{font-size:10px;padding:5px 2px}.dialogue-snippet111{font-size:19px}}
+/* v10.36.9: keep the deep-linked vocabulary word visible in its exact dialogue */
+.reader-text123 .dialogue-deeplink-hit133,
+.reader-entry114 .dialogue-deeplink-hit133{
+ background:linear-gradient(180deg,#f1d98c,#d9b65e)!important;
+ color:#233227!important;
+ border:1px solid #a9863c!important;
+ border-radius:5px!important;
+ padding:0 .16em!important;
+ text-decoration:none!important;
+ box-shadow:0 0 0 2px rgba(225,194,105,.28),0 2px 9px rgba(100,80,25,.16)!important;
+ font-weight:800!important;
+ transition:box-shadow .22s ease,transform .22s ease!important;
+}
+.reader-text123 .dialogue-deeplink-hit133:hover{
+ transform:translateY(-1px);
+ box-shadow:0 0 0 3px rgba(225,194,105,.46)!important;
+}

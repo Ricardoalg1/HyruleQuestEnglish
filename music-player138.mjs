@@ -27,7 +27,9 @@ class HyrulePersistentPlayer{
   this.audio=document.getElementById('localMusic');
   this.audio.loop=false;
   this.audio.preload='metadata';
-  this.audio.volume=Math.min(1,Math.max(0,Number(JSON.parse(localStorage.getItem('hyrule8:settings')||'{}')?.volume??0.3)));
+  let startingVolume=.3;
+  try{startingVolume=Number(JSON.parse(localStorage.getItem('hyrule8:settings')||'{}')?.volume??.3)}catch{}
+  this.audio.volume=Math.min(1,Math.max(0,Number.isFinite(startingVolume)?startingVolume:.3));
   this.tracks=[];
   this.current=null;this.user=null;this.client=null;this.objectUrl=null;
   this.busy=false;this.serial=0;this.refreshPending=null;this.settingsSlot=null;

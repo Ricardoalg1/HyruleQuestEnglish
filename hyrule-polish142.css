@@ -68,3 +68,11 @@ body[data-hyrule-palette].compact95 .top95 #menuToggle95 {
     padding:4px 3px!important;
   }
 }
+
+/* The mobile drawer must sit above the floating toolbar so its close
+   control remains clickable while the panel is open. */
+@media(max-width:999px) {
+ body.sidebar95.drawer-open95 #navwrap95 { z-index:250!important; }
+ body.sidebar95.drawer-open95 .shade95 { z-index:240!important; }
+ body.sidebar95.drawer-open95 .top95 { pointer-events:none!important; }
+}

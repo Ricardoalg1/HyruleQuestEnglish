@@ -50,3 +50,8 @@
  #hyrule-ambient139{display:none!important}
  .hyrule-ambient-mote139,.hyrule-fairy139,.hyrule-fairy-wings139{animation:none!important}
 }
+/* JS-driven unique paths replace the old repeating linear entry animation. */
+.hyrule-fairy139{animation:none;transform-origin:center center;opacity:0}
+.hyrule-fairy139 .hyrule-fairy-wings139{
+ animation:hyrule-fairy-wingbeat139 .52s ease-in-out infinite alternate;
+}

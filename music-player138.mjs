@@ -330,8 +330,10 @@ window.HYRULE_MUSIC138=player;
  player.previous=async()=>{
   if(player.audio.currentTime>4){player.audio.currentTime=0;return}
   let track=null;
-  while(player.playHistory.length&&!track)
-   track=player.tracks.find(t=>t.id===player.playHistory.pop());
+  while(player.playHistory.length&&!track){
+   const id=player.playHistory.pop();
+   track=player.tracks.find(t=>t.id===id);
+  }
   if(!track){
    const i=player.tracks.findIndex(t=>t.id===player.current?.id);
    track=player.tracks[(i<=0?player.tracks.length:i)-1];

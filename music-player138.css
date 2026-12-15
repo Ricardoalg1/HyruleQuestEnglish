@@ -73,3 +73,21 @@ body.dark95 .hyrule-music-symbol138{background:#346a54}
  .hyrule-music-dock138,.hyrule-music-dock138 button{transition:none!important}
  .hyrule-music-dock138.is-playing138 .hyrule-music-eq-bar138{animation:none;height:12px}
 }
+/* Player interaction extensions, 10.36.14 */
+.hyrule-music-dock138[hidden]{display:none!important}
+.hyrule-music-drag-handle139{touch-action:none;user-select:none;cursor:grab}
+.hyrule-music-drag-handle139 button{touch-action:manipulation;cursor:pointer}
+.hyrule-music-dock138.is-dragging139{
+ cursor:grabbing;transition:none!important;box-shadow:0 16px 55px rgba(0,0,0,.34);
+}
+.hyrule-music-hide139{min-width:24px!important;width:24px;font-size:18px!important;opacity:.72}
+.hyrule-music-shuffle139{font-size:19px!important;opacity:.45}
+.hyrule-music-shuffle139.is-active139{opacity:1!important;color:var(--music-accent)!important;background:rgba(92,149,114,.16)!important}
+.hyrule-music-volume139{display:flex;align-items:center;gap:10px;font-size:10px;margin:4px 2px 0;opacity:.95}
+.hyrule-music-volume-slider139{flex:1;min-width:0;max-width:100%;accent-color:var(--music-accent);height:16px;cursor:pointer}
+.hyrule-music-dock138.is-minimized138 .hyrule-music-volume139{display:none}
+@media(max-width:650px){
+ .hyrule-music-controls138{gap:7px}
+ .hyrule-music-shuffle139{font-size:17px!important}
+ .hyrule-music-dock138 .hyrule-music-hide139{min-width:20px!important;width:20px}
+}

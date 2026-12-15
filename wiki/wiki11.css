@@ -693,3 +693,27 @@ html.theme-light11 .wiki-gallery11.g11-pinterest .g11-tile-caption{color:#443d2e
 @media(prefers-reduced-motion:reduce){
   .wiki-gallery11.g11-pinterest .g11-tile{transition:none!important;will-change:auto}
 }
+
+/* v10.36.10: progressively revealed categories, branches and article links. */
+.wiki-reveal-pending11{
+ opacity:0;
+ transform:translate3d(0,13px,0);
+ transition:opacity .48s ease-out,transform .58s cubic-bezier(.22,1,.36,1);
+ will-change:opacity,transform;
+}
+.wiki-reveal-pending11.wiki-reveal-visible11{
+ opacity:1;
+ transform:translate3d(0,0,0);
+}
+.wiki-tree-group.wiki-reveal-pending11,
+.catalog-group.wiki-reveal-pending11{
+ content-visibility:auto;
+ contain-intrinsic-size:auto 54px;
+}
+.catalog-link.wiki-reveal-pending11{
+ transition-duration:.36s,.43s;
+}
+.article-body{min-height:110px}
+@media(prefers-reduced-motion:reduce){
+ .wiki-reveal-pending11{opacity:1;transform:none;transition:none;will-change:auto}
+}

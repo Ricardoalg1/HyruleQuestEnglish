@@ -62,3 +62,25 @@
  .reader-loading134,.reader-chapter-entry134,.reader-shelf114.continuous115{animation:none!important}
  .reader-loading-spinner134,.wiki-embed-ring134{animation-duration:2s}
 }
+
+/* Short, non-blocking loading indicator for navigation between all app pages. */
+.hyrule-page-transition134{
+ position:fixed;left:0;top:0;right:0;z-index:2147483000;
+ height:3px;opacity:0;pointer-events:none;
+ transition:opacity .23s ease;
+}
+.hyrule-page-transition134.active134{opacity:1}
+.hyrule-page-transition-track134{
+ position:absolute;inset:0;overflow:hidden;background:rgba(186,154,84,.16);
+}
+.hyrule-page-transition-fill134{
+ display:block;width:38%;height:100%;
+ background:linear-gradient(90deg,transparent,#f2d58d,#85b89d);
+ box-shadow:0 0 10px #f2d58d77;
+ transform:translateX(-110%);
+}
+.hyrule-page-transition134.active134 .hyrule-page-transition-fill134{
+ animation:hyrule-route-progress134 .46s ease-out both;
+}
+@keyframes hyrule-route-progress134{to{transform:translateX(280%)}}
+@media(prefers-reduced-motion:reduce){.hyrule-page-transition-fill134{animation:none!important;transform:none!important}}

@@ -1,0 +1,52 @@
+/* Lightweight environmental particles and intermittent fairy flight. */
+#hyrule-ambient139{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden;isolation:isolate}
+#hyrule-ambient139[hidden]{display:none!important}
+.hyrule-ambient-motes139{position:absolute;inset:0;overflow:hidden}
+.hyrule-ambient-mote139{
+ position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);
+ background:radial-gradient(circle,#fff8c2,#a7ecae 45%,transparent 70%);
+ box-shadow:0 0 13px #beffc766;border-radius:50%;opacity:0;
+ animation:hyrule-mote-drift139 var(--speed) ease-in-out var(--delay) infinite;
+}
+#hyrule-ambient139[data-style=stardust] .hyrule-ambient-mote139{
+ background:#f7e2b3;clip-path:polygon(50% 0,65% 37%,100% 50%,65% 63%,50% 100%,35% 63%,0 50%,35% 37%);
+ box-shadow:0 0 10px #fff2bd99
+}
+#hyrule-ambient139[data-style=fireflies] .hyrule-ambient-mote139{
+ width:5px;height:5px;background:#d4e86b;
+ box-shadow:0 0 15px 6px #b8ff6280
+}
+#hyrule-ambient139[data-style=petals] .hyrule-ambient-mote139{
+ width:9px;height:5px;border-radius:95% 3px 90% 10px;
+ background:linear-gradient(135deg,#e5b2c7,#ffebee);box-shadow:none
+}
+#hyrule-ambient139[data-style=classic] .hyrule-ambient-mote139{opacity:0;animation:none}
+@keyframes hyrule-mote-drift139{
+ 0%{opacity:0;transform:translate3d(0,24px,0) scale(.35) rotate(0)}
+ 24%,64%{opacity:.52}
+ 75%{opacity:.36}
+ 100%{opacity:0;transform:translate3d(var(--shift),-58px,0) scale(1.25) rotate(75deg)}
+}
+.hyrule-fairy139{
+ position:absolute;width:clamp(140px,18vw,218px);height:auto;aspect-ratio:240/214;
+ opacity:0;filter:drop-shadow(0 0 25px #f2ecaf8e);will-change:transform,opacity;
+ animation:hyrule-fairy-flight139 9s cubic-bezier(.25,.46,.45,.94) forwards;
+}
+.hyrule-fairy139 svg{display:block;width:100%;height:100%;overflow:visible}
+.hyrule-fairy-wings139{transform-origin:119px 130px;animation:hyrule-fairy-wingbeat139 .7s ease-in-out infinite alternate}
+@keyframes hyrule-fairy-wingbeat139{
+ 0%{transform:scaleX(.82) rotate(-4deg)}
+ 100%{transform:scaleX(1.04) rotate(5deg)}
+}
+@keyframes hyrule-fairy-flight139{
+ 0%{opacity:0;transform:translate3d(0,35px,0) scale(.55) rotate(-10deg)}
+ 17%{opacity:.94;transform:translate3d(0,6px,0) scale(.94) rotate(0)}
+ 42%{opacity:.96;transform:translate3d(calc(var(--fairy-distance139) * .35),-40px,0) scale(1.05) rotate(4deg)}
+ 73%{opacity:.85;transform:translate3d(calc(var(--fairy-distance139) * .72),-70px,0) scale(1) rotate(-3deg)}
+ 100%{opacity:0;transform:translate3d(var(--fairy-distance139),-145px,0) scale(.43) rotate(10deg)}
+}
+@media(max-width:640px){.hyrule-fairy139{width:155px}}
+@media(prefers-reduced-motion:reduce){
+ #hyrule-ambient139{display:none!important}
+ .hyrule-ambient-mote139,.hyrule-fairy139,.hyrule-fairy-wings139{animation:none!important}
+}

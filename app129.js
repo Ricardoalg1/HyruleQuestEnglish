@@ -244,11 +244,11 @@ async function reminderConfig(){
  if(!current&&'serviceWorker' in navigator)try{current=await navigator.serviceWorker.getRegistration()}catch{}
  if(!current?.active)return;
  const w=dailyWord()||{};
- current.active.postMessage({type:'CONFIG',enabled:settings.reminder&&Notification?.permission==='granted',
+ current.active.postMessage({type:'CONFIG',enabled:settings.reminder&&('Notification' in window&&Notification.permission==='granted'),
   time:settings.time,word:{english:w.english||'adventure',spanish:w.spanish||'aventura'}});
  try{
   if(current.periodicSync){
-   if(settings.reminder&&Notification?.permission==='granted')await current.periodicSync.register('hyrule-daily',{minInterval:86400000});
+   if(settings.reminder&&('Notification' in window&&Notification.permission==='granted'))await current.periodicSync.register('hyrule-daily',{minInterval:86400000});
    else await current.periodicSync.unregister('hyrule-daily');
   }
  }catch(e){console.info('Periodic background reminders unsupported or unavailable:',e?.message||e)}

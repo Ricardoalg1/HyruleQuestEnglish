@@ -1,10 +1,12 @@
-/* Independent version-history window — Hyrule 10.36.16 */
+/* Independent version-history window — Hyrule 10.36.17 */
 (() => {
  'use strict';
  const trigger=document.getElementById('versionTrigger141');
  if(!trigger)return;
  let overlay=null,previousFocus=null;
  const recent=[
+  ['v10.36.17 · Detalles del encabezado',
+   'Identificador de versión pequeño y transparente; botón del menú lateral oculto cuando la navegación ya está visible.'],
   ['v10.36.16 · Navegación y notificaciones',
    'Barra de acciones reorganizada, acceso al historial desde la versión, ajustes con cuenta primero, notificaciones de prueba y control de volumen desplegable.'],
   ['v10.36.15 · Temas y música compartida',

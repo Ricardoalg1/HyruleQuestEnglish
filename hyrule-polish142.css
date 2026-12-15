@@ -149,3 +149,53 @@ body.compact95 #menuToggle95 {
  }
 }
 @media(max-width:999px){body #desktopShow143,body #desktopHide143{display:none!important}}
+
+/* v10.36.20: mission HUD contrast and centered credit for both themes. */
+body[data-hyrule-palette] #study .mission-steps111 span{
+ opacity:1!important;color:var(--h-menu-ink,#243b2e)!important;background:var(--h-menu,#fff4d7)!important;
+ border:1px solid var(--h-edge,#acbb95)!important;font-weight:650!important;text-shadow:none!important;
+ box-shadow:0 2px 10px #0002!important;
+}
+body[data-hyrule-palette] #study .mission-steps111 span.current{
+ color:var(--h-accent-on,#fffaf0)!important;background:var(--h-accent,#285b46)!important;
+ border-color:var(--h-accent-hover,#1e4735)!important;font-weight:750!important;opacity:1!important;
+}
+body[data-hyrule-palette] #study .mission-steps111 span.complete{
+ color:var(--h-menu-ink,#243b2e)!important;background:var(--h-surface,#fff4dc)!important;
+ border-color:var(--h-accent,#285b46)!important;
+}
+body[data-hyrule-palette] #study .study-progress144{
+ display:table!important;max-width:100%;margin:10px 0 12px!important;padding:7px 13px!important;
+ background:var(--h-menu,#fff4d7)!important;color:var(--h-menu-ink,#243b2e)!important;
+ border:1px solid var(--h-edge,#acbb95)!important;border-radius:10px!important;
+ font:700 13px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif!important;
+ text-shadow:none!important;box-shadow:0 2px 10px #0002!important;
+}
+body[data-hyrule-palette] #study .keyboard-hint110,
+body[data-hyrule-palette] #study .journey-enter-hint110{
+ display:table!important;max-width:100%!important;margin:14px auto!important;padding:8px 14px!important;
+ background:var(--h-menu,#fff4d7)!important;color:var(--h-menu-ink,#243b2e)!important;
+ border:1px solid var(--h-edge,#acbb95)!important;border-radius:10px!important;
+ font:600 13px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif!important;
+ text-align:center!important;text-shadow:none!important;box-shadow:0 2px 10px #0002!important;
+}
+body[data-hyrule-palette] #study .route-auto117{
+ background:var(--h-menu,#fff4d7)!important;color:var(--h-menu-ink,#243b2e)!important;
+ border-color:var(--h-edge,#acbb95)!important;text-shadow:none!important;box-shadow:0 2px 9px #0002!important;
+}
+body[data-hyrule-palette] #credit.credit,
+body.immersive111[data-hyrule-palette] main>footer#credit.credit{
+ display:table!important;box-sizing:border-box!important;max-width:min(100%,820px)!important;
+ margin:26px auto 20px!important;text-align:center!important;
+ color:var(--h-credit-ink,#183b31)!important;background:var(--h-credit-bg,rgba(255,247,218,.94))!important;
+ border:1px solid var(--h-edge,#acbb95)!important;
+}
+@media(max-width:650px){
+ body[data-hyrule-palette] #study .mission-steps111 span{
+  font-size:11px!important;white-space:normal!important;min-height:32px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+ }
+ body[data-hyrule-palette] #study .study-progress144,
+ body[data-hyrule-palette] #study .keyboard-hint110,
+ body[data-hyrule-palette] #study .journey-enter-hint110{font-size:12px!important}
+}

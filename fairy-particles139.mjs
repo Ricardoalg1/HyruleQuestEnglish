@@ -38,17 +38,72 @@ function settingsParticles(){try{return JSON.parse(localStorage.getItem('hyrule8
 function applyVisibility(v){
  visible=v!==false;
  layer.hidden=!visible||reduce.matches||root.classList.contains('reduce');
- if(!visible){activeFairy?.remove();activeFairy=null}
+ if(!visible){activeFairy?._hyruleFlight140?.cancel();activeFairy?._hyruleFlight140?.cancel();activeFairy?.remove();activeFairy=null}
 }
 function spawnFairy(){
  if(activeFairy||!fairies||!visible||document.hidden||reduce.matches||root.classList.contains('reduce'))return;
  const node=document.createElement('div');node.className='hyrule-fairy139';node.innerHTML=fairySVG;
- const x=Math.min(innerWidth-130,Math.max(20,innerWidth*(.15+Math.random()*.7)));
- const y=Math.min(innerHeight-180,Math.max(30,innerHeight*(.2+Math.random()*.58)));
- node.style.left=x+'px';node.style.top=y+'px';
- node.style.setProperty('--fairy-distance139',(Math.random()>.5?1:-1)*(70+Math.random()*95)+'px');
+ node.style.left='0px';node.style.top='0px';
  layer.append(node);activeFairy=node;
- node.addEventListener('animationend',e=>{if(e.target!==node)return;node.remove();if(activeFairy===node)activeFairy=null},{once:true});
+ const width=innerWidth,height=innerHeight;
+ const size=Math.min(218,Math.max(140,width*.18));
+ const cx=width*(.29+Math.random()*.42);
+ const cy=height*(.29+Math.random()*.37);
+ const rx=Math.min(95,Math.max(28,width*(.08+Math.random()*.065)));
+ const ry=Math.min(80,Math.max(24,height*(.045+Math.random()*.055)));
+ const angle=Math.random()*Math.PI*2;
+ const direction=Math.random()>.5?1:-1;
+ const turns=1.5+Math.floor(Math.random()*3)*.5; // 1.5, 2, or 2.5 turns.
+ const drift=(Math.random()-.5)*90;
+ const sides=['left','right','top','bottom'];
+ const entrance=sides[Math.floor(Math.random()*4)];
+ const exits=sides.filter(x=>x!==entrance);
+ const exit=exits[Math.floor(Math.random()*exits.length)];
+ const boundary=side=>({
+  left:{x:-size*1.25,y:height*(.1+Math.random()*.8)},
+  right:{x:width+size*.25,y:height*(.1+Math.random()*.8)},
+  top:{x:width*(.1+Math.random()*.8),y:-size*1.25},
+  bottom:{x:width*(.1+Math.random()*.8),y:height+size*.25}
+ })[side];
+ const start=boundary(entrance),out=boundary(exit);
+ const lerp=(a,b,t)=>a+(b-a)*t;
+ const ease=t=>t*t*(3-2*t);
+ const orbit=u=>{
+  const theta=angle+direction*u*turns*Math.PI*2;
+  return {
+   x:cx+rx*Math.cos(theta)+drift*u,
+   y:cy+ry*Math.sin(theta)-35*u+Math.sin(u*Math.PI*4)*7
+  };
+ };
+ const first=orbit(0),last=orbit(1);
+ const frames=[];
+ const count=160;
+ for(let i=0;i<count;i++){
+  const t=i/(count-1);
+  let point;
+  if(t<.18){
+   const u=ease(t/.18);
+   point={x:lerp(start.x,first.x,u),y:lerp(start.y,first.y,u)};
+  }else if(t<.81){
+   point=orbit((t-.18)/.63);
+  }else{
+   const u=ease((t-.81)/.19);
+   point={x:lerp(last.x,out.x,u),y:lerp(last.y,out.y,u)};
+  }
+  // Scale and turn gently while circling Hyrule; no fixed or repeated path.
+  const rotation=direction*(Math.sin(t*turns*Math.PI*2)*7)+(Math.sin(t*Math.PI*5)*4);
+  const scale=.78+.16*Math.sin(Math.PI*Math.min(1,t/.18))+.08*Math.sin(t*Math.PI*4);
+  const opacity=Math.min(1,t/.15,(1-t)/.12)*.95;
+  frames.push({
+   offset:t,
+   transform:'translate3d('+(point.x-size*.5).toFixed(1)+'px,'+(point.y-size*.5).toFixed(1)+'px,0) rotate('+rotation.toFixed(1)+'deg) scale('+scale.toFixed(2)+')',
+   opacity:Math.max(0,opacity).toFixed(3)
+  });
+ }
+ const duration=10500+Math.floor(Math.random()*6500);
+ const flight=node.animate(frames,{duration,easing:'linear',fill:'forwards'});
+ flight.finished.catch(()=>{}).finally(()=>{node.remove();if(activeFairy===node)activeFairy=null});
+ node._hyruleFlight140=flight;
 }
 function scheduleFairy(delay=15000){
  clearTimeout(timer);

@@ -253,16 +253,151 @@ class HyrulePersistentPlayer{
    if(track)this.playUploadedTrack(track);
   },'hyrule-music-settings-play138');
   play.disabled=!this.tracks.length;
-  const manage=button('Subir y gestionar discos',slot,()=>{
-   if(typeof this.openLibrary==='function')this.openLibrary();
-   else window.dispatchEvent(new Event('hyrule:open-private-library'));
-  },'hyrule-music-manage138');
   const hint=h('small',slot,'hyrule-music-settings-hint138',
    'Los archivos subidos se muestran aquí en todos tus dispositivos al iniciar sesión. La reproducción continúa al navegar por la aplicación.');
  }
 }
 const player=new HyrulePersistentPlayer();
 window.HYRULE_MUSIC138=player;
+
+/* v10.36.14: floating, movable and hideable player + continuous shuffle. */
+{
+ const prefs=(()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{return {}}})();
+ player.visible=prefs.visible!==false;
+ player.shuffle=prefs.shuffle!==false;
+ player.position=prefs.position||null;
+ player.shuffleBag=[];
+ player.playHistory=[];
+ player.suppressHistory=false;
+ const save=()=>{
+  try{localStorage.setItem(KEY,JSON.stringify({
+   visible:player.visible,shuffle:player.shuffle,minimized:player.minimized,position:player.position
+  }))}catch{}
+ };
+ player.setVisible=value=>{
+  player.visible=!!value;
+  player.dock.hidden=!player.visible;
+  save();
+ };
+ player.setShuffle=value=>{
+  player.shuffle=!!value;
+  player.shuffleBag=[];save();updateShuffle();
+ };
+ const shuffle=button('⇄',player.dock.querySelector('.hyrule-music-controls138'),
+  ()=>player.setShuffle(!player.shuffle),'hyrule-music-shuffle139');
+ shuffle.title='Reproducción aleatoria';
+ shuffle.setAttribute('aria-label','Alternar reproducción aleatoria');
+ function updateShuffle(){
+  shuffle.classList.toggle('is-active139',player.shuffle);
+  shuffle.setAttribute('aria-pressed',String(player.shuffle));
+ }
+ updateShuffle();
+ const originalTrack=player.playUploadedTrack.bind(player);
+ player.playUploadedTrack=async track=>{
+  if(!track)return;
+  if(!player.suppressHistory&&player.current?.id&&track.id!==player.current.id)
+   player.playHistory.push(player.current.id);
+  player.suppressHistory=false;
+  player.shuffleBag=player.shuffleBag.filter(id=>id!==track.id);
+  await originalTrack(track);
+ };
+ function nextTrack(){
+  const tracks=player.tracks;
+  if(!tracks.length)return null;
+  if(!player.shuffle){
+   let i=tracks.findIndex(t=>t.id===player.current?.id);
+   return tracks[(i+1)%tracks.length];
+  }
+  const ids=new Set(tracks.map(t=>t.id));
+  player.shuffleBag=player.shuffleBag.filter(id=>ids.has(id)&&id!==player.current?.id);
+  if(!player.shuffleBag.length){
+   player.shuffleBag=tracks.map(t=>t.id).filter(id=>id!==player.current?.id);
+   for(let i=player.shuffleBag.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [player.shuffleBag[i],player.shuffleBag[j]]=[player.shuffleBag[j],player.shuffleBag[i]];
+   }
+   if(!player.shuffleBag.length)player.shuffleBag=[tracks[0].id];
+  }
+  const id=player.shuffleBag.shift();
+  return tracks.find(t=>t.id===id)||tracks[0];
+ }
+ player.next=async()=>{
+  const track=nextTrack();if(!track){player.pause();return}
+  await player.playUploadedTrack(track);
+ };
+ player.previous=async()=>{
+  if(player.audio.currentTime>4){player.audio.currentTime=0;return}
+  let track=null;
+  while(player.playHistory.length&&!track)
+   track=player.tracks.find(t=>t.id===player.playHistory.pop());
+  if(!track){
+   const i=player.tracks.findIndex(t=>t.id===player.current?.id);
+   track=player.tracks[(i<=0?player.tracks.length:i)-1];
+  }
+  if(track){player.suppressHistory=true;await player.playUploadedTrack(track)}
+ };
+ // Restoring a visible window should not reset the currently playing track.
+ const oldMinimize=player.toggleMinimize.bind(player);
+ player.toggleMinimize=()=>{oldMinimize();save()};
+ const head=player.dock.querySelector('.hyrule-music-head138');
+ head.classList.add('hyrule-music-drag-handle139');
+ const hide=button('×',head,()=>player.setVisible(false),'hyrule-music-hide139');
+ hide.title='Ocultar reproductor (mostrar desde Ajustes)';
+ hide.setAttribute('aria-label','Ocultar reproductor');
+ let drag=null;
+ const move=e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const x=Math.min(Math.max(6,drag.x+e.clientX-drag.sx),Math.max(6,innerWidth-player.dock.offsetWidth-6));
+  const y=Math.min(Math.max(6,drag.y+e.clientY-drag.sy),Math.max(6,innerHeight-player.dock.offsetHeight-6));
+  player.dock.style.right='auto';player.dock.style.left=x+'px';player.dock.style.top=y+'px';
+  player.position={x,y};
+  player.dock.classList.add('is-dragging139');
+ };
+ const end=e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  try{head.releasePointerCapture(e.pointerId)}catch{}
+  drag=null;player.dock.classList.remove('is-dragging139');save();
+ };
+ head.addEventListener('pointerdown',e=>{
+  if(e.button!==0||e.target.closest('button,input,a'))return;
+  const r=player.dock.getBoundingClientRect();
+  drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,x:r.left,y:r.top};
+  try{head.setPointerCapture(e.pointerId)}catch{}
+  e.preventDefault();
+ });
+ head.addEventListener('pointermove',move);
+ head.addEventListener('pointerup',end);
+ head.addEventListener('pointercancel',end);
+ function restore(){
+  if(!player.position)return;
+  let x=Math.min(Math.max(6,Number(player.position.x)||6),Math.max(6,innerWidth-player.dock.offsetWidth-6));
+  let y=Math.min(Math.max(6,Number(player.position.y)||6),Math.max(6,innerHeight-player.dock.offsetHeight-6));
+  player.dock.style.right='auto';player.dock.style.left=x+'px';player.dock.style.top=y+'px';
+  player.position={x,y};save();
+ }
+ addEventListener('resize',restore);
+ player.setVisible(player.visible);restore();
+ const row=h('label',player.dock,'hyrule-music-volume139');
+ h('span',row,null,'Vol.');
+ const volume=h('input',row,'hyrule-music-volume-slider139');
+ volume.type='range';volume.min='0';volume.max='100';volume.step='1';
+ volume.value=String(Math.round(player.audio.volume*100));
+ volume.setAttribute('aria-label','Volumen de música');
+ volume.addEventListener('input',()=>{
+  player.setVolume(Number(volume.value)/100);
+  const v=Number(volume.value)/100;
+  try{
+   const key='hyrule8:settings',pref=JSON.parse(localStorage.getItem(key)||'{}');
+   pref.volume=v;localStorage.setItem(key,JSON.stringify(pref));
+  }catch{}
+ });
+ const oldVolume=player.setVolume.bind(player);
+ player.setVolume=value=>{oldVolume(value);volume.value=String(Math.round(player.audio.volume*100))};
+ const refreshSlider=()=>{volume.value=String(Math.round(player.audio.volume*100))};
+ player.audio.addEventListener('volumechange',refreshSlider);
+ window.HYRULE_TOGGLE_PLAYER139=()=>player.setVisible(!player.visible);
+}
+
 player.refresh().catch(e=>console.warn('Audio init:',e));
 const slot=document.querySelector('[data-hyrule-music-settings]');
 if(slot)player.mountSettings(slot);

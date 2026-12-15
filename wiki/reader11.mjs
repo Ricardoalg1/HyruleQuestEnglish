@@ -553,7 +553,7 @@ $('galleryTab').onclick=async()=>{
   }catch(e){
    els.gallery.textContent='No se pudo iniciar la galería: '+e.message;
   }
- }
+ }else galleryHandle.refresh?.();
 };
 
 async function loadCatalog(force=false){

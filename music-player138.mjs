@@ -30,7 +30,7 @@ class HyrulePersistentPlayer{
   let startingVolume=.3;
   try{startingVolume=Number(JSON.parse(localStorage.getItem('hyrule8:settings')||'{}')?.volume??.3)}catch{}
   this.audio.volume=Math.min(1,Math.max(0,Number.isFinite(startingVolume)?startingVolume:.3));
-  this.tracks=[];
+  this.tracks=[];this.globalTracks=[];this.privateTracks=[];this.didAutoplay140=false;this.autoplayBlocked140=false;
   this.current=null;this.user=null;this.client=null;this.objectUrl=null;
   this.busy=false;this.serial=0;this.refreshPending=null;this.settingsSlot=null;this.warning='';
   this.minimized=false;
@@ -119,7 +119,7 @@ class HyrulePersistentPlayer{
   this.duration.textContent=fmtTime(this.audio.duration);
   this.seek.value=String(Number.isFinite(this.audio.duration)&&this.audio.duration>0?Math.floor((this.audio.currentTime/this.audio.duration)*1000):0);
   this.heading.textContent=initials(this.current?.title||'Hyrule Music');
-  this.subheading.textContent=this.busy?'Preparando música…':this.warning|| (this.current?.kind==='local'?'Archivo local':this.current?'Tu biblioteca privada':'Selecciona un disco');
+  this.subheading.textContent=this.busy?'Preparando música…':this.warning|| (this.current?.kind==='local'?'Archivo local':this.current?.kind==='global'?'Lista de Hyrule · para todos':this.current?'Tu biblioteca privada':'Selecciona un disco');
   const canStep=!!this.tracks.length;
   this.prev.disabled=!canStep;this.nextButton.disabled=!canStep;
   if('mediaSession' in navigator){
@@ -154,23 +154,41 @@ class HyrulePersistentPlayer{
   this.refreshing=(async()=>{
    try{
     const client=await this.setupClient();
-    const {data,error}=await client.auth.getUser();
-    if(error||!data?.user){
-     if(this.user&&this.current?.kind==='remote'){this.pause();this.audio.removeAttribute('src');this.audio.load();this.current=null}
-     this.user=null;this.tracks=[];this.updateControls();this.updateSettings();
-     return;
+    // Curated global playlist is readable by anonymous visitors without a login.
+    const globalResult=await client.from('hyrule_global_music')
+     .select('id,title,storage_path,sort_order').eq('enabled',true)
+     .order('sort_order',{ascending:true});
+    if(globalResult.error)console.warn('Hyrule global playlist:',globalResult.error.message);
+    this.globalTracks=(globalResult.data||[]).map(t=>({...t,kind:'global'}));
+    let user=null;
+    try{
+     const result=await client.auth.getUser();
+     user=result.data?.user||null;
+    }catch{}
+    this.user=user;
+    this.privateTracks=[];
+    if(user){
+     const result=await client.from('hyrule_personal_media')
+      .select('id,kind,title,storage_path,mime,bytes,created_at')
+      .eq('user_id',user.id).eq('kind','audio')
+      .order('created_at',{ascending:true});
+     if(result.error)console.warn('Hyrule private music:',result.error.message);
+     else this.privateTracks=(result.data||[]).map(t=>({...t,kind:'remote'}));
     }
-    this.user=data.user;
-    const result=await client.from('hyrule_personal_media')
-     .select('id,kind,title,storage_path,mime,bytes,created_at')
-     .eq('user_id',this.user.id).eq('kind','audio').order('created_at',{ascending:true});
-    if(result.error)throw result.error;
-    this.tracks=result.data||[];
-    if(this.current?.kind==='remote'&&!this.tracks.some(t=>t.id===this.current.id)){
-     this.pause();this.current=null;this.audio.removeAttribute('src');this.audio.load();
+    this.tracks=this.globalTracks.length?this.globalTracks:this.privateTracks;
+    if(this.current?.kind==='remote'&&!this.privateTracks.some(t=>t.id===this.current.id)){
+     this.pause();this.audio.removeAttribute('src');this.audio.load();this.current=null;
+    }
+    if(this.current?.kind==='global'&&!this.globalTracks.some(t=>t.id===this.current.id)){
+     this.pause();this.audio.removeAttribute('src');this.audio.load();this.current=null;
     }
     this.updateControls();this.updateSettings();
-   }catch(error){console.warn('Hyrule audio list:',error?.message||error)}
+    if(this.globalTracks.length&&!this.current&&!this.didAutoplay140){
+     this.didAutoplay140=true;
+     // Browsers may reject unmuted autoplay; allow activation at first user gesture.
+     setTimeout(()=>this.playUploadedTrack(this.globalTracks[0]),0);
+    }
+   }catch(error){console.warn('Hyrule music playlist:',error?.message||error)}
    finally{this.refreshing=null}
   })();
   return this.refreshing;
@@ -178,11 +196,14 @@ class HyrulePersistentPlayer{
  async playUploadedTrack(track){
   if(!track)return;
   const serial=++this.serial;
-  this.busy=true;this.current={...track,kind:'remote'};this.updateControls();
+  const global=track.kind==='global'||this.globalTracks.some(t=>t.id===track.id);
+  this.busy=true;this.current={...track,kind:global?'global':'remote'};this.updateControls();
   try{
    const client=await this.setupClient();
-   if(!this.user)await this.refresh();
-   if(!this.user||!track.storage_path.startsWith(this.user.id+'/'))throw Error('Debes iniciar sesión para reproducir tu disco privado.');
+   if(!global){
+    if(!this.user)await this.refresh();
+    if(!this.user||!track.storage_path.startsWith(this.user.id+'/'))throw Error('Inicia sesión para reproducir tu disco privado.');
+   }
    const {data,error}=await client.storage.from(BUCKET).createSignedUrl(track.storage_path,3600);
    if(error||!data?.signedUrl)throw error||new Error('URL de audio no disponible.');
    if(serial!==this.serial)return;
@@ -191,7 +212,7 @@ class HyrulePersistentPlayer{
    this.audio.src=data.signedUrl;this.audio.preload='metadata';
    this.updateMediaSession();
    await this.audio.play();
-  }catch(e){if(serial===this.serial){this.warning=e?.name==='NotAllowedError'?'Pulsa ▶ para iniciar audio':String(e?.message||'No se pudo reproducir').slice(0,120);console.warn('Hyrule audio:',e)}}
+  }catch(e){if(serial===this.serial){this.autoplayBlocked140=e?.name==='NotAllowedError';this.warning=e?.name==='NotAllowedError'?'Pulsa ▶ para activar la música':String(e?.message||'No se pudo reproducir').slice(0,120);console.warn('Hyrule audio:',e)}}
   finally{if(serial===this.serial){this.busy=false;this.updateControls()}}
  }
  clearLocalObject(){
@@ -241,20 +262,23 @@ class HyrulePersistentPlayer{
   const slot=this.settingsSlot;
   if(!slot?.isConnected)return;
   slot.replaceChildren();
-  const title=h('div',slot,'hyrule-music-settings-title138','Mis discos MP3 en Supabase');
+  const title=h('div',slot,'hyrule-music-settings-title138','Música de Hyrule · lista para todos');
   const trackrow=h('div',slot,'hyrule-music-settings-row138');
   const select=h('select',trackrow,'hyrule-music-track-select138');
   select.setAttribute('aria-label','Discos MP3 subidos');
-  if(!this.tracks.length)select.add(new Option('No hay MP3 subidos', ''));
-  else for(const track of this.tracks)select.add(new Option(trimTitle(track.title),track.id));
-  select.value=this.current?.kind==='remote'?this.current.id||'':this.tracks[0]?.id||'';
+  const available=[...this.globalTracks,...this.privateTracks.filter(p=>!this.globalTracks.some(g=>g.id===p.id))];
+  if(!available.length)select.add(new Option('No hay MP3 disponibles', ''));
+  else{
+   for(const track of available)select.add(new Option((track.kind==='global'?'♫ ':'Privado · ')+trimTitle(track.title),track.id));
+  }
+  select.value=this.current?.id||available[0]?.id||'';
   const play=button('▶ Reproducir disco',trackrow,()=>{
-   const track=this.tracks.find(t=>t.id===select.value);
+   const track=available.find(t=>t.id===select.value);
    if(track)this.playUploadedTrack(track);
   },'hyrule-music-settings-play138');
-  play.disabled=!this.tracks.length;
+  play.disabled=!available.length;
   const hint=h('small',slot,'hyrule-music-settings-hint138',
-   'Los archivos subidos se muestran aquí en todos tus dispositivos al iniciar sesión. La reproducción continúa al navegar por la aplicación.');
+   'Las tres pistas de Hyrule se reproducen en secuencia y vuelven a comenzar al terminar. Los MP3 personales siguen en Mi biblioteca. El navegador puede pedir una interacción para activar el sonido.');
  }
 }
 const player=new HyrulePersistentPlayer();
@@ -264,7 +288,7 @@ window.HYRULE_MUSIC138=player;
 {
  const prefs=(()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{return {}}})();
  player.visible=prefs.visible!==false;
- player.shuffle=prefs.shuffle!==false;
+ player.shuffle=false;
  player.position=prefs.position||null;
  player.shuffleBag=[];
  player.playHistory=[];
@@ -294,6 +318,21 @@ window.HYRULE_MUSIC138=player;
   shuffle.setAttribute('aria-pressed',String(player.shuffle));
  }
  updateShuffle();
+ // Ensure the three shared tracks start in their curated order by default.
+ player.setShuffle(false);
+ const oldPause=player.pause.bind(player);
+ player.userPaused140=false;
+ player.pause=()=>{player.userPaused140=true;oldPause()};
+ const oldResume=player.resume.bind(player);
+ player.resume=async()=>{player.userPaused140=false;await oldResume()};
+ const startOnGesture=()=>{
+  if(player.autoplayBlocked140&&!player.userPaused140){
+   player.autoplayBlocked140=false;
+   player.resume().catch(()=>{});
+  }
+ };
+ document.addEventListener('pointerdown',startOnGesture,{capture:true});
+ document.addEventListener('keydown',startOnGesture,{capture:true});
  const originalTrack=player.playUploadedTrack.bind(player);
  player.playUploadedTrack=async track=>{
   if(!track)return;

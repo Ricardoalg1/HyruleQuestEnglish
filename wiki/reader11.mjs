@@ -542,7 +542,11 @@ $('galleryTab').onclick=async()=>{
  document.body.classList.remove('article-open11');current=null;els.article.hidden=true;els.welcome.hidden=true;els.catalog.hidden=true;els.gallery.hidden=false;
  $('galleryTab').classList.add('active');$('articlesTab').classList.remove('active');
  if(!galleryHandle){
-  els.gallery.textContent='Cargando galería…';
+  els.gallery.replaceChildren();
+  const loading=node('div',null,els.gallery,'wiki-section-loading11');
+  loading.setAttribute('role','status');
+  node('span',null,loading,'article-spinner11');
+  node('strong','Preparando galería…',loading);
   try{
    const {mountGallery}=await import('/wiki-gallery11.mjs?v=1036.8');
    galleryHandle=mountGallery(els.gallery,{api,offline,openArticle:slug=>openArticle(slug),catalog});

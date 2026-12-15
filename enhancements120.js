@@ -31,6 +31,7 @@
       '<li><strong>v9.4 · Learning loop</strong><span>Evaluaciones, estadísticas de dominio, respaldo/importación de progreso y guía de aventuras.</span></li></ol>';
     root.append(panel);
   };
+  window.HYRULE_BUILD_VERSION_HISTORY141=addVersionHistory;
   const addDailySetting = root => {
     if (root.querySelector('.daily-setting96')) return;
     const panel = root.querySelector('.panel.settings:not(.platform-settings104)') || root;
@@ -236,7 +237,7 @@
       const label = document.createElement('strong'); label.textContent = '✦ Palabra guardada en tu Word Bank';
       reward.append(scroll, chest, label); document.body.append(reward); setTimeout(() => reward.remove(), 1700);
     });
-    const run = () => { installBackNavigation(); applyDaily(); addWikiTools(); enrichLookup(); addTranslationTools(); addQuestBoard(); addVisuals10(); particleStyle10(); observeReward10(); const h = document.querySelector('#study'); if (h && mode === 'settings') { addVersionHistory(h); addDailySetting(h); addParticleSetting10(h); } };
+    const run = () => { installBackNavigation(); applyDaily(); addWikiTools(); enrichLookup(); addTranslationTools(); addQuestBoard(); addVisuals10(); particleStyle10(); observeReward10(); const h = document.querySelector('#study'); if (h && mode === 'settings') { addDailySetting(h); addParticleSetting10(h); } };
     installAudioFallback(); new MutationObserver(run).observe(document.body, {childList: true, subtree: true}); run();
   };
   write(historyKey, {current: version, verifiedAt: new Date().toISOString(), previous: ['9.6', '9.5']});

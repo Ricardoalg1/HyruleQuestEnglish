@@ -91,3 +91,25 @@ body.dark95 .hyrule-music-symbol138{background:#346a54}
  .hyrule-music-shuffle139{font-size:17px!important}
  .hyrule-music-dock138 .hyrule-music-hide139{min-width:20px!important;width:20px}
 }
+
+/* v10.36.24: quiet launch and photo-matched lower-right mini player. */
+body .hyrule-music-dock138 {
+ position:fixed!important;
+ top:auto!important;
+ right:clamp(12px,2vw,28px)!important;
+ bottom:calc(16px + env(safe-area-inset-bottom,0px))!important;
+ left:auto;
+ z-index:9000!important;
+}
+@media(max-width:650px) {
+ body .hyrule-music-dock138 {
+  top:auto!important;
+  right:10px!important;
+  bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;
+  width:min(222px,calc(100vw - 20px));
+ }
+}
+body .hyrule-music-dock138[style*="left:"][style*="top:"] {
+ right:auto!important;
+ bottom:auto!important;
+}

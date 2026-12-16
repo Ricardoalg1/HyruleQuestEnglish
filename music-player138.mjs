@@ -183,10 +183,11 @@ class HyrulePersistentPlayer{
      this.pause();this.audio.removeAttribute('src');this.audio.load();this.current=null;
     }
     this.updateControls();this.updateSettings();
-    if(this.globalTracks.length&&!this.current&&!this.didAutoplay140){
+    // Populate the player without starting audio. Playback requires pressing Play.
+    if(this.globalTracks.length&&!this.current){
      this.didAutoplay140=true;
-     // Browsers may reject unmuted autoplay; allow activation at first user gesture.
-     setTimeout(()=>this.playUploadedTrack(this.globalTracks[0]),0);
+     this.warning='';
+     this.updateControls();
     }
    }catch(error){console.warn('Hyrule music playlist:',error?.message||error)}
    finally{this.refreshing=null}
@@ -289,13 +290,14 @@ window.HYRULE_MUSIC138=player;
  const prefs=(()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{return {}}})();
  player.visible=prefs.visible!==false;
  player.shuffle=false;
- player.position=prefs.position||null;
+ // Keep manually dragged positions only after the new default placement is established.
+ player.position=prefs.positionVersion===2?(prefs.position||null):null;
  player.shuffleBag=[];
  player.playHistory=[];
  player.suppressHistory=false;
  const save=()=>{
   try{localStorage.setItem(KEY,JSON.stringify({
-   visible:player.visible,shuffle:player.shuffle,minimized:player.minimized,position:player.position
+   visible:player.visible,shuffle:player.shuffle,minimized:player.minimized,position:player.position,positionVersion:2
   }))}catch{}
  };
  player.setVisible=value=>{
@@ -321,21 +323,13 @@ window.HYRULE_MUSIC138=player;
  // Ensure the three shared tracks start in their curated order by default.
  player.setShuffle(false);
  const oldPause=player.pause.bind(player);
- player.userPaused140=false;
+ player.userPaused140=true;
+ player.autoplayBlocked140=false;
  player.pause=()=>{player.userPaused140=true;oldPause()};
  const oldResume=player.resume.bind(player);
  player.resume=async()=>{player.userPaused140=false;await oldResume()};
- const startOnGesture=event=>{
-  // An explicit play button has its own handler; don't resume in the capture
-  // phase and accidentally toggle it back to paused in the bubble phase.
-  if(event?.target?.closest?.('#ambient,.hyrule-music-play138,.hyrule-music-settings-play138'))return;
-  if(player.autoplayBlocked140&&!player.userPaused140){
-   player.autoplayBlocked140=false;
-   player.resume().catch(()=>{});
-  }
- };
- document.addEventListener('pointerdown',startOnGesture,{capture:true});
- document.addEventListener('keydown',startOnGesture,{capture:true});
+ // Do not start music from a generic pointer or keyboard interaction.
+ // The playback controls alone call resume().
  const originalTrack=player.playUploadedTrack.bind(player);
  player.playUploadedTrack=async track=>{
   if(!track)return;

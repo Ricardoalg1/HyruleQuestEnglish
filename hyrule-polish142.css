@@ -403,3 +403,33 @@ body[data-hyrule-palette] #study .mission-steps111 span:not(.current):not(.compl
  border-color:var(--h-edge)!important;
 }
 
+
+/* v10.36.29 · fixed settings viewport width regardless of sidebar visibility. */
+@media(min-width:1000px) {
+ body[data-hyrule-palette] #study.settings-page104,
+ body[data-hyrule-palette].nav-collapsed143 #study.settings-page104 {
+  box-sizing:border-box!important;
+  width:50vw!important;
+  max-width:calc(100vw - 32px)!important;
+  min-width:0!important;
+  margin-inline:auto!important;
+  justify-self:center!important;
+  align-self:start!important;
+ }
+ body[data-hyrule-palette] #study.settings-page104 > .panel.settings {
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+ }
+}
+@media(max-width:999px) {
+ body[data-hyrule-palette] #study.settings-page104,
+ body[data-hyrule-palette].nav-collapsed143 #study.settings-page104 {
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  margin-inline:0!important;
+ }
+}

@@ -92,24 +92,32 @@ body.dark95 .hyrule-music-symbol138{background:#346a54}
  .hyrule-music-dock138 .hyrule-music-hide139{min-width:20px!important;width:20px}
 }
 
-/* v10.36.24: quiet launch and photo-matched lower-right mini player. */
+/* v10.36.25: compact natural-height music window, anchored bottom-right by default. */
 body .hyrule-music-dock138 {
  position:fixed!important;
  top:auto!important;
  right:clamp(12px,2vw,28px)!important;
  bottom:calc(16px + env(safe-area-inset-bottom,0px))!important;
- left:auto;
+ left:auto!important;
+ width:min(252px,calc(100vw - 24px))!important;
+ height:fit-content!important;
+ min-height:0!important;
+ max-height:min(235px,calc(100dvh - 110px))!important;
+ align-self:auto!important;
+ overflow:visible!important;
  z-index:9000!important;
+}
+body .hyrule-music-dock138.is-minimized138 {
+ width:min(188px,calc(100vw - 24px))!important;
 }
 @media(max-width:650px) {
  body .hyrule-music-dock138 {
-  top:auto!important;
   right:10px!important;
   bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;
-  width:min(222px,calc(100vw - 20px));
+  width:min(222px,calc(100vw - 20px))!important;
+  max-height:min(235px,calc(100dvh - 170px))!important;
  }
-}
-body .hyrule-music-dock138[style*="left:"][style*="top:"] {
- right:auto!important;
- bottom:auto!important;
+ body .hyrule-music-dock138.is-minimized138 {
+  width:min(168px,calc(100vw - 20px))!important;
+ }
 }

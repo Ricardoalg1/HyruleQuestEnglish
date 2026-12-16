@@ -158,14 +158,31 @@ const cache121='hyrule-dialogue-media121',voicePending121=new Map(),translationP
 const hash121=async(text)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)))).map(x=>x.toString(16).padStart(2,'0')).join('');
 
 /* Chrome/macOS offline fallback for uncached dialogue passages. */
+
+/* Voice filtering for dialogue learning: exclude novelty voices such as Albert. */
+function naturalVoice121(available,preferredURI=''){
+ const novelty=/\b(?:albert|bad news|good news|bells|boing|bubbles|cellos|deranged|hysterical|pipe organ|organ|trinoids|whisper|zarvox|fred|junior|ralph|kathy|princess)\b/i;
+ const candidates=(available||[]).filter(v=>/^en(?:[-_]|$)/i.test(v.lang||'')&&!novelty.test((v.name||'')+' '+(v.voiceURI||'')));
+ function quality(v){
+  const name=(v.name||'')+' '+(v.voiceURI||'');
+  let score=0;
+  if(/\b(?:neural|natural|premium)\b/i.test(name))score+=100;
+  if(/\benhanced\b/i.test(name))score+=75;
+  if(/\b(?:ava|zoe)\b/i.test(name))score+=85;
+  else if(/\b(?:samantha|allison|serena|jamie|jenny|aria)\b/i.test(name))score+=70;
+  else if(/\b(?:alex|aaron|daniel|oliver|kate|emma|sonia|ryan|natasha|william|amy)\b/i.test(name))score+=52;
+  if(/\bgoogle\b/i.test(name))score+=65;
+  if(/\bmicrosoft\b/i.test(name))score+=55;
+  if(/^en[-_]US$/i.test(v.lang||''))score+=20;
+  if(v.localService)score+=8;
+  if(preferredURI&&v.voiceURI===preferredURI)score+=300;
+  return score;
+ }
+ return candidates.sort((x,y)=>quality(y)-quality(x))[0]||null;
+}
 function nativeSpeech121(text,rate,events={}){
  const engine=window.speechSynthesis;
  if(!engine||!window.SpeechSynthesisUtterance)throw Error(tr('Voz del dispositivo no disponible','Device voice unavailable'));
- const available=engine.getVoices()||[];
- const english=available.filter(v=>/^en(?:[-_]|$)/i.test(v.lang));
- const pref=english.find(v=>v.voiceURI===settings.voice);
- const selected=pref||english.find(v=>v.localService&&/^en[-_]US$/i.test(v.lang))
-    ||english.find(v=>v.localService)||english.find(v=>/^en[-_]US$/i.test(v.lang))||english[0];
  const words=String(text).trim().match(/\S+\s*/g)||[];
  const chunks=[];let chunk='';
  for(let token of words){
@@ -175,29 +192,52 @@ function nativeSpeech121(text,rate,events={}){
  }
  if(chunk.trim())chunks.push(chunk.trim());
  if(!chunks.length)throw Error('Empty speech text');
- let cancelled=false,index=0;
+ let cancelled=false,index=0,voice=null,voiceTimer=null,voiceListener=null;
+ function clean(){
+  if(voiceTimer!==null){clearTimeout(voiceTimer);voiceTimer=null}
+  if(voiceListener){engine.removeEventListener?.('voiceschanged',voiceListener);voiceListener=null}
+ }
+ function fail(reason){
+  if(cancelled)return;
+  cancelled=true;clean();events.onError?.(reason);
+ }
  function sayNext(){
   if(cancelled)return;
   if(index>=chunks.length){cancelled=true;events.onEnd?.();return}
-  const utterance=new SpeechSynthesisUtterance(chunks[index++]);
-  utterance.lang=selected?.lang||'en-US';
-  utterance.rate=Math.max(0.55,Math.min(1.6,Number(rate)||1));
-  utterance.volume=1;
-  if(selected)utterance.voice=selected;
-  utterance.onstart=()=>{if(!cancelled)events.onStart?.(selected?.name||'English')};
-  utterance.onend=()=>{if(!cancelled)sayNext()};
-  utterance.onerror=e=>{
-   if(cancelled)return;
-   cancelled=true;
-   events.onError?.(e?.error||'speech-synthesis');
-  };
-  try{engine.speak(utterance);if(engine.paused)engine.resume()}
-  catch(e){cancelled=true;events.onError?.(e?.message||'speech-synthesis')}
+  const item=new SpeechSynthesisUtterance(chunks[index++]);
+  item.lang=voice.lang||'en-US';
+  item.rate=Math.max(.65,Math.min(1.35,Number(rate)||1));
+  item.volume=1;item.voice=voice;
+  item.onstart=()=>{if(!cancelled)events.onStart?.(voice.name||'English')};
+  item.onend=()=>{if(!cancelled)sayNext()};
+  item.onerror=e=>fail(e?.error||'speech-synthesis');
+  try{engine.speak(item);if(engine.paused)engine.resume()}
+  catch(error){fail(error?.message||'speech-synthesis')}
  }
- engine.cancel();
- sayNext();
- return {stop(){if(cancelled)return;cancelled=true;engine.cancel()}};
+ function start(){
+  if(cancelled)return true;
+  const available=engine.getVoices()||[];
+  voice=naturalVoice121(available,settings.voice);
+  if(!voice){
+   if(!available.length)return false;
+   fail(tr('No hay una voz inglesa natural instalada. Instala Ava o Samantha (Enhanced) en macOS.','No natural English voice installed. Install Ava or Samantha (Enhanced) on macOS.'));
+   return true;
+  }
+  clean();engine.cancel();sayNext();return true;
+ }
+ // Chrome may return an empty voice list before the voiceschanged event.
+ queueMicrotask(()=>{
+  if(cancelled||start()!==false)return;
+  voiceListener=()=>{if(!cancelled)start()};
+  engine.addEventListener?.('voiceschanged',voiceListener);
+  voiceTimer=setTimeout(()=>{
+   if(cancelled)return;
+   if(start()===false)fail(tr('No hay voces inglesas disponibles. Comprueba las voces instaladas en macOS.','No English voices available. Check installed macOS voices.'));
+  },1600);
+ });
+ return {stop(){if(cancelled)return;cancelled=true;clean();engine.cancel()}};
 }
+
 /* Try cached Piper first, then avoid holding the interface on large model downloads. */
 async function generatedVoice121(text,progress,live){
  if(neuralUnavailable121)throw Error('Piper unavailable this session');

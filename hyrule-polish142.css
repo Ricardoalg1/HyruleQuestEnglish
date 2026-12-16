@@ -397,7 +397,7 @@ body[data-hyrule-palette] .hyrule-music-symbol138 {
  color:var(--h-accent-on)!important;
 }
 body[data-hyrule-palette] #study .route-auto117,
-body[data-hyrule-palette] #study .mission-steps111 span:not(.current) {
+body[data-hyrule-palette] #study .mission-steps111 span:not(.current):not(.complete) {
  background:var(--h-menu)!important;
  color:var(--h-menu-ink)!important;
  border-color:var(--h-edge)!important;

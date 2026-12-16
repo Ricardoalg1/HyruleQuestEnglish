@@ -291,13 +291,13 @@ window.HYRULE_MUSIC138=player;
  player.visible=prefs.visible!==false;
  player.shuffle=false;
  // Keep manually dragged positions only after the new default placement is established.
- player.position=prefs.positionVersion===2?(prefs.position||null):null;
+ player.position=prefs.positionVersion===3?(prefs.position||null):null;
  player.shuffleBag=[];
  player.playHistory=[];
  player.suppressHistory=false;
  const save=()=>{
   try{localStorage.setItem(KEY,JSON.stringify({
-   visible:player.visible,shuffle:player.shuffle,minimized:player.minimized,position:player.position,positionVersion:2
+   visible:player.visible,shuffle:player.shuffle,minimized:player.minimized,position:player.position,positionVersion:3
   }))}catch{}
  };
  player.setVisible=value=>{
@@ -389,7 +389,7 @@ window.HYRULE_MUSIC138=player;
   if(!drag||e.pointerId!==drag.id)return;
   const x=Math.min(Math.max(6,drag.x+e.clientX-drag.sx),Math.max(6,innerWidth-player.dock.offsetWidth-6));
   const y=Math.min(Math.max(6,drag.y+e.clientY-drag.sy),Math.max(6,innerHeight-player.dock.offsetHeight-6));
-  player.dock.style.right='auto';player.dock.style.left=x+'px';player.dock.style.top=y+'px';
+  player.dock.style.setProperty('right','auto','important');player.dock.style.setProperty('bottom','auto','important');player.dock.style.setProperty('left',x+'px','important');player.dock.style.setProperty('top',y+'px','important');
   player.position={x,y};
   player.dock.classList.add('is-dragging139');
  };
@@ -412,7 +412,7 @@ window.HYRULE_MUSIC138=player;
   if(!player.position)return;
   let x=Math.min(Math.max(6,Number(player.position.x)||6),Math.max(6,innerWidth-player.dock.offsetWidth-6));
   let y=Math.min(Math.max(6,Number(player.position.y)||6),Math.max(6,innerHeight-player.dock.offsetHeight-6));
-  player.dock.style.right='auto';player.dock.style.left=x+'px';player.dock.style.top=y+'px';
+  player.dock.style.setProperty('right','auto','important');player.dock.style.setProperty('bottom','auto','important');player.dock.style.setProperty('left',x+'px','important');player.dock.style.setProperty('top',y+'px','important');
   player.position={x,y};save();
  }
  addEventListener('resize',restore);

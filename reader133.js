@@ -412,7 +412,19 @@ function markDeepLinkWord133(section,term){
  }
  return first;
 }
-function showConversation(root,r,term=''){readerStop121();cancelTranslation122();store('hyrule120:bookmark',r);let token=++selection;root.replaceChildren();const pref=Object.assign({theme:'sepia',size:20,contrast:100,light:true},load('hyrule114:readerPrefs',{}));const view=el('section','',root,'reader-shelf114 continuous115'),bar=el('div','',view,'reader-tools114');let themes=el('select','',bar);for(let [v,l] of [['light','Claro'],['sepia','Sepia'],['dark','Oscuro']])themes.append(new Option(l,v));themes.value=pref.theme;function apply(){view.dataset.theme=pref.theme;view.dataset.light=String(pref.light);view.style.setProperty('--reader-size',pref.size+'px');view.style.setProperty('--reader-contrast',String(pref.contrast/100));store('hyrule114:readerPrefs',pref)}themes.onchange=()=>{pref.theme=themes.value;apply()};btn('A−',()=>{pref.size=Math.max(14,pref.size-2);apply()},bar);btn('A+',()=>{pref.size=Math.min(36,pref.size+2);apply()},bar);let contrast=el('input','',bar);contrast.type='range';contrast.min=55;contrast.max=100;contrast.value=pref.contrast;contrast.oninput=()=>{pref.contrast=+contrast.value;apply()};btn(tr('Luz','Light'),()=>{pref.light=!pref.light;apply()},bar);apply();let head=el('div','',view,'reader-heading123');el('span',tr('CRÓNICAS DE HYRULE · LECTURA','HYRULE CHRONICLES · READING'),head,'reader-kicker123');el('h2',storyTitle120(r),head);el('small',r.table,head,'muted');
+function showConversation(root,r,term=''){readerStop121();cancelTranslation122();store('hyrule120:bookmark',r);let token=++selection;root.replaceChildren();const pref=Object.assign({theme:'sepia',size:20,contrast:100,light:true},load('hyrule114:readerPrefs',{}));const appReaderTheme133=()=>document.body.classList.contains('dark95')?'dark':'light';pref.theme=appReaderTheme133();const view=el('section','',root,'reader-shelf114 continuous115'),bar=el('div','',view,'reader-tools114');let themes=el('select','',bar);for(let [v,l] of [['light','Claro'],['sepia','Sepia'],['dark','Oscuro']])themes.append(new Option(l,v));themes.value=pref.theme;function apply(){view.dataset.theme=pref.theme;view.dataset.light=String(pref.light);view.style.setProperty('--reader-size',pref.size+'px');view.style.setProperty('--reader-contrast',String(pref.contrast/100));store('hyrule114:readerPrefs',pref)}themes.onchange=()=>{pref.theme=themes.value;apply()};
+let previousAppTheme133=appReaderTheme133();
+const readerThemeObserver133=new MutationObserver(()=>{
+ if(!view.isConnected){readerThemeObserver133.disconnect();return}
+ const newTheme=appReaderTheme133();
+ if(newTheme===previousAppTheme133)return;
+ previousAppTheme133=newTheme;
+ pref.theme=newTheme;
+ themes.value=newTheme;
+ apply();
+});
+readerThemeObserver133.observe(document.body,{attributes:true,attributeFilter:['class']});
+btn('A−',()=>{pref.size=Math.max(14,pref.size-2);apply()},bar);btn('A+',()=>{pref.size=Math.min(36,pref.size+2);apply()},bar);let contrast=el('input','',bar);contrast.type='range';contrast.min=55;contrast.max=100;contrast.value=pref.contrast;contrast.oninput=()=>{pref.contrast=+contrast.value;apply()};btn(tr('Luz','Light'),()=>{pref.light=!pref.light;apply()},bar);apply();let head=el('div','',view,'reader-heading123');el('span',tr('CRÓNICAS DE HYRULE · LECTURA','HYRULE CHRONICLES · READING'),head,'reader-kicker123');el('h2',storyTitle120(r),head);el('small',r.table,head,'muted');
  const loading=el('div','',view,'reader-loading134 reader-conversation-loading134');
  loading.setAttribute('role','status');
  loading.setAttribute('aria-live','polite');

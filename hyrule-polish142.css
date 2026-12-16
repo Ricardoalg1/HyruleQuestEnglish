@@ -199,3 +199,207 @@ body.immersive111[data-hyrule-palette] main>footer#credit.credit{
  body[data-hyrule-palette] #study .keyboard-hint110,
  body[data-hyrule-palette] #study .journey-enter-hint110{font-size:12px!important}
 }
+
+/* v10.36.21 · full-interface palette synchronization */
+body[data-hyrule-palette] {
+ --ink:var(--h-surface-ink);
+ --paper:var(--h-surface);
+ --line:var(--h-edge);
+ --green:var(--h-accent);
+ --teal:var(--h-accent);
+ --accent:var(--h-accent);
+ --muted:color-mix(in srgb,var(--h-menu-ink) 84%,var(--h-accent));
+ --h-page:color-mix(in srgb,var(--h-menu) 76%,var(--h-accent));
+ --h-page-top:color-mix(in srgb,var(--h-menu) 90%,var(--h-accent));
+ --h-raised:color-mix(in srgb,var(--h-surface) 89%,var(--h-menu));
+ --h-soft:color-mix(in srgb,var(--h-menu) 87%,var(--h-accent));
+ --h-accent-text:var(--h-accent);
+ color:var(--h-menu-ink)!important;
+ color-scheme:light;
+ background:radial-gradient(ellipse at 30% 0,var(--h-page-top),var(--h-page) 145%)!important;
+}
+body.dark95[data-hyrule-palette] {
+ --h-page:color-mix(in srgb,var(--h-surface) 75%,#090e15);
+ --h-page-top:color-mix(in srgb,var(--h-menu) 83%,#111a22);
+ --h-raised:color-mix(in srgb,var(--h-surface) 85%,var(--h-menu));
+ --h-soft:color-mix(in srgb,var(--h-menu) 87%,var(--h-surface));
+ --h-accent-text:color-mix(in srgb,var(--h-menu-ink) 68%,var(--h-accent));
+ color-scheme:dark;
+}
+body.hyrule-parallax-on[data-hyrule-palette] {
+ background:var(--h-page)!important;
+}
+body[data-hyrule-palette] #hyrule-parallax {
+ background:var(--h-page)!important;
+}
+body.hyrule-parallax-on[data-hyrule-palette] #hyrule-parallax .hyrule-veil {
+ background:linear-gradient(180deg,
+   color-mix(in srgb,var(--h-accent) 13%,transparent),
+   color-mix(in srgb,var(--h-page) 21%,transparent) 52%,
+   color-mix(in srgb,var(--h-page) 44%,transparent))!important;
+}
+body.hyrule-parallax-on.dark95[data-hyrule-palette] #hyrule-parallax .hyrule-veil {
+ background:linear-gradient(180deg,
+   color-mix(in srgb,var(--h-page) 39%,transparent),
+   color-mix(in srgb,var(--h-page) 52%,transparent) 65%,
+   color-mix(in srgb,var(--h-page) 72%,transparent))!important;
+}
+body[data-hyrule-palette] header,
+body.hyrule-parallax-on[data-hyrule-palette] header {
+ background:linear-gradient(115deg,
+   color-mix(in srgb,var(--h-menu) 92%,transparent),
+   color-mix(in srgb,var(--h-surface) 87%,transparent) 60%,
+   color-mix(in srgb,var(--h-accent) 37%,var(--h-menu)))!important;
+ color:var(--h-menu-ink)!important;
+ border-color:var(--h-edge)!important;
+}
+body[data-hyrule-palette] header:after{border-color:var(--h-edge)!important}
+body[data-hyrule-palette] :is(.kicker,#subtitle,.hero h1) {
+ color:var(--h-menu-ink)!important;
+}
+body[data-hyrule-palette] #study :is(.panel,.cardstats div,.bank-piece106,.bank-hero106,
+ .reader-top133,.reader-nav133,.chapter133,.guide-section124,.library116,
+ .bank-search106,.reader-summary123,.journey-guide124 .guide-body124) {
+ background:linear-gradient(140deg,var(--h-raised),var(--h-surface))!important;
+ color:var(--h-surface-ink)!important;
+ border-color:var(--h-edge)!important;
+}
+body[data-hyrule-palette] #study .panel.accent {
+ background:linear-gradient(135deg,var(--h-soft),var(--h-surface))!important;
+ color:var(--h-surface-ink)!important;
+}
+body[data-hyrule-palette] #study :is(.bank-piece106:nth-child(3n+2),
+ .bank-piece106:nth-child(3n+3),.chapter133[open]>.chapter-head133,
+ .reader-top133,.reader-nav133) {
+ background:var(--h-raised)!important;
+ color:var(--h-surface-ink)!important;
+ border-color:var(--h-edge)!important;
+}
+body[data-hyrule-palette] #study :is(.word,.stat,.flashmeaning9,
+ .swipe-word92,.swipe-meaning92,.cardstats strong,.bank-quill106,
+ .guide-section124 h3) {
+ color:var(--h-accent-text)!important;
+}
+body[data-hyrule-palette] #study :is(.ipa9,.flashbadge9,.swipe-badge92,
+ .swipe-hint92,.swipe-bottomhint92,.swipe-example92,.swipe-translation92,
+ .swipe-status92,.swipe-backword92,.swipeguide9) {
+ color:var(--h-surface-ink)!important;
+}
+body[data-hyrule-palette] #study :is(.flashcard9,.swipe-face92.front,.swipe-face92.back) {
+ background:linear-gradient(140deg,var(--h-raised),var(--h-surface))!important;
+ color:var(--h-surface-ink)!important;
+ border-color:var(--h-edge)!important;
+}
+body[data-hyrule-palette] #study .swipe-face92::after {
+ background:linear-gradient(180deg,
+   color-mix(in srgb,var(--h-surface) 18%,transparent),
+   color-mix(in srgb,var(--h-surface) 37%,transparent))!important;
+}
+body[data-hyrule-palette] #study .swipe-backcontent92 {
+ background:color-mix(in srgb,var(--h-menu) 45%,transparent)!important;
+}
+body[data-hyrule-palette] #study .options button:not(.good):not(.bad),
+body[data-hyrule-palette] #study :is(.sound9,.bankbtn):not(.good):not(.bad) {
+ background:var(--h-raised)!important;
+ color:var(--h-surface-ink)!important;
+ border-color:var(--h-edge)!important;
+}
+body[data-hyrule-palette] #study .options button:hover:not(.good):not(.bad) {
+ background:var(--h-soft)!important;
+ border-color:var(--h-accent)!important;
+}
+body[data-hyrule-palette] :is(button.primary,button.secondary,
+ #bottom button,.settings-page104 button.primary) {
+ border-color:var(--h-edge)!important;
+}
+body[data-hyrule-palette] :is(button.primary,#bottom button.primary,
+ .route-next110,.guide-controls124 .primary) {
+ background:var(--h-accent)!important;
+ color:var(--h-accent-on)!important;
+ border-color:var(--h-accent-hover)!important;
+}
+body[data-hyrule-palette] button.secondary,
+body[data-hyrule-palette] #bottom button.secondary {
+ background:var(--h-raised)!important;
+ color:var(--h-surface-ink)!important;
+ border-color:var(--h-edge)!important;
+}
+body[data-hyrule-palette] :is(input:not([type=range]):not([type=checkbox]),
+ textarea,select) {
+ background:var(--h-raised)!important;
+ color:var(--h-surface-ink)!important;
+ border-color:var(--h-edge)!important;
+}
+body[data-hyrule-palette] :is(input,textarea,select):focus-visible,
+body[data-hyrule-palette] #study button:focus-visible {
+ outline-color:var(--h-accent)!important;
+}
+body[data-hyrule-palette] :is(input[type=range],input[type=checkbox],progress) {
+ accent-color:var(--h-accent);
+}
+body[data-hyrule-palette] #study :is(.progress-track106,.meter,progress) {
+ background:var(--h-soft)!important;
+ border-color:var(--h-edge)!important;
+}
+body[data-hyrule-palette] #study :is(.progress-fill106,.meter>span) {
+ background:linear-gradient(90deg,var(--h-accent),
+  color-mix(in srgb,var(--h-accent) 63%,var(--h-menu)))!important;
+}
+body[data-hyrule-palette] #bottom {
+ background:color-mix(in srgb,var(--h-menu) 93%,transparent)!important;
+ border-top:1px solid var(--h-edge)!important;
+ color:var(--h-menu-ink)!important;
+}
+body[data-hyrule-palette] #overlay .modal {
+ background:linear-gradient(110deg,var(--h-menu),var(--h-surface) 12%,
+  var(--h-raised) 88%,var(--h-menu))!important;
+ color:var(--h-surface-ink)!important;
+ border-color:var(--h-edge)!important;
+}
+body[data-hyrule-palette] #overlay .modal:before,
+body[data-hyrule-palette] #overlay .modal:after {
+ background:linear-gradient(180deg,var(--h-edge),var(--h-menu) 32%,
+  var(--h-soft) 72%,var(--h-edge))!important;
+ border-color:var(--h-edge)!important;
+}
+body[data-hyrule-palette] #study.settings-screen105 {
+ background:var(--h-menu)!important;
+ color:var(--h-menu-ink)!important;
+ border-color:var(--h-edge)!important;
+}
+body[data-hyrule-palette] .avatar-menu106,
+body[data-hyrule-palette] #opacity135-panel {
+ background:var(--h-menu)!important;
+ color:var(--h-menu-ink)!important;
+ border-color:var(--h-edge)!important;
+}
+body[data-hyrule-palette] #study .reader-shelf114:not([data-theme]) {
+ --paper114:var(--h-surface);
+ --ink114:var(--h-surface-ink);
+ --card123:var(--h-raised);
+ --muted123:var(--muted);
+ --rule123:var(--h-edge);
+ --accent123:var(--h-accent-text);
+ --track123:var(--h-soft);
+}
+body[data-hyrule-palette] #study :is(.reader-top133,.reader-nav133,
+ .chapter133,.chapter-head133,.reader-summary123) {
+ border-color:var(--h-edge)!important;
+}
+body[data-hyrule-palette] .hyrule-music-dock138 {
+ --music-bg:color-mix(in srgb,var(--h-menu) 89%,transparent);
+ --music-ink:var(--h-menu-ink);
+ --music-stroke:var(--h-edge);
+ --music-accent:var(--h-accent-text);
+}
+body[data-hyrule-palette] .hyrule-music-symbol138 {
+ background:var(--h-accent)!important;
+ color:var(--h-accent-on)!important;
+}
+body[data-hyrule-palette] #study .route-auto117,
+body[data-hyrule-palette] #study .mission-steps111 span:not(.current) {
+ background:var(--h-menu)!important;
+ color:var(--h-menu-ink)!important;
+ border-color:var(--h-edge)!important;
+}
+

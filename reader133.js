@@ -153,16 +153,111 @@ async function story120(root,onSelect,selected){let shell=el('section','',root,'
  }
  return shell
 }
-let dialogueAudio121=null,voiceWorker121=null,translationWorker121=null,voiceJob121=0,translationJob121=0,voiceContext121=null;
+let dialogueAudio121=null,voiceWorker121=null,translationWorker121=null,voiceJob121=0,translationJob121=0,voiceContext121=null,neuralUnavailable121=false;
 const cache121='hyrule-dialogue-media121',voicePending121=new Map(),translationPending121=new Map();
 const hash121=async(text)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)))).map(x=>x.toString(16).padStart(2,'0')).join('');
-function worker121(type){let existing=type==='voice'?voiceWorker121:translationWorker121;if(existing)return existing;let w=new Worker(type==='voice'?'/voice-worker121.js':'/translate-worker121.js',{type:'module'}),jobs=type==='voice'?voicePending121:translationPending121;w.onmessage=e=>{let d=e.data,j=jobs.get(d.id);if(!j)return;if(d.progress){j.progress?.(d.progress);return}jobs.delete(d.id);d.error?j.reject(Error(d.error)):j.resolve(d.result)};w.onerror=()=>{for(let j of jobs.values())j.reject(Error(tr('No se pudo cargar el modelo. Revisa tu conexión.','Could not load model. Check your connection.')));jobs.clear();w.terminate();if(type==='voice')voiceWorker121=null;else translationWorker121=null};if(type==='voice')voiceWorker121=w;else translationWorker121=w;return w}
+
+/* Chrome/macOS offline fallback for uncached dialogue passages. */
+function nativeSpeech121(text,rate,events={}){
+ const engine=window.speechSynthesis;
+ if(!engine||!window.SpeechSynthesisUtterance)throw Error(tr('Voz del dispositivo no disponible','Device voice unavailable'));
+ const available=engine.getVoices()||[];
+ const english=available.filter(v=>/^en(?:[-_]|$)/i.test(v.lang));
+ const pref=english.find(v=>v.voiceURI===settings.voice);
+ const selected=pref||english.find(v=>v.localService&&/^en[-_]US$/i.test(v.lang))
+    ||english.find(v=>v.localService)||english.find(v=>/^en[-_]US$/i.test(v.lang))||english[0];
+ const words=String(text).trim().match(/\S+\s*/g)||[];
+ const chunks=[];let chunk='';
+ for(let token of words){
+  if(chunk.length+token.length>170&&chunk){chunks.push(chunk.trim());chunk=''}
+  while(token.length>170){chunks.push(token.slice(0,170));token=token.slice(170)}
+  chunk+=token;
+ }
+ if(chunk.trim())chunks.push(chunk.trim());
+ if(!chunks.length)throw Error('Empty speech text');
+ let cancelled=false,index=0;
+ function sayNext(){
+  if(cancelled)return;
+  if(index>=chunks.length){cancelled=true;events.onEnd?.();return}
+  const utterance=new SpeechSynthesisUtterance(chunks[index++]);
+  utterance.lang=selected?.lang||'en-US';
+  utterance.rate=Math.max(0.55,Math.min(1.6,Number(rate)||1));
+  utterance.volume=1;
+  if(selected)utterance.voice=selected;
+  utterance.onstart=()=>{if(!cancelled)events.onStart?.(selected?.name||'English')};
+  utterance.onend=()=>{if(!cancelled)sayNext()};
+  utterance.onerror=e=>{
+   if(cancelled)return;
+   cancelled=true;
+   events.onError?.(e?.error||'speech-synthesis');
+  };
+  try{engine.speak(utterance);if(engine.paused)engine.resume()}
+  catch(e){cancelled=true;events.onError?.(e?.message||'speech-synthesis')}
+ }
+ engine.cancel();
+ sayNext();
+ return {stop(){if(cancelled)return;cancelled=true;engine.cancel()}};
+}
+/* Try cached Piper first, then avoid holding the interface on large model downloads. */
+async function generatedVoice121(text,progress,live){
+ if(neuralUnavailable121)throw Error('Piper unavailable this session');
+ let timer;
+ try{
+  return await Promise.race([
+   generated121('voice',text,progress,live),
+   new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Piper model timeout')),7500)})
+  ]);
+ }catch(error){
+  neuralUnavailable121=true;
+  cancelWorker122('voice');
+  throw error;
+ }finally{clearTimeout(timer)}
+}
+function worker121(type){let existing=type==='voice'?voiceWorker121:translationWorker121;if(existing)return existing;let w=new Worker(type==='voice'?'/voice-worker121.mjs?v=1036.22':'/translate-worker121.js',{type:'module'}),jobs=type==='voice'?voicePending121:translationPending121;w.onmessage=e=>{let d=e.data,j=jobs.get(d.id);if(!j)return;if(d.progress){j.progress?.(d.progress);return}jobs.delete(d.id);d.error?j.reject(Error(d.error)):j.resolve(d.result)};w.onerror=()=>{for(let j of jobs.values())j.reject(Error(tr('No se pudo cargar el modelo. Revisa tu conexión.','Could not load model. Check your connection.')));jobs.clear();w.terminate();if(type==='voice')voiceWorker121=null;else translationWorker121=null};if(type==='voice')voiceWorker121=w;else translationWorker121=w;return w}
 function task121(type,text,progress){let w=worker121(type),jobs=type==='voice'?voicePending121:translationPending121,id=type==='voice'?++voiceJob121:++translationJob121;return new Promise((resolve,reject)=>{jobs.set(id,{resolve,reject,progress});w.postMessage({id,text})})}
 async function generated121(type,text,progress,live=()=>true){let hash=await hash121(type+'|'+text),path='/__dialogue121/'+type+'/'+hash,c=await caches.open(cache121),saved=await c.match(path);if(saved)return type==='voice'?saved.blob():saved.text();if(!live())throw Error('Cancelled');let result=await task121(type,text,progress);await c.put(path,new Response(result,{headers:{'Content-Type':type==='voice'?'audio/wav':'text/plain;charset=utf-8'}})).catch(()=>{});return result}
 function cancelWorker122(type){const jobs=type==='voice'?voicePending121:translationPending121,w=type==='voice'?voiceWorker121:translationWorker121;if(!jobs.size)return;w?.terminate();if(type==='voice')voiceWorker121=null;else translationWorker121=null;for(let j of jobs.values())j.reject(Error('Cancelled'));jobs.clear()}
-function readerStop121(){let a=dialogueAudio121;dialogueAudio121=null;if(!a)return;cancelWorker122('voice');try{a.source?.stop()}catch{}if(a.button.isConnected){a.button.textContent=a.button.dataset.idleLabel||tr('Escuchar','Listen');a.button.setAttribute('aria-pressed','false');a.status.textContent=''}}
+function readerStop121(){let a=dialogueAudio121;dialogueAudio121=null;if(!a)return;cancelWorker122('voice');try{a.source?.stop()}catch{}try{a.native?.stop()}catch{}if(a.button.isConnected){a.button.textContent=a.button.dataset.idleLabel||tr('Escuchar','Listen');a.button.setAttribute('aria-pressed','false');a.status.textContent=''}}
 let activeWave129=null;const oldStop121=stop;stop=function(){activeWave129?.pause();readerStop121();return oldStop121()};
-async function playDialogue121(text,button,status,rate=1){if(dialogueAudio121?.button===button){readerStop121();return}stop();let current={button,status};dialogueAudio121=current;button.textContent=tr('Detener','Stop');button.setAttribute('aria-pressed','true');status.textContent=tr('Preparando voz neuronal…','Preparing neural speech…');try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error(tr('Audio no compatible','Audio unsupported'));voiceContext121||=new AC();await voiceContext121.resume();if(dialogueAudio121!==current||!button.isConnected)return;let wav=await generated121('voice',text,p=>{if(dialogueAudio121===current)status.textContent=tr('Preparando voz neuronal · ','Preparing neural speech · ')+p},()=>dialogueAudio121===current&&button.isConnected);if(dialogueAudio121!==current||!button.isConnected)return;let buffer=await voiceContext121.decodeAudioData(await wav.arrayBuffer());if(dialogueAudio121!==current||!button.isConnected)return;let source=voiceContext121.createBufferSource();source.buffer=buffer;source.playbackRate.value=rate;source.connect(voiceContext121.destination);current.source=source;source.onended=()=>{if(dialogueAudio121===current)readerStop121()};source.start();status.textContent=tr('Piper · voz neuronal','Piper · neural voice')}catch(e){if(dialogueAudio121!==current)return;readerStop121();status.textContent=tr('No se pudo reproducir la voz neuronal. Pulsa Escuchar para reintentar.','Neural voice could not play. Tap Listen to retry.')+' '+String(e.message||e).slice(0,130)}}
+async function playDialogue121(text,button,status,rate=1){
+ if(dialogueAudio121?.button===button){readerStop121();return}
+ stop();
+ let current={button,status};dialogueAudio121=current;
+ button.textContent=tr('Detener','Stop');button.setAttribute('aria-pressed','true');
+ status.textContent=tr('Preparando audio…','Preparing audio…');
+ function fallback(error){
+  if(dialogueAudio121!==current)return;
+  status.textContent=tr('Piper no disponible · iniciando voz inglesa del dispositivo…','Piper unavailable · starting device English voice…');
+  try{
+   current.native=nativeSpeech121(text,rate,{
+    onStart:name=>{if(dialogueAudio121===current)status.textContent=tr('Reproduciendo voz del dispositivo · ','Playing device voice · ')+name},
+    onEnd:()=>{if(dialogueAudio121!==current)return;readerStop121();status.textContent=tr('Audio finalizado · voz del dispositivo','Audio finished · device voice')},
+    onError:detail=>{if(dialogueAudio121!==current)return;readerStop121();status.textContent=tr('La voz del dispositivo tampoco pudo reproducirse: ','Device voice could not play either: ')+String(detail)}
+   })
+  }catch(nativeError){
+   readerStop121();
+   status.textContent=tr('No se pudo iniciar audio: ','Could not start audio: ')+String(nativeError.message||nativeError);
+  }
+ }
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)throw Error(tr('Web Audio no disponible','Web Audio unavailable'));
+  voiceContext121||=new AC();
+  await voiceContext121.resume();
+  if(dialogueAudio121!==current||!button.isConnected)return;
+  const wav=await generatedVoice121(text,p=>{
+   if(dialogueAudio121===current)status.textContent=tr('Preparando Piper · ','Preparing Piper · ')+p
+  },()=>dialogueAudio121===current&&button.isConnected);
+  if(dialogueAudio121!==current||!button.isConnected)return;
+  const buffer=await voiceContext121.decodeAudioData(await wav.arrayBuffer());
+  if(dialogueAudio121!==current||!button.isConnected)return;
+  const source=voiceContext121.createBufferSource();source.buffer=buffer;source.playbackRate.value=rate;
+  source.connect(voiceContext121.destination);current.source=source;
+  source.onended=()=>{if(dialogueAudio121===current){readerStop121();status.textContent=tr('Audio finalizado · Piper','Audio finished · Piper')}};
+  source.start();
+  status.textContent=tr('Piper · voz neuronal','Piper · neural voice');
+ }catch(error){fallback(error)}
+}
 let activeTranslation122=null;
 function cancelTranslation122(){let job=activeTranslation122;activeTranslation122=null;if(!job)return;cancelWorker122('translation');job.reset()}
 function renderTranslation122(text,parent,bar){
@@ -184,28 +279,76 @@ const levels127=[['low','Bajo','Low',.25],['medium','Medio','Medium',.50],['high
 function align127(expected,actual){let n=expected.length,m=actual.length;if(n*m>1000000)return {matches:0,errors:expected.map((v,i)=>({expected:v,actual:actual[i]||'',ok:normalize127(v)===normalize127(actual[i]||'')})),extra:actual.slice(n)};let d=Array.from({length:n+1},()=>new Uint32Array(m+1));for(let i=0;i<=n;i++)d[i][0]=i;for(let j=0;j<=m;j++)d[0][j]=j;for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+Number(normalize127(expected[i-1])!==normalize127(actual[j-1])));let i=n,j=m,errors=[],extra=[],matches=0;while(i||j){if(i&&j&&d[i][j]===d[i-1][j-1]+Number(normalize127(expected[i-1])!==normalize127(actual[j-1]))){let ok=normalize127(expected[i-1])===normalize127(actual[j-1]);if(ok)matches++;errors.push({expected:expected[--i],actual:actual[--j],ok})}else if(i&&d[i][j]===d[i-1][j]+1)errors.push({expected:expected[--i],actual:'',ok:false});else extra.push(actual[--j])}return {matches,errors:errors.reverse(),extra:extra.reverse()}}
 function wavePlayer129(parent,text){
  const shell=el('section','',parent,'wave-player129'),top=el('div','',shell,'wave-top129'),speedPrefs=Object.assign({normal:1,slow:.75},load('hyrule129:audioSpeeds',{}));
- let status=el('small',tr('Pulsa reproducir para preparar el audio.','Press play to prepare audio.'),shell,'wave-status129'),choice='normal',buffer=null,source=null,offset=0,startAt=0,rate=1,playing=false,loading=false,sequence=0,frame=0,disposed=false;
- const controls={};for(let [key,label,ico,values] of [['normal',tr('Normal','Normal'),'volume',[.8,.9,1,1.1,1.2,1.25,1.5]],['slow',tr('Lenta','Slow'),'turtle',[.5,.6,.65,.7,.75,.8,.85,.9,.95]]]){let item=el('div','',top,'wave-speed129'),b=btn('',()=>select(key),item,'wave-round129'),svg=icon(ico);b.append(svg);let hint=el('kbd',key==='normal'?'1':'2',b,'wave-key132');hint.setAttribute('aria-hidden','true');b.setAttribute('aria-keyshortcuts',key==='normal'?'1':'2');b.setAttribute('aria-label',label+' · '+tr('Reproducir o pausar','Play or pause'));b.title=label;let line=el('div','',item,'wave-rate129');el('label',label,line);let dropdown=el('select','',line);dropdown.setAttribute('aria-label',tr('Velocidad ','Speed ')+label);for(let v of values)dropdown.append(new Option(v.toFixed(2).replace(/0$/,'').replace(/\.$/,'')+'×',String(v)));if(!values.includes(+speedPrefs[key]))speedPrefs[key]=key==='normal'?1:.75;dropdown.value=String(speedPrefs[key]);dropdown.onchange=()=>{speedPrefs[key]=Number(dropdown.value);store('hyrule129:audioSpeeds',speedPrefs);if(choice===key){if(playing){offset=position();halt();launch()}else rate=speedPrefs[key];update()}};controls[key]={b,dropdown}}
+ let status=el('small',tr('Pulsa reproducir para preparar el audio.','Press play to prepare audio.'),shell,'wave-status129'),choice='normal',buffer=null,source=null,offset=0,startAt=0,rate=1,playing=false,loading=false,sequence=0,frame=0,disposed=false,nativePlayer=null;
+ const controls={};for(let [key,label,ico,values] of [['normal',tr('Normal','Normal'),'volume',[.8,.9,1,1.1,1.2,1.25,1.5]],['slow',tr('Lenta','Slow'),'turtle',[.5,.6,.65,.7,.75,.8,.85,.9,.95]]]){let item=el('div','',top,'wave-speed129'),b=btn('',()=>select(key),item,'wave-round129'),svg=icon(ico);b.append(svg);let hint=el('kbd',key==='normal'?'1':'2',b,'wave-key132');hint.setAttribute('aria-hidden','true');b.setAttribute('aria-keyshortcuts',key==='normal'?'1':'2');b.setAttribute('aria-label',label+' · '+tr('Reproducir o pausar','Play or pause'));b.title=label;let line=el('div','',item,'wave-rate129');el('label',label,line);let dropdown=el('select','',line);dropdown.setAttribute('aria-label',tr('Velocidad ','Speed ')+label);for(let v of values)dropdown.append(new Option(v.toFixed(2).replace(/0$/,'').replace(/\.$/,'')+'×',String(v)));if(!values.includes(+speedPrefs[key]))speedPrefs[key]=key==='normal'?1:.75;dropdown.value=String(speedPrefs[key]);dropdown.onchange=()=>{speedPrefs[key]=Number(dropdown.value);store('hyrule129:audioSpeeds',speedPrefs);if(choice===key){if(nativePlayer){pause();playNative()}else if(playing){offset=position();halt();launch()}else rate=speedPrefs[key];update()}};controls[key]={b,dropdown}}
  let transport=el('div','',top,'wave-transport129'),back=btn('−5 s',()=>seek(position()-5),transport,'secondary wave-skip129'),toggle=btn('▶',()=>select(choice),transport,'wave-toggle129'),forward=btn('+5 s',()=>seek(position()+5),transport,'secondary wave-skip129');back.setAttribute('aria-label',tr('Retroceder 5 segundos','Back 5 seconds'));forward.setAttribute('aria-label',tr('Adelantar 5 segundos','Forward 5 seconds'));
  let graph=el('div','',shell,'wave-graph129'),bars=el('div','',graph,'wave-bars129');bars.setAttribute('aria-hidden','true');let peaks=Array.from({length:72},()=>el('i','',bars));for(let b of peaks)b.style.height='12%';let slider=el('input','',graph,'wave-seek129');slider.type='range';slider.min='0';slider.max='1';slider.step='.01';slider.value='0';slider.disabled=true;slider.setAttribute('aria-label',tr('Posición de reproducción','Playback position'));
  let clocks=el('div','',shell,'wave-clocks129'),elapsed=el('span','0:00',clocks),duration=el('span','–:––',clocks);
  const time=v=>Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0');
  const position=()=>Math.max(0,Math.min(buffer?.duration||0,playing?offset+(voiceContext121.currentTime-startAt)*rate:offset));
- function update(){let pos=position(),d=buffer?.duration||0,pct=d?pos/d:0;elapsed.textContent=time(pos);duration.textContent=d?time(d):'–:––';slider.max=String(d||1);slider.value=String(pos);slider.disabled=!buffer;slider.setAttribute('aria-valuetext',time(pos)+' / '+time(d));back.disabled=forward.disabled=!buffer;graph.style.setProperty('--wave-pct129',(pct*100)+'%');for(let [i,b] of peaks.entries())b.classList.toggle('played129',(i+.5)/peaks.length<=pct);for(let [k,v] of Object.entries(controls)){v.b.classList.toggle('chosen129',k===choice);v.b.classList.toggle('playing129',k===choice&&playing);v.b.setAttribute('aria-pressed',String(k===choice&&playing))}toggle.textContent=loading?'■':playing?'Ⅱ':'▶';toggle.setAttribute('aria-label',loading?tr('Cancelar preparación','Cancel loading'):playing?tr('Pausar','Pause'):tr('Reproducir','Play'));shell.dataset.playing=String(playing);shell.dataset.loading=String(loading)}
+ function update(){let pos=position(),d=buffer?.duration||0,pct=d?pos/d:0,speaking=playing||!!nativePlayer;elapsed.textContent=time(pos);duration.textContent=d?time(d):'–:––';slider.max=String(d||1);slider.value=String(pos);slider.disabled=!buffer;slider.setAttribute('aria-valuetext',time(pos)+' / '+time(d));back.disabled=forward.disabled=!buffer;graph.style.setProperty('--wave-pct129',(pct*100)+'%');for(let [i,b] of peaks.entries())b.classList.toggle('played129',(i+.5)/peaks.length<=pct);for(let [k,v] of Object.entries(controls)){v.b.classList.toggle('chosen129',k===choice);v.b.classList.toggle('playing129',k===choice&&speaking);v.b.setAttribute('aria-pressed',String(k===choice&&speaking))}toggle.textContent=loading?'■':speaking?'Ⅱ':'▶';toggle.setAttribute('aria-label',loading?tr('Cancelar preparación','Cancel loading'):speaking?tr('Detener','Stop'):tr('Reproducir','Play'));shell.dataset.playing=String(speaking);shell.dataset.loading=String(loading);shell.dataset.native=String(!!nativePlayer)}
  function tick(){update();if(playing&&!disposed)frame=requestAnimationFrame(tick)}
  function halt(){cancelAnimationFrame(frame);playing=false;let old=source;source=null;if(old){old.onended=null;try{old.stop();old.disconnect()}catch{}}}
- function pause(){if(playing){offset=position();halt()}if(loading){sequence++;loading=false;cancelWorker122('voice')}if(activeWave129===api)activeWave129=null;if(!disposed){status.textContent=buffer?tr('En pausa · puedes mover la onda','Paused · seek anywhere'):tr('Pulsa reproducir para preparar el audio.','Press play to prepare audio.');update()}}
+ function pause(){if(playing){offset=position();halt()}if(nativePlayer){let player=nativePlayer;nativePlayer=null;player.stop()}if(loading){sequence++;loading=false;cancelWorker122('voice')}if(activeWave129===api)activeWave129=null;if(!disposed){status.textContent=buffer?tr('En pausa · puedes mover la onda','Paused · seek anywhere'):tr('Pulsa reproducir para escuchar.','Press play to listen.');update()}}
  function launch(){if(!buffer||disposed)return;halt();if(offset>=buffer.duration-.025)offset=0;rate=Number(speedPrefs[choice]);source=voiceContext121.createBufferSource();source.buffer=buffer;source.playbackRate.value=rate;source.connect(voiceContext121.destination);let node=source;node.onended=()=>{if(source!==node)return;halt();offset=buffer.duration;if(activeWave129===api)activeWave129=null;status.textContent=tr('Audio finalizado','Playback finished');update()};startAt=voiceContext121.currentTime;playing=true;activeWave129=api;node.start(0,offset);status.textContent=tr('Reproduciendo · ','Playing · ')+rate+'×';tick()}
+
+ function playNative(){
+  loading=false;offset=0;
+  try{
+   let player;
+   player=nativeSpeech121(text,Number(speedPrefs[choice]),{
+    onStart:name=>{if(nativePlayer===player)status.textContent=tr('Voz del dispositivo · ','Device voice · ')+name+tr(' · sin búsqueda en la onda',' · seeking unavailable')},
+    onEnd:()=>{if(nativePlayer!==player)return;nativePlayer=null;if(activeWave129===api)activeWave129=null;status.textContent=tr('Audio finalizado · voz del dispositivo','Audio finished · device voice');update()},
+    onError:error=>{if(nativePlayer!==player)return;nativePlayer=null;if(activeWave129===api)activeWave129=null;status.textContent=tr('No se pudo reproducir voz del dispositivo: ','Device voice could not play: ')+String(error);update()}
+   });
+   nativePlayer=player;activeWave129=api;
+   status.textContent=tr('Voz inglesa del dispositivo · sin control de búsqueda','Device English voice · seeking unavailable');
+  }catch(error){
+   nativePlayer=null;activeWave129=null;
+   status.textContent=tr('Audio no disponible: ','Audio unavailable: ')+String(error.message||error);
+  }
+  update();
+ }
  function drawWave(){let data=buffer.getChannelData(0),max=0,values=peaks.map((_,i)=>{let start=Math.floor(i*data.length/peaks.length),end=Math.floor((i+1)*data.length/peaks.length),sum=0,n=0;for(let j=start;j<end;j+=Math.max(1,Math.floor((end-start)/180))){sum+=data[j]*data[j];n++}let rms=Math.sqrt(sum/Math.max(n,1));max=Math.max(max,rms);return rms});for(let [i,b] of peaks.entries())b.style.height=(8+92*Math.sqrt(values[i]/(max||1)))+'%';update()}
  function seek(v){if(!buffer)return;let was=playing;offset=Math.max(0,Math.min(buffer.duration,Number(v)||0));halt();if(was&&offset<buffer.duration)launch();else {if(activeWave129===api)activeWave129=null;update()}}
  slider.oninput=()=>seek(+slider.value);toggle.setAttribute('aria-keyshortcuts','3');
  const keys=el('div','',shell,'wave-shortcuts132');el('span',tr('Atajos de teclado','Keyboard shortcuts'),keys,'wave-key-title132');
  for(let [number,es,en] of [['1','Normal desde el inicio / pausa','Normal from start / pause'],['2','Lento desde el inicio / pausa','Slow from start / pause'],['3','Continuar / pausa','Resume / pause']]){let item=el('span','',keys,'wave-key-item132');el('kbd',number,item);item.append(document.createTextNode(tr(es,en)))}
  const label=el('label','',keys,'wave-key-switch132'),enabled=el('input','',label);enabled.type='checkbox';enabled.checked=load('hyrule132:audioKeys',true)!==false;label.append(document.createTextNode(tr('Atajos activos','Shortcuts on')));enabled.onchange=()=>store('hyrule132:audioKeys',enabled.checked);enabled.setAttribute('aria-label',tr('Activar atajos numéricos','Enable number shortcuts'));
- function replay(key){if(disposed)return;if((playing||loading)&&choice===key){pause();return}if(loading){choice=key;offset=0;update();return}if(playing){halt();offset=0;choice=key;launch();return}offset=0;select(key)}
+ function replay(key){if(disposed)return;if((playing||loading||nativePlayer)&&choice===key){pause();return}if(nativePlayer){pause();choice=key;playNative();return}if(loading){choice=key;offset=0;update();return}if(playing){halt();offset=0;choice=key;launch();return}offset=0;select(key)}
  function shortcut(e){if(disposed||!parent.open||!parent.isConnected||!$('overlay').hidden||document.querySelector('.listen-dictionary130[open]')||!enabled.checked||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||!['1','2','3'].includes(e.key))return;if(e.target instanceof HTMLSelectElement)return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;if(e.key==='3')select(choice);else replay(e.key==='1'?'normal':'slow')}
  window.addEventListener('keydown',shortcut,true);
- async function select(key){if(disposed)return;if(loading){if(choice===key){pause();return}choice=key;update();return}if(playing){if(choice===key){pause();return}offset=position();halt();choice=key;launch();return}choice=key;stop();activeWave129=api;let seq=++sequence;loading=true;status.textContent=tr('Preparando audio neuronal…','Preparing neural audio…');update();try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('Web Audio unavailable');voiceContext121||=new AC();await voiceContext121.resume();if(seq!==sequence||disposed)return;if(!buffer){let wav=await generated121('voice',text,p=>{if(seq===sequence&&!disposed)status.textContent=tr('Preparando voz neuronal · ','Preparing neural speech · ')+p},()=>seq===sequence&&!disposed&&shell.isConnected);if(seq!==sequence||disposed)return;let decoded=await voiceContext121.decodeAudioData(await wav.arrayBuffer());if(seq!==sequence||disposed)return;buffer=decoded;drawWave()}loading=false;launch()}catch(e){if(seq!==sequence||disposed)return;loading=false;activeWave129=null;status.textContent=tr('No se pudo preparar el audio. Pulsa para reintentar.','Could not prepare audio. Tap to retry.');update()}}
+ async function select(key){
+  if(disposed)return;
+  if(loading){if(choice===key){pause();return}choice=key;update();return}
+  if(nativePlayer){if(choice===key){pause();return}pause();choice=key;playNative();return}
+  if(playing){if(choice===key){pause();return}offset=position();halt();choice=key;launch();return}
+  choice=key;stop();activeWave129=api;
+  let seq=++sequence;loading=true;
+  status.textContent=tr('Preparando audio…','Preparing audio…');update();
+  try{
+   if(neuralUnavailable121){if(seq!==sequence||disposed)return;playNative();return}
+   const AC=window.AudioContext||window.webkitAudioContext;
+   if(!AC)throw Error('Web Audio unavailable');
+   voiceContext121||=new AC();
+   await voiceContext121.resume();
+   if(seq!==sequence||disposed)return;
+   if(!buffer){
+    const wav=await generatedVoice121(text,p=>{
+     if(seq===sequence&&!disposed)status.textContent=tr('Preparando Piper · ','Preparing Piper · ')+p
+    },()=>seq===sequence&&!disposed&&shell.isConnected);
+    if(seq!==sequence||disposed)return;
+    const decoded=await voiceContext121.decodeAudioData(await wav.arrayBuffer());
+    if(seq!==sequence||disposed)return;
+    buffer=decoded;drawWave()
+   }
+   loading=false;launch()
+  }catch(error){
+   if(seq!==sequence||disposed)return;
+   neuralUnavailable121=true;
+   playNative();
+  }
+ }
  const api={pause,dispose(){window.removeEventListener('keydown',shortcut,true);pause();disposed=true;buffer=null;cancelAnimationFrame(frame)}};update();return api
 }
 function listeningLookup130(dlg,word,context,trigger){

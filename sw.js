@@ -1,4 +1,4 @@
-const CACHE='hyrule-chronicle-v1047';
+const CACHE='hyrule-chronicle-v1048';
 const CORE=['/','/index.html','/style95.css','/app129.js','/navigation128.js','/interface117.js','/reader133.js','/offline133.js','/wiki-api11.mjs','/wiki-offline11.mjs','/wiki-gallery11.mjs','/wiki/','/wiki/index.html','/wiki/wiki11.css','/wiki/reader11.mjs','/personal-library137.mjs','/personal-library137.css','/music-player138.mjs','/music-player138.css','/fairy-particles139.mjs','/fairy-particles139.css','/hyrule-themes140.css','/hyrule-ui141.css','/hyrule-polish142.css','/voice-worker121.mjs','/manifest.webmanifest','/version-history141.js','/settings-icons141.js','/vendor112/three.module.js'];
 
 self.addEventListener('install',event=>{

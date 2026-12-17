@@ -494,8 +494,8 @@ body[data-hyrule-palette] #study.settings-page104.settings-screen105:focus {
 
 /* v10.36.32 · settings dedicated scroll with always-visible themed thumb.
    The settings dialog is rendered as a body-level overlay while open. */
-body #study.settings-page104.settings-screen105,
-body.nav-collapsed143 #study.settings-page104.settings-screen105 {
+body[data-hyrule-palette] #study.settings-page104.settings-screen105,
+body[data-hyrule-palette].nav-collapsed143 #study.settings-page104.settings-screen105 {
  position:fixed!important;
  box-sizing:border-box!important;
  display:block!important;
@@ -569,8 +569,8 @@ body .settings-scroll-thumb152 {
 body .settings-scroll-track152:focus-visible{outline:3px solid var(--h-accent,#5f9c83);outline-offset:3px}
 body .settings-scroll-track152:hover .settings-scroll-thumb152{filter:brightness(1.13)}
 @media(max-width:999px){
- body #study.settings-page104.settings-screen105,
- body.nav-collapsed143 #study.settings-page104.settings-screen105 {
+ body[data-hyrule-palette] #study.settings-page104.settings-screen105,
+ body[data-hyrule-palette].nav-collapsed143 #study.settings-page104.settings-screen105 {
   top:calc(70px + env(safe-area-inset-top,0px))!important;
   left:9px!important;
   right:9px!important;

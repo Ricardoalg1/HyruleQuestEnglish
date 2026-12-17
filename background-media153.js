@@ -6,9 +6,11 @@
  'use strict';
  const DB='hyrule-background-media153',STORE='files';
  const MODES=new Set(['original','video','image','none']);
- const LIMIT={video:150*1024*1024,image:25*1024*1024};
+ const LIMIT={video:50*1024*1024,image:25*1024*1024};
+ const CLOUD_BUCKET='hyrule-private-media',CLOUD_SLOT='background153|all',CLOUD_LIMIT=50*1024*1024;
  let databasePromise=null,layer=null,video=null,image=null,objectURL=null;
  let activeMode='original',owner='',applyToken=0,activeSlot=null,refreshToken=0;
+ let cloudPromise=null,cloudLastOwner=null,cloudLastAt=0,cloudInventory={video:null,image:null};
  const lang=()=>document.documentElement.lang==='en'?'en':'es';
  const tr=(es,en)=>lang()==='en'?en:es;
  const make=(tag,content,parent,cls)=>{
@@ -66,6 +68,161 @@
    tx.onerror=()=>reject(tx.error||Error('No se pudo eliminar el archivo'));
   });
  }
+
+ /* Supabase Storage and progress are private to the signed-in user.
+    Guests retain the existing device-only IndexedDB behavior. */
+ function cloudPath154(uid,kind){return uid+'/background153/'+kind}
+ function cloudPendingKey154(uid){return 'hyrule6:'+uid+':background153:pending'}
+ function cloudPending154(uid){
+  try{return JSON.parse(localStorage.getItem(cloudPendingKey154(uid))||'null')}
+  catch{return null}
+ }
+ function queueCloud154(uid,change){
+  const pending={...change,nonce:Date.now()+'-'+Math.random().toString(36).slice(2)};
+  localStorage.setItem(cloudPendingKey154(uid),JSON.stringify(pending));
+  return pending;
+ }
+ function clearPending154(uid,nonce){
+  if(cloudPending154(uid)?.nonce===nonce)localStorage.removeItem(cloudPendingKey154(uid));
+ }
+ function cloudStatus154(value){
+  const label=activeSlot?.querySelector('.background-cloud154');
+  if(label&&activeSlot.isConnected)label.textContent=value;
+ }
+ async function cloudAuth154(){
+  if(!navigator.onLine)return null;
+  const source=window.HYRULE_BACKGROUND_AUTH154?.();
+  if(!source?.client||source.localFile)return null;
+  const {data,error}=await source.client.auth.getSession();
+  if(error)throw error;
+  const uid=data?.session?.user?.id;
+  if(!uid||source.profile!==uid||profile()!=='hyrule6:'+uid)return null;
+  return {uid,client:source.client,storage:source.client.storage.from(CLOUD_BUCKET)};
+ }
+ async function cloudList154(ctx){
+  const {data,error}=await ctx.storage.list(ctx.uid+'/background153',{limit:10,sortBy:{column:'name',order:'asc'}});
+  if(error)throw error;
+  const files={video:null,image:null};
+  for(const item of data||[])if(item.name in files&&item.id)files[item.name]=item;
+  cloudInventory=files;
+  return files;
+ }
+ async function cloudMode154(ctx){
+  const {data,error}=await ctx.client.from('hyrule_english_progress').select('state')
+   .eq('user_id',ctx.uid).eq('slot',CLOUD_SLOT).maybeSingle();
+  if(error)throw error;
+  const mode=data?.state?.mode;
+  return MODES.has(mode)?mode:null;
+ }
+ async function saveCloudMode154(ctx,mode){
+  const {data,error}=await ctx.client.from('hyrule_english_progress').upsert({
+   user_id:ctx.uid,slot:CLOUD_SLOT,state:{mode},updated_at:new Date().toISOString()
+  },{onConflict:'user_id,slot'}).select('slot').single();
+  if(error)throw error;
+  if(data?.slot!==CLOUD_SLOT)throw Error('Supabase did not confirm background mode');
+ }
+ async function uploadCloud154(ctx,kind,entry){
+  if(!entry?.blob)throw Error(tr('No hay archivo local para subir.','No local file to upload.'));
+  if(entry.blob.size>CLOUD_LIMIT)throw Error(tr('Supabase admite un máximo de 50 MB por fondo. Comprime el MP4.','Supabase accepts up to 50 MB per background. Compress the MP4.'));
+  const contentType=entry.blob.type||entry.type|| (kind==='video'?'video/mp4':'image/jpeg');
+  const {error}=await ctx.storage.upload(cloudPath154(ctx.uid,kind),entry.blob,{
+   cacheControl:'60',upsert:true,contentType
+  });
+  if(error)throw error;
+  const catalog=await cloudList154(ctx);
+  if(!catalog[kind])throw Error(tr('Subida no confirmada en Supabase Storage.','Upload not confirmed in Supabase Storage.'));
+  await write(kind,{...entry,cloudVersion:catalog[kind].updated_at||null,cloudSynced:true},'hyrule6:'+ctx.uid);
+  return catalog[kind];
+ }
+ async function downloadCloud154(ctx,kind,remote,force=false){
+  if(!remote)return null;
+  const cache=await read(kind,'hyrule6:'+ctx.uid).catch(()=>null);
+  if(!force&&cache?.blob&&cache.cloudSynced&&remote.updated_at&&cache.cloudVersion===remote.updated_at)return cache;
+  const {data,error}=await ctx.storage.download(cloudPath154(ctx.uid,kind));
+  if(error)throw error;
+  if(!data?.size)throw Error(tr('Archivo en la nube vacío.','Empty cloud file.'));
+  const entry={blob:data,name:cache?.cloudSynced?cache.name:(kind==='video'?'Video MP4 de Supabase':'Imagen de Supabase'),
+   size:data.size,type:data.type,date:Date.now(),cloudSynced:true,cloudVersion:remote.updated_at||null};
+  await write(kind,entry,'hyrule6:'+ctx.uid);
+  return entry;
+ }
+ async function syncCloud154(force=false){
+  if(cloudPromise)return cloudPromise;
+  const auth=await cloudAuth154().catch(()=>null);
+  if(!auth){
+   cloudStatus154(tr('Modo local: inicia sesión para sincronizar con Supabase.','Local mode: sign in to sync with Supabase.'));
+   return false;
+  }
+  if(!force&&cloudLastOwner===auth.uid&&Date.now()-cloudLastAt<30000)return true;
+  cloudPromise=(async()=>{
+   const ctx=auth,uid=ctx.uid,localOwner='hyrule6:'+uid;
+   const pending=cloudPending154(uid);
+   try{
+    cloudStatus154(tr('Sincronizando fondo con Supabase…','Syncing background with Supabase…'));
+    let inventory=await cloudList154(ctx);
+    let serverMode=await cloudMode154(ctx);
+    if(profile()!==localOwner)return false;
+    if(pending){
+     if(pending.deleteKind){
+      const {error}=await ctx.storage.remove([cloudPath154(uid,pending.deleteKind)]);
+      if(error)throw error;
+      inventory=await cloudList154(ctx);
+     }
+     if(pending.uploadKind){
+      const local=await read(pending.uploadKind,localOwner);
+      await uploadCloud154(ctx,pending.uploadKind,local);
+      inventory=await cloudList154(ctx);
+     }
+     await saveCloudMode154(ctx,pending.mode);
+     serverMode=pending.mode;
+     clearPending154(uid,pending.nonce);
+    }else if(serverMode===null){
+     const localMode=getMode();
+     if((localMode==='video'||localMode==='image')&&!inventory[localMode]){
+      const local=await read(localMode,localOwner).catch(()=>null);
+      if(local?.blob){
+       cloudStatus154(tr('Migrando tu fondo local a Supabase…','Migrating local background to Supabase…'));
+       await uploadCloud154(ctx,localMode,local);
+       inventory=await cloudList154(ctx);
+      }
+     }
+     if(localMode==='original'||localMode==='none'||inventory[localMode]){
+      await saveCloudMode154(ctx,localMode);
+      serverMode=localMode;
+     }
+    }
+    if(profile()!==localOwner)return false;
+    if(serverMode!==null){
+     localStorage.setItem(prefKey(),serverMode);
+     if(serverMode==='video'||serverMode==='image'){
+      if(inventory[serverMode])await downloadCloud154(ctx,serverMode,inventory[serverMode]);
+      else cloudStatus154(tr('Falta el archivo de fondo en Supabase.','Background file missing from Supabase.'));
+     }
+     if(!cloudPending154(uid))await startMedia();
+    }
+    cloudInventory=inventory;
+    cloudLastOwner=uid;cloudLastAt=Date.now();
+    await refreshMediaDetails();
+    updateModeButtons();
+    cloudStatus154(tr('Supabase conectado · fondos privados sincronizados.','Supabase connected · private backgrounds synced.'));
+    return true;
+   }catch(error){
+    cloudStatus154(tr('Sincronización pendiente: ','Sync pending: ')+(error?.message||String(error)));
+    return false;
+   }
+  })().finally(()=>{cloudPromise=null});
+  return cloudPromise;
+ }
+ async function ensureCloudLocal154(kind){
+  let local=await read(kind,profile()).catch(()=>null);
+  if(local?.blob)return local;
+  const ctx=await cloudAuth154().catch(()=>null);
+  if(!ctx)return local;
+  const inventory=await cloudList154(ctx);
+  if(inventory[kind])local=await downloadCloud154(ctx,kind,inventory[kind]).catch(()=>null);
+  return local;
+ }
+
  function backgroundLayer(){
   if(layer?.isConnected)return;
   layer=document.getElementById('hyrule-parallax');
@@ -130,20 +287,20 @@
  }
  async function setMode(mode){
   if(!MODES.has(mode))return;
-  const currentOwner=profile();
+  const assigned=profile();
   if(mode==='video'||mode==='image'){
-   let available=null;
-   try{available=await read(mode,currentOwner)}catch(error){announce(error.message);return}
-   if(currentOwner!==profile())return;
-   if(!available?.blob){announce(tr('Primero selecciona un archivo en «Subir».','Choose a file in Upload first.'));return}
+   let entry=null;
+   try{entry=await ensureCloudLocal154(mode)}catch(error){announce(error.message);return}
+   if(assigned!==profile())return;
+   if(!entry?.blob){announce(tr('Primero sube un MP4 o una imagen.','Upload an MP4 or image first.'));return}
   }
-  try{localStorage.setItem(prefKey(),mode)}catch(error){announce(error.message);return}
-  await startMedia();
-  updateModeButtons();
-  announce(mode==='original'?tr('Paisaje original restaurado.','Original landscape restored.'):
-   mode==='none'?tr('Fondo desactivado.','Background disabled.'):
-   mode==='video'?tr('Video activado: bucle continuo y sin sonido.','Video active: silent continuous loop.'):
-   tr('Imagen estática activada.','Static image enabled.'));
+  localStorage.setItem(prefKey(),mode);
+  const uid=assigned.startsWith('hyrule6:')&&assigned!=='hyrule6:guest'?assigned.slice(8):null;
+  if(uid)queueCloud154(uid,{mode});
+  await startMedia();updateModeButtons();
+  const cloud=uid?await syncCloud154(true):false;
+  announce(cloud?tr('Preferencia guardada en Supabase.','Preference saved in Supabase.'):
+   tr('Fondo aplicado localmente. Si inicias sesión, se sincronizará con Supabase.','Background applied locally. Sign in to sync with Supabase.'));
  }
  function updateModeButtons(){
   if(!activeSlot?.isConnected)return;
@@ -158,36 +315,44 @@
   if(!file)return;
   const good=kind==='video'?(/\.mp4$/i.test(file.name)&&file.type!=='video/quicktime'):
    (/\.(png|jpe?g|webp|avif)$/i.test(file.name));
-  if(!good){announce(tr('Archivo no válido. Selecciona '+(kind==='video'?'MP4':'JPG, PNG, WebP o AVIF')+'.','Unsupported format. Choose '+(kind==='video'?'MP4':'JPG, PNG, WebP or AVIF')+'.'));return}
+  if(!good){announce(tr('Formato no válido. Selecciona un archivo compatible.','Invalid format. Choose a supported file.'));return}
   if(file.size<=0||file.size>LIMIT[kind]){
    announce(tr('Archivo demasiado grande. Máximo: ','File too large. Maximum: ')+fileSize(LIMIT[kind])+'.');return;
   }
   const assigned=profile();
-  announce(tr('Guardando en este dispositivo… ','Saving on this device… ')+fileSize(file.size));
+  announce(tr('Guardando copia local… ','Saving local copy… ')+fileSize(file.size));
   try{
-   await write(kind,{blob:file,name:file.name,size:file.size,type:file.type,date:Date.now()},assigned);
+   await write(kind,{blob:file,name:file.name,size:file.size,type:file.type,date:Date.now(),cloudSynced:false},assigned);
    if(assigned!==profile())return;
-   // Request best-effort persistent origin storage after explicit upload.
    navigator.storage?.persist?.().catch(()=>{});
    localStorage.setItem(prefKey(),kind);
-   await startMedia();
-   await refreshMediaDetails();
-   updateModeButtons();
-   announce(tr('Guardado en este dispositivo: ','Saved on this device: ')+file.name+
-    (kind==='video'?tr(' · reproduciendo sin sonido en bucle.',' · playing muted on a loop.'):'.'));
-  }catch(error){
-   announce(tr('No se pudo guardar. Libera espacio o comprime el archivo. ','Could not save. Free up space or compress the file. ')+(error?.message||''));
-  }
+   const uid=assigned.startsWith('hyrule6:')&&assigned!=='hyrule6:guest'?assigned.slice(8):null;
+   if(uid)queueCloud154(uid,{mode:kind,uploadKind:kind});
+   await startMedia();await refreshMediaDetails();updateModeButtons();
+   if(uid){
+    announce(tr('Subiendo a Supabase…','Uploading to Supabase…'));
+    const ok=await syncCloud154(true);
+    announce(ok?tr('Video o imagen guardado en Supabase y en este dispositivo.','Video or image saved in Supabase and on this device.'):
+     tr('Guardado localmente; subida a Supabase pendiente. Revisa tu conexión y sesión.','Saved locally; Supabase upload pending. Check your connection and sign-in.'));
+   }else announce(tr('Guardado localmente. Inicia sesión para subirlo a Supabase.','Saved locally. Sign in to upload it to Supabase.'));
+  }catch(error){announce(tr('No se pudo guardar: ','Could not save: ')+(error?.message||error))}
  }
  async function remove(kind){
   const assigned=profile();
   try{
    await erase(kind,assigned);
    if(assigned!==profile())return;
-   if(getMode()===kind){localStorage.setItem(prefKey(),'original');await startMedia()}
+   const current=getMode();
+   const nextMode=current===kind?'original':current;
+   if(current===kind)localStorage.setItem(prefKey(),'original');
+   const uid=assigned.startsWith('hyrule6:')&&assigned!=='hyrule6:guest'?assigned.slice(8):null;
+   if(uid)queueCloud154(uid,{mode:nextMode,deleteKind:kind});
+   if(current===kind)await startMedia();
    await refreshMediaDetails();updateModeButtons();
-   announce(tr('Archivo eliminado del dispositivo.','File removed from device.'));
-  }catch(error){announce(error.message||String(error))}
+   const synced=uid?await syncCloud154(true):false;
+   announce(synced?tr('Archivo eliminado de Supabase y del dispositivo.','File removed from Supabase and this device.'):
+    tr('Archivo eliminado localmente; eliminación de Supabase pendiente si corresponde.','File removed locally; cloud removal pending if applicable.'));
+  }catch(error){announce(error?.message||String(error))}
  }
  async function refreshMediaDetails(){
   const slot=activeSlot,stamp=++refreshToken;
@@ -197,11 +362,13 @@
    let entry=null;
    try{entry=await read(kind,assigned)}catch{}
    if(stamp!==refreshToken||slot!==activeSlot||assigned!==profile())return;
+   const remote=cloudInventory[kind];
    const label=slot.querySelector('.background-file153[data-kind="'+kind+'"]');
-   if(label)label.textContent=entry?.blob?(entry.name+' · '+fileSize(entry.size??entry.blob.size)):
+   if(label)label.textContent=entry?.blob?(entry.name+' · '+fileSize(entry.size??entry.blob.size)+(entry.cloudSynced?' · Supabase':'')):
+    remote?(tr('Disponible en Supabase','Available on Supabase')+' · '+kind):
     tr('Ningún archivo guardado','No saved file');
    const del=slot.querySelector('.background-remove153[data-kind="'+kind+'"]');
-   if(del)del.disabled=!entry?.blob;
+   if(del)del.disabled=!entry?.blob&&!remote;
   }
  }
  function mountSettings(slot){
@@ -210,7 +377,7 @@
   slot.replaceChildren();
   const title=make('h3',tr('Fondo de pantalla personalizado','Custom screen background'),slot);
   title.className='background-heading153';
-  make('p',tr('Disponible para todas las cuentas. Cada persona elige su fondo. Los archivos se guardan en este dispositivo, no se suben a la nube.','Available to all accounts. Each user chooses their background. Files stay on this device and are not uploaded to the cloud.'),slot,'background-description153');
+  make('p',tr('Disponible para todas las cuentas. Cada persona elige su fondo. Con sesión iniciada, el MP4 y la imagen se guardan en Supabase Storage privado y se mantienen disponibles en otros dispositivos. Los invitados usan almacenamiento local.','Available to all accounts. Each user chooses their background. When signed in, videos and images sync to private Supabase Storage across devices. Guests use local storage.'),slot,'background-description153');
   const options=make('div',null,slot,'background-modes153');
   const values=[
    ['original','Paisaje original','Original landscape'],
@@ -239,14 +406,26 @@
    del.type='button';del.dataset.kind=kind;del.disabled=true;
    del.addEventListener('click',()=>remove(kind));
   }
-  make('p',tr('El video se reproduce automáticamente sin sonido, en bucle, adaptado a toda la pantalla. Recomendado: 720p, H.264, 24 fps, 10–20 segundos y menos de 20 MB. Máximo permitido: 150 MB.','Video auto-plays muted in a loop, covering the screen. Recommended: 720p, H.264, 24 fps, 10–20 seconds and under 20 MB. Maximum allowed: 150 MB.'),slot,'background-tips153');
+  make('p',tr('El video se reproduce automáticamente sin sonido, en bucle, adaptado a toda la pantalla. Recomendado: 720p, H.264, 24 fps, 10–20 segundos y menos de 20 MB. Máximo en Supabase: 50 MB.','Video auto-plays muted in a loop, covering the screen. Recommended: 720p, H.264, 24 fps, 10–20 seconds and under 20 MB. Supabase maximum: 50 MB.'),slot,'background-tips153');
   const status=make('p','',slot,'background-status153');
   status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+  const cloudNotice=make('p',tr('Invitado: guardado en este dispositivo. Inicia sesión para sincronizar en Supabase.','Guest: saved on this device. Sign in to sync with Supabase.'),slot,'background-cloud154');
+  cloudNotice.setAttribute('role','status');
+  const syncButton=make('button',tr('Sincronizar fondo con Supabase','Sync background with Supabase'),slot,'background-sync154');
+  syncButton.type='button';
+  syncButton.addEventListener('click',async()=>{
+   cloudLastAt=0;await syncCloud154(true);
+   const buttonMode=getMode();if(buttonMode==='video'||buttonMode==='image')await startMedia();
+  });
   updateModeButtons();refreshMediaDetails();
+  syncCloud154().catch(()=>{});
  }
  function checkOwner(){
-  if(owner===profile())return;
-  startMedia();if(activeSlot?.isConnected){updateModeButtons();refreshMediaDetails()}
+  if(owner!==profile()){
+   cloudLastOwner=null;cloudLastAt=0;cloudInventory={video:null,image:null};
+   startMedia();if(activeSlot?.isConnected){updateModeButtons();refreshMediaDetails()}
+  }
+  syncCloud154().catch(()=>{});
  }
  document.addEventListener('visibilitychange',()=>{
   if(document.hidden){video?.pause();return}
@@ -254,8 +433,9 @@
   checkOwner();
  });
  window.addEventListener('focus',checkOwner);
+ window.addEventListener('online',()=>{cloudLastAt=0;syncCloud154(true).catch(()=>{})});
  window.addEventListener('storage',event=>{if(event.key?.endsWith(':background153:mode'))startMedia()});
  window.addEventListener('hyrule:sync',checkOwner);
- window.HYRULE_BG153={mountSettings,setMode,refresh:startMedia};
- startMedia();
+ window.HYRULE_BG153={mountSettings,setMode,refresh:startMedia,sync:()=>syncCloud154(true)};
+ startMedia();setTimeout(()=>syncCloud154().catch(()=>{}),850);
 })();

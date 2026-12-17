@@ -82,3 +82,19 @@ body .background-status153{
  body .background-modes153{grid-template-columns:repeat(2,minmax(0,1fr))}
  body .background-upload153{padding:11px}
 }
+
+/* cloud controls 10.36.34 */
+body #study.settings-page104 .background-cloud154{
+ display:block;min-height:32px;margin:13px 0 8px!important;padding:10px 12px!important;
+ color:var(--h-surface-ink,#e9e6d6)!important;
+ background:color-mix(in srgb,var(--h-menu,#315447) 67%,var(--h-surface,#d9e6d7))!important;
+ border:1px solid var(--h-edge,#688777)!important;border-radius:11px!important;
+ font:600 12px/1.5 system-ui,-apple-system,sans-serif!important;overflow-wrap:anywhere;
+}
+body #study.settings-page104 .background-sync154{
+ display:inline-flex;align-items:center;justify-content:center;max-width:100%;min-height:39px!important;
+ padding:9px 15px!important;border-radius:10px!important;
+ background:var(--h-accent,#2b614b)!important;color:var(--h-accent-on,#fff8ec)!important;
+ border:1px solid var(--h-edge,#7b9581)!important;
+ font:700 12px/1.4 system-ui,-apple-system,sans-serif!important;
+}

@@ -587,3 +587,26 @@ body .settings-scroll-track152:hover .settings-scroll-thumb152{filter:brightness
  }
 }
 
+
+/* v10.36.36 · version stays just below the upper-right action buttons. */
+body[data-hyrule-palette] #versionTrigger141.version-badge141 {
+ position:fixed!important;
+ top:calc(70px + env(safe-area-inset-top,0px))!important;
+ right:13px!important;
+ bottom:auto!important;left:auto!important;
+ font:500 8px/1.15 system-ui,-apple-system,sans-serif!important;
+ width:auto!important;min-width:0!important;
+ height:auto!important;min-height:0!important;max-height:none!important;
+ padding:2px 3px!important;margin:0!important;
+ border:0!important;border-radius:0!important;
+ background:transparent!important;background-image:none!important;
+ box-shadow:none!important;backdrop-filter:none!important;
+ z-index:11000!important;
+}
+@media(max-width:760px){
+ body[data-hyrule-palette] #versionTrigger141.version-badge141 {
+  top:calc(66px + env(safe-area-inset-top,0px))!important;
+  right:10px!important;
+  font-size:8px!important;
+ }
+}

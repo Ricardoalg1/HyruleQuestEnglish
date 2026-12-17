@@ -1,0 +1,129 @@
+/* Hyrule English Quest · three independent opacity controls · v10.36.35
+   Mix BACKGROUNDS with transparency, never fade entire containers/text. */
+:root{
+  --menu-strength:80%;
+  --content-alpha:1;
+  --content-strength:100%;
+}
+
+/* Menu control applies to the left navigation AND the complete page header.
+   Keep the palette and its gradient in both Light and Dark mode. */
+body.hyrule-parallax-on[data-hyrule-palette] main > header,
+body[data-hyrule-palette] main > header{
+ background:linear-gradient(115deg,
+  color-mix(in srgb,var(--h-menu,#fff4d7) var(--menu-strength,80%),transparent),
+  color-mix(in srgb,var(--h-surface,#fff4dc) var(--menu-strength,80%),transparent) 61%,
+  color-mix(in srgb,var(--h-accent,#285b46) var(--menu-strength,80%),transparent)
+ )!important;
+ background-image:linear-gradient(115deg,
+  color-mix(in srgb,var(--h-menu,#fff4d7) var(--menu-strength,80%),transparent),
+  color-mix(in srgb,var(--h-surface,#fff4dc) var(--menu-strength,80%),transparent) 61%,
+  color-mix(in srgb,var(--h-accent,#285b46) var(--menu-strength,80%),transparent)
+ )!important;
+ backdrop-filter:none!important;
+ -webkit-backdrop-filter:none!important;
+}
+body.hyrule-parallax-on[data-hyrule-palette] #navwrap95{
+ background:color-mix(in srgb,var(--h-menu,#fff4d7) var(--menu-strength,80%),transparent)!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+body.hyrule-parallax-on[data-hyrule-palette] .top95{
+ background:color-mix(in srgb,var(--h-menu,#fff4d7) var(--menu-strength,80%),transparent)!important;
+ background-image:none!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+body.hyrule-parallax-on[data-hyrule-palette] .headrow{
+ background:color-mix(in srgb,var(--h-menu,#fff4d7) var(--menu-strength,80%),transparent)!important;
+}
+
+/* Controls retain their own opacity level. Content uses palette-aware
+   backplates, leaving text/icons and success/error states fully legible. */
+body.hyrule-parallax-on[data-hyrule-palette] #study.settings-screen105{
+ background:color-mix(in srgb,var(--h-menu,#fff4d7) var(--content-strength,100%),transparent)!important;
+ background-image:none!important;
+ backdrop-filter:none!important;
+}
+body.hyrule-parallax-on[data-hyrule-palette] #study :is(
+ .panel,.cardstats div,.bank-hero106,.bank-piece106,.bank-search106,
+ .bank-scroll10,.bank-deposit10,.library116,.guide-section124,
+ .reader-top133,.reader-nav133,.reader-summary123,
+ .reader-welcome133,.chapter133,.dialogue-snippet111,
+ .flashcard9,.swipe-face92.front,.swipe-face92.back,
+ .swipe-stack92,.reader-conversation-loading134,
+ .background-upload153,.platform-settings104
+){
+ background:color-mix(in srgb,var(--h-surface,#fff4dc) var(--content-strength,100%),transparent)!important;
+ background-image:none!important;
+ backdrop-filter:none!important;
+ -webkit-backdrop-filter:none!important;
+}
+body.hyrule-parallax-on[data-hyrule-palette] #study :is(
+ .panel.accent,.chapter133[open] > .chapter-head133,
+ .bank-piece106:nth-child(3n+2),.bank-piece106:nth-child(3n+3)
+){
+ background:color-mix(in srgb,var(--h-soft,var(--h-surface,#fff4dc)) var(--content-strength,100%),transparent)!important;
+ background-image:none!important;
+}
+body.hyrule-parallax-on[data-hyrule-palette] #study :is(
+ .options button:not(.good):not(.bad),
+ .cardstats div,.route-auto117,
+ .study-progress144,.keyboard-hint110,.journey-enter-hint110,
+ .chapter-link133:not(.active133),
+ .dialogue-snippet111
+){
+ background:color-mix(in srgb,var(--h-raised,var(--h-surface,#fff4dc)) var(--content-strength,100%),transparent)!important;
+ background-image:none!important;
+}
+/* A reader can use Claro, Sepia or Oscuro separately from the app theme. */
+body.hyrule-parallax-on[data-hyrule-palette] #study :is(
+ .reader-shelf114,.reader-tools114,.reader-navigation114,
+ .reader-scroll114,.reader-landing123,.reader-pages114
+){
+ background:color-mix(in srgb,var(--paper114,var(--h-surface,#fff4dc)) var(--content-strength,100%),transparent)!important;
+ background-image:none!important;
+}
+body.hyrule-parallax-on[data-hyrule-palette] #study :is(
+ .reader-entry114,.reader-text123,.dialogue-translation121
+){
+ background:color-mix(in srgb,var(--card123,var(--paper114,var(--h-surface,#fff4dc))) var(--content-strength,100%),transparent)!important;
+ background-image:none!important;
+}
+/* Bottom answer strip and footer are main content, not navigation. */
+body.hyrule-parallax-on[data-hyrule-palette] #bottom{
+ background:color-mix(in srgb,var(--h-menu,#fff4d7) var(--content-strength,100%),transparent)!important;
+ background-image:none!important;
+ backdrop-filter:none!important;
+}
+body.hyrule-parallax-on[data-hyrule-palette] #credit.credit{
+ background:color-mix(in srgb,var(--h-menu,#fff4d7) var(--content-strength,100%),transparent)!important;
+}
+body.hyrule-parallax-on[data-hyrule-palette] #overlay .modal{
+ background:color-mix(in srgb,var(--h-surface,#fff4dc) var(--content-strength,100%),transparent)!important;
+ background-image:none!important;
+}
+/* Keep action buttons, reader text and status colors opaque for readability. */
+body #opacity135-panel{
+ max-height:min(82dvh,460px)!important;
+ width:min(300px,calc(100vw - 20px))!important;
+ overflow:auto!important;
+}
+body #opacity135-panel .opacity-slider155{display:block;margin:13px 0!important}
+body #opacity135-panel .opacity-slider155 output{
+ float:right;font-variant-numeric:tabular-nums;font-weight:700;
+}
+body #opacity135-panel .opacity-slider155 input[type=range]{
+ margin-top:8px;width:100%;accent-color:var(--h-accent,#618d65)!important;
+ cursor:pointer;
+}
+body #opacity135-panel .opacity-description155{
+ font:500 11px/1.5 system-ui,-apple-system,sans-serif;
+ margin:5px 0 8px;opacity:.76;
+}
+body #opacity135-panel .opacity-reset155{
+ width:100%;margin-top:7px;padding:8px 12px;border-radius:9px;
+ color:var(--h-menu-ink,#254938);background:var(--h-menu,#fff4d7);
+ border:1px solid var(--h-edge,#a1ad92);font-weight:700;cursor:pointer;
+}
+@media(prefers-reduced-motion:reduce){
+ body #opacity135-panel input[type=range]{scroll-behavior:auto}
+}

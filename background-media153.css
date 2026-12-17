@@ -98,3 +98,47 @@ body #study.settings-page104 .background-sync154{
  border:1px solid var(--h-edge,#7b9581)!important;
  font:700 12px/1.4 system-ui,-apple-system,sans-serif!important;
 }
+
+/* v10.36.36 · video playback speed slider in traveler settings. */
+body #study.settings-page104 .background-speed156 {
+ margin:11px 0 17px!important;
+ padding:14px 16px!important;
+ border:1px solid var(--h-edge,#88a18e)!important;
+ border-radius:14px!important;
+ background:color-mix(in srgb,var(--h-raised,var(--h-surface,#f3edd9)) 86%,transparent)!important;
+ color:var(--h-surface-ink,#263c31)!important;
+}
+body #study.settings-page104 .background-speed-heading156 {
+ display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;
+ margin:0 0 8px!important;
+}
+body #study.settings-page104 .background-speed-label156 {
+ margin:0!important;padding:0!important;
+ font:700 13px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif!important;
+ color:var(--h-surface-ink,#263c31)!important;
+}
+body #study.settings-page104 .background-speed-value156 {
+ display:inline-block;padding:4px 9px;border-radius:8px;
+ font:800 13px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif!important;
+ color:var(--h-accent-on,#fff)!important;
+ background:var(--h-accent,#315b4a)!important;
+ font-variant-numeric:tabular-nums;
+}
+body #study.settings-page104 input.background-speed-slider156[type="range"] {
+ display:block!important;box-sizing:border-box!important;
+ appearance:auto!important;
+ width:100%!important;max-width:100%!important;height:26px!important;
+ margin:6px 0 3px!important;padding:0!important;
+ background:transparent!important;
+ accent-color:var(--h-accent,#315b4a)!important;
+ border:0!important;cursor:pointer!important;
+}
+body #study.settings-page104 .background-speed-ticks156 {
+ display:flex;justify-content:space-between;align-items:center;
+ width:100%;gap:3px;font:600 10px/1.3 system-ui,sans-serif;
+ opacity:.83;user-select:none;
+}
+body #study.settings-page104 .background-speed-description156 {
+ font:500 11px/1.55 system-ui,sans-serif!important;
+ margin:10px 0 0!important;opacity:.83!important;
+}

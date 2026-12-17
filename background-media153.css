@@ -1,0 +1,84 @@
+/* Hyrule English Quest · per-user custom video/photo wallpaper v10.36.33 */
+#hyrule-parallax .hyrule-custom-video153,
+#hyrule-parallax .hyrule-custom-image153{
+ position:absolute!important;inset:0!important;display:block;
+ width:100%!important;height:100%!important;
+ max-width:none!important;max-height:none!important;
+ object-fit:cover!important;object-position:center!important;
+ background:#10221c;z-index:1!important;
+ opacity:var(--land-alpha,1)!important;pointer-events:none!important;
+ transform:none!important;filter:none!important;
+}
+#hyrule-parallax .hyrule-custom-video153[hidden],
+#hyrule-parallax .hyrule-custom-image153[hidden]{display:none!important}
+#hyrule-parallax .hyrule-art{z-index:0}
+#hyrule-parallax .hyrule-veil{z-index:2;pointer-events:none}
+body[data-hyrule-background="video"] #hyrule-parallax .hyrule-art,
+body[data-hyrule-background="image"] #hyrule-parallax .hyrule-art,
+body[data-hyrule-background="none"] #hyrule-parallax .hyrule-art{opacity:0!important}
+body[data-hyrule-background="none"] #hyrule-parallax{
+ background:var(--h-page,#213933)!important;
+}
+body[data-hyrule-background="none"] #hyrule-parallax .hyrule-veil{
+ background:transparent!important;
+}
+body .hyrule-background-settings153{
+ display:block;min-width:0;padding:17px 0 13px;
+ margin-top:20px;border-top:1px solid var(--h-edge,#6b877a);
+}
+body #study.settings-page104 .hyrule-background-settings153 .background-heading153{
+ margin:0 0 9px!important;padding:0 0 8px;
+ font-size:1.04rem;color:var(--h-surface-ink,#e9e6d6);
+}
+body .background-description153,
+body .background-tips153{margin:7px 0 12px!important;font-size:13px!important;line-height:1.55!important;opacity:.85}
+body .background-modes153{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 17px}
+body #study.settings-page104 .background-option153{
+ display:flex;align-items:center;justify-content:center;min-height:45px;
+ padding:9px;border:1px solid var(--h-edge,#92ac92);border-radius:12px;
+ background:var(--h-raised,#e6e3d8);color:var(--h-surface-ink,#2b3a2c);
+ font:700 12px/1.4 system-ui,-apple-system,sans-serif;
+ text-align:center;cursor:pointer;
+}
+body #study.settings-page104 .background-option153.active153,
+body #study.settings-page104 .background-option153[aria-pressed="true"]{
+ background:var(--h-accent,#315b49)!important;
+ color:var(--h-accent-on,#fff)!important;
+ border-color:var(--h-accent-hover,#43785f)!important;
+}
+body .background-uploads153{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+body .background-upload153{
+ min-width:0;padding:14px;border:1px solid var(--h-edge,#819d91);
+ background:var(--h-raised,#f4ecda);border-radius:14px;
+}
+body .background-upload153>strong{display:block;margin:0 0 9px;color:var(--h-surface-ink);font-size:13px}
+body #study.settings-page104 .background-pick153{
+ display:block;margin:0 0 8px!important;
+ color:var(--h-surface-ink);font-size:12px!important;font-weight:700;
+}
+body #study.settings-page104 .background-pick153 input{
+ display:block;box-sizing:border-box;width:100%;max-width:100%;
+ min-height:39px;margin-top:8px;padding:6px;
+ font:500 12px/1.45 system-ui,-apple-system,sans-serif;
+ color:var(--h-surface-ink);background:var(--h-surface);
+ border:1px solid var(--h-edge);border-radius:9px;
+}
+body .background-file-row153{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+body .background-file153{flex:1 1 100px;min-width:0;overflow-wrap:anywhere;opacity:.8;font-size:11px!important;line-height:1.5}
+body #study.settings-page104 .background-remove153{
+ flex:0 0 auto;min-height:31px!important;padding:6px 9px;
+ font:600 11px/1.2 system-ui,-apple-system,sans-serif;
+ background:var(--h-menu);color:var(--h-menu-ink);
+ border:1px solid var(--h-edge);border-radius:8px;
+}
+body #study.settings-page104 .background-remove153:disabled{opacity:.4}
+body .background-status153{
+ display:block;min-height:30px;margin:8px 0 0!important;
+ font-size:12px!important;line-height:1.45!important;
+ color:var(--h-surface-ink);overflow-wrap:anywhere;
+}
+@media(max-width:680px){
+ body .background-uploads153{grid-template-columns:1fr}
+ body .background-modes153{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body .background-upload153{padding:11px}
+}

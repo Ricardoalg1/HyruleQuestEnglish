@@ -147,7 +147,7 @@
   return entry;
  }
  async function syncCloud154(force=false){
-  if(cloudPromise)return cloudPromise;
+  if(cloudPromise){const previous=await cloudPromise;return force?syncCloud154(true):previous;}
   const auth=await cloudAuth154().catch(()=>null);
   if(!auth){
    cloudStatus154(tr('Modo local: inicia sesión para sincronizar con Supabase.','Local mode: sign in to sync with Supabase.'));
@@ -192,6 +192,7 @@
      }
     }
     if(profile()!==localOwner)return false;
+    if(!pending&&cloudPending154(uid))return false;
     if(serverMode!==null){
      localStorage.setItem(prefKey(),serverMode);
      if(serverMode==='video'||serverMode==='image'){

@@ -12,8 +12,100 @@
   function restoreFields(view){const controls=[...$('study').querySelectorAll('input,textarea,select')].filter(e=>e.type!=='file');view.values.forEach((saved,i)=>{let e=controls[i];if(e&&e.tagName===saved.tag&&e.type===saved.type){e.value=saved.value;if(e.type==='checkbox'||e.type==='radio')e.checked=saved.checked}});}
   function origin(){let gear=$('settings95').getBoundingClientRect(),screen=$('study').getBoundingClientRect();return {x:gear.left+gear.width/2-screen.left,y:gear.top+gear.height/2-screen.top};}
   function animateSettings(open){let screen=$('study'),point=origin();screen.getAnimations().forEach(animation=>animation.cancel());screen.style.transformOrigin=point.x+'px '+point.y+'px';if(document.body.classList.contains('reduce'))return Promise.resolve();let frames=[{opacity:0,transform:'scale(.04)',clipPath:'inset(0 0 80% 80% round 24px)'},{opacity:1,transform:'scale(1)',clipPath:'inset(0 0 0 0 round 16px)'}];if(!open)frames.reverse();return screen.animate(frames,{duration:open?340:250,easing:'cubic-bezier(.2,.8,.2,1)',fill:'none'}).finished.catch(()=>{});}
-  function openSettings(){if(layer||closing)return;tickTime();persist();stop();const view=capture(),study=$('study'),rect=study.getBoundingClientRect();layer={view,study:document.createDocumentFragment(),bottom:document.createDocumentFragment(),nav:document.createDocumentFragment(),overflow:document.body.style.overflow};while(study.firstChild)layer.study.append(study.firstChild);while($('bottom').firstChild)layer.bottom.append($('bottom').firstChild);while($('nav').firstChild)layer.nav.append($('nav').firstChild);let placeholder=document.createElement('div');placeholder.id='settings-placeholder105';placeholder.style.height=Math.max(0,rect.height)+'px';study.before(placeholder);let shade=document.createElement('div');shade.id='settings-shade105';shade.onclick=()=>closeSettings();document.querySelector('main').append(shade);study.classList.add('settings-screen105');document.body.style.overflow='hidden';mode='settings';state=null;bankOnly=false;baseRender();study.scrollTop=0;study.setAttribute('tabindex','-1');study.setAttribute('role','dialog');study.setAttribute('aria-modal','true');study.setAttribute('aria-label',tr('Ajustes del viajero','Traveler settings'));applyLayout95();$('settings95').setAttribute('aria-expanded','true');animateSettings(true);requestAnimationFrame(()=>{if(layer&&study.classList.contains('settings-screen105'))study.focus({preventScroll:true})});}
-  function restoreLayer(){if(!layer)return;const saved=layer;layer=null;const sameOwner=!saved.view.owner||saved.view.owner===scope();if(sameOwner)restoreModel(saved.view);else{mode='home';state=null;category='all';bankOnly=false;navStack.length=0;}let study=$('study');study.classList.remove('settings-screen105','settings-page104');study.removeAttribute('tabindex');study.removeAttribute('role');study.removeAttribute('aria-modal');study.removeAttribute('aria-label');study.replaceChildren(...(sameOwner?[saved.study]:[]));$('bottom').replaceChildren(...(sameOwner?[saved.bottom]:[]));$('nav').replaceChildren(...(sameOwner?[saved.nav]:[]));$('settings-placeholder105')?.remove();$('settings-shade105')?.remove();document.body.style.overflow=saved.overflow;const mustRender=!sameOwner||settings.lang!==saved.view.lang||mode==='home'||mode==='route'||mode==='flash'&&state?.answered;if(mustRender){baseRender();if(sameOwner)restoreFields(saved.view)}else applyLayout95();$('bottom').querySelectorAll('[data-auto-clicked]').forEach(e=>delete e.dataset.autoClicked);$('settings95').setAttribute('aria-expanded','false');scrollTo({top:saved.view.scroll,behavior:'instant'});dispatchEvent(new Event('hyrule:settings-closed'));}
+
+  /* Settings is portaled to the body so its scroll doesn't inherit the
+     page grid's stacking/overflow rules. The rail remains visible in macOS. */
+  let settingsScroll152=null;
+  function installSettingsScroll152(study){
+    if(settingsScroll152)settingsScroll152.dispose();
+    const track=document.createElement('div');
+    track.className='settings-scroll-track152';
+    track.setAttribute('role','scrollbar');
+    track.setAttribute('aria-label',tr('Desplazar ajustes','Scroll settings'));
+    track.setAttribute('aria-controls','study');
+    track.setAttribute('aria-orientation','vertical');
+    track.setAttribute('aria-valuemin','0');
+    track.setAttribute('aria-valuemax','100');
+    track.tabIndex=0;
+    const thumb=document.createElement('div');thumb.className='settings-scroll-thumb152';
+    track.appendChild(thumb);document.body.appendChild(track);
+    let raf=0,dragging=false,resize=null,mutation=null;
+    const update=()=>{
+      if(!track.isConnected)return;
+      const available=Math.max(0,study.scrollHeight-study.clientHeight);
+      track.hidden=available<3;
+      if(available<3)return;
+      const h=track.clientHeight;
+      const thumbH=Math.min(h,Math.max(46,h*study.clientHeight/Math.max(1,study.scrollHeight)));
+      const travel=Math.max(0,h-thumbH);
+      thumb.style.height=thumbH+'px';
+      thumb.style.transform='translateY('+(travel*study.scrollTop/available)+'px)';
+      track.setAttribute('aria-valuenow',String(Math.round(100*study.scrollTop/available)));
+    };
+    const schedule=()=>{if(raf)cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{raf=0;update()})};
+    const handleWheel=event=>{
+      if(event.ctrlKey||event.metaKey||!event.deltaY||study.scrollHeight<=study.clientHeight+2)return;
+      if(event.target.closest('select,textarea,input[type=range]'))return;
+      // Let an independently scrollable child consume the gesture first.
+      let node=event.target;
+      while(node&&node!==study){
+        if(node instanceof Element&&node.scrollHeight>node.clientHeight+3){
+          const overflow=getComputedStyle(node).overflowY;
+          const canScroll=/(auto|scroll)/.test(overflow)&&
+           (event.deltaY<0?node.scrollTop>1:node.scrollTop+node.clientHeight<node.scrollHeight-1);
+          if(canScroll)return;
+        }
+        node=node.parentElement;
+      }
+      const factor=event.deltaMode===1?18:event.deltaMode===2?study.clientHeight:1;
+      study.scrollTop+=event.deltaY*factor;
+      if(event.cancelable)event.preventDefault();
+      schedule();
+    };
+    const pointerSeek=event=>{
+      const rect=track.getBoundingClientRect();
+      const travel=Math.max(1,rect.height-thumb.getBoundingClientRect().height);
+      const relative=(event.clientY-rect.top-thumb.getBoundingClientRect().height/2)/travel;
+      study.scrollTop=Math.max(0,Math.min(1,relative))*Math.max(0,study.scrollHeight-study.clientHeight);
+      schedule();
+    };
+    track.addEventListener('pointerdown',event=>{
+      dragging=true;try{track.setPointerCapture(event.pointerId)}catch{}
+      pointerSeek(event);event.preventDefault()
+    });
+    track.addEventListener('pointermove',event=>{if(dragging)pointerSeek(event)});
+    track.addEventListener('pointerup',()=>{dragging=false});
+    track.addEventListener('pointercancel',()=>{dragging=false});
+    track.addEventListener('keydown',event=>{
+      const h=study.clientHeight;
+      const steps={ArrowDown:65,ArrowUp:-65,PageDown:h*.85,PageUp:-h*.85};
+      if(event.key==='Home')study.scrollTop=0;
+      else if(event.key==='End')study.scrollTop=study.scrollHeight;
+      else if(event.key in steps)study.scrollTop+=steps[event.key];
+      else return;
+      event.preventDefault();schedule()
+    });
+    study.addEventListener('wheel',handleWheel,{capture:true,passive:false});
+    study.addEventListener('scroll',schedule,{passive:true});
+    window.addEventListener('resize',schedule,{passive:true});
+    if('ResizeObserver' in window){resize=new ResizeObserver(schedule);resize.observe(study)}
+    if('MutationObserver' in window){mutation=new MutationObserver(schedule);mutation.observe(study,{childList:true,subtree:true})}
+    settingsScroll152={dispose(){
+      study.removeEventListener('wheel',handleWheel,true);
+      study.removeEventListener('scroll',schedule);
+      window.removeEventListener('resize',schedule);
+      resize?.disconnect();mutation?.disconnect();
+      if(raf)cancelAnimationFrame(raf);
+      track.remove()
+    },update:schedule};
+    schedule();requestAnimationFrame(schedule);
+  }
+  function removeSettingsScroll152(){
+    settingsScroll152?.dispose();
+    settingsScroll152=null;
+  }
+  function openSettings(){if(layer||closing)return;tickTime();persist();stop();const view=capture(),study=$('study'),rect=study.getBoundingClientRect();layer={view,study:document.createDocumentFragment(),bottom:document.createDocumentFragment(),nav:document.createDocumentFragment(),overflow:document.body.style.overflow};while(study.firstChild)layer.study.append(study.firstChild);while($('bottom').firstChild)layer.bottom.append($('bottom').firstChild);while($('nav').firstChild)layer.nav.append($('nav').firstChild);let placeholder=document.createElement('div');placeholder.id='settings-placeholder105';placeholder.style.height=Math.max(0,rect.height)+'px';study.before(placeholder);let shade=document.createElement('div');shade.id='settings-shade105';shade.onclick=()=>closeSettings();document.querySelector('main').append(shade);document.body.appendChild(study);study.classList.add('settings-screen105');document.body.style.overflow='hidden';mode='settings';state=null;bankOnly=false;baseRender();study.scrollTop=0;installSettingsScroll152(study);study.setAttribute('tabindex','-1');study.setAttribute('role','dialog');study.setAttribute('aria-modal','true');study.setAttribute('aria-label',tr('Ajustes del viajero','Traveler settings'));applyLayout95();$('settings95').setAttribute('aria-expanded','true');animateSettings(true);requestAnimationFrame(()=>{if(layer&&study.classList.contains('settings-screen105'))study.focus({preventScroll:true})});}
+  function restoreLayer(){if(!layer)return;removeSettingsScroll152();const saved=layer;layer=null;const placeholder=$('settings-placeholder105');if(placeholder)placeholder.replaceWith($('study'));const sameOwner=!saved.view.owner||saved.view.owner===scope();if(sameOwner)restoreModel(saved.view);else{mode='home';state=null;category='all';bankOnly=false;navStack.length=0;}let study=$('study');study.classList.remove('settings-screen105','settings-page104');study.removeAttribute('tabindex');study.removeAttribute('role');study.removeAttribute('aria-modal');study.removeAttribute('aria-label');study.replaceChildren(...(sameOwner?[saved.study]:[]));$('bottom').replaceChildren(...(sameOwner?[saved.bottom]:[]));$('nav').replaceChildren(...(sameOwner?[saved.nav]:[]));$('settings-placeholder105')?.remove();$('settings-shade105')?.remove();document.body.style.overflow=saved.overflow;const mustRender=!sameOwner||settings.lang!==saved.view.lang||mode==='home'||mode==='route'||mode==='flash'&&state?.answered;if(mustRender){baseRender();if(sameOwner)restoreFields(saved.view)}else applyLayout95();$('bottom').querySelectorAll('[data-auto-clicked]').forEach(e=>delete e.dataset.autoClicked);$('settings95').setAttribute('aria-expanded','false');scrollTo({top:saved.view.scroll,behavior:'instant'});dispatchEvent(new Event('hyrule:settings-closed'));}
   async function closeSettings(immediate=false){if(!layer||closing)return;closing=true;if(!immediate)await animateSettings(false);restoreLayer();closing=false;}
   start=function(m,reset=false,review=null,only=false){if(m==='settings'){if(!layer)openSettings();else baseStart(m,reset,review,only);return}if(layer)restoreLayer();if(!restoring&&(m!==mode||only!==bankOnly)){navStack.push(capture());if(navStack.length>30)navStack.shift()}return baseStart(m,reset,review,only)};
   render=function(){return baseRender()};

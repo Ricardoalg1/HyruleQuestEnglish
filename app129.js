@@ -39,7 +39,82 @@ $('localMusic').addEventListener('play',()=>topIcon95('ambient','musiclist',tr('
 $('localMusic').addEventListener('pause',()=>topIcon95('ambient','musiclist',tr('Reproducir música de Hyrule','Play Hyrule music'),false));
 const synth=window.speechSynthesis;function refreshVoices(){try{voices=synth?.getVoices()||[]}catch{voices=[]}}refreshVoices();synth?.addEventListener?.('voiceschanged',refreshVoices);
 function speechStatus(t){let a=$('audioStatus');if(a)a.textContent=t;else toast(t)}function stop(){speechSeq++;try{if(media){media.pause();media=null}if(synth)synth.cancel()}catch{}utterance=null}
-function speakNative93(text,rate=1){if(!text)return;stop();let seq=speechSeq;if(!synth||!window.SpeechSynthesisUtterance){speechStatus(tr('Voz del dispositivo no disponible.','Device speech unavailable.'));return}try{refreshVoices();let candidates=voices.filter(v=>/^en[-_]/i.test(v.lang)||v.lang==='en'),local=candidates.filter(v=>v.localService),preferred=candidates.find(v=>v.voiceURI===settings.voice);let v=(!navigator.onLine||localFile)?local.find(x=>x.voiceURI===settings.voice)||local.find(x=>x.lang==='en-US')||local[0]:preferred||local.find(x=>x.lang==='en-US')||candidates.find(x=>x.lang==='en-US')||candidates[0];let u=new SpeechSynthesisUtterance(text);u.lang=v?.lang||'en-US';u.rate=rate;u.volume=1;if(v)u.voice=v;utterance=u;let started=false;u.onstart=()=>{started=true;if(seq===speechSeq)speechStatus(tr('Reproduciendo','Playing')+' · '+(v?.name||'English'))};u.onend=()=>{if(seq===speechSeq)speechStatus(tr('Audio finalizado','Audio finished'))};u.onerror=ev=>{if(seq===speechSeq)speechStatus(tr('No se pudo reproducir. Prueba otra voz en Ajustes o audio del diccionario.','Playback failed. Try another voice in Settings or dictionary audio.')+' ('+ev.error+')')};synth.speak(u);if(synth.paused)synth.resume();setTimeout(()=>{if(seq===speechSeq&&!started&&!synth.speaking)speechStatus(tr('Sin respuesta de la voz. Prueba otra voz o el audio del diccionario.','Voice did not respond. Try a different voice or dictionary audio.'))},2200)}catch{speechStatus(tr('Error al iniciar voz','Could not start speech'))}}
+/* Use the same natural-English voice criteria as the dialogue reader.
+   In particular, reject macOS novelty voices (Albert, Zarvox, etc.). */
+function naturalVoices93(list=voices){
+ const novelty=/\b(?:albert|bad news|good news|bells|boing|bubbles|cellos|deranged|hysterical|pipe organ|organ|trinoids|whisper|zarvox|fred|junior|ralph|kathy|princess)\b/i;
+ const score=v=>{
+  const name=(v.name||'')+' '+(v.voiceURI||'');let rank=0;
+  if(/\b(?:neural|natural|premium)\b/i.test(name))rank+=100;
+  if(/\benhanced\b/i.test(name))rank+=75;
+  if(/\b(?:ava|zoe)\b/i.test(name))rank+=85;
+  else if(/\b(?:samantha|allison|serena|jamie|jenny|aria)\b/i.test(name))rank+=70;
+  else if(/\b(?:alex|aaron|daniel|oliver|kate|emma|sonia|ryan|natasha|william|amy)\b/i.test(name))rank+=52;
+  if(/\bgoogle\b/i.test(name))rank+=65;
+  if(/\bmicrosoft\b/i.test(name))rank+=55;
+  if(/^en[-_]US$/i.test(v.lang||''))rank+=20;
+  if(v.localService)rank+=8;
+  return rank;
+ };
+ return (list||[]).filter(v=>/^en(?:[-_]|$)/i.test(v.lang||'')&&!novelty.test((v.name||'')+' '+(v.voiceURI||'')))
+  .sort((a,b)=>score(b)-score(a));
+}
+function speakNative93(text,rate=1){
+ if(!text)return;
+ stop();
+ const seq=speechSeq;
+ if(!synth||!window.SpeechSynthesisUtterance){
+  speechStatus(tr('Voz del dispositivo no disponible.','Device speech unavailable.'));return;
+ }
+ let began=false,listener=null,timer=null;
+ const clean=()=>{
+  if(listener){synth.removeEventListener?.('voiceschanged',listener);listener=null}
+  if(timer!==null){clearTimeout(timer);timer=null}
+ };
+ function play(){
+  if(seq!==speechSeq){clean();return true}
+  refreshVoices();
+  let candidates=naturalVoices93();
+  if(!navigator.onLine||localFile)candidates=candidates.filter(v=>v.localService);
+  const chosen=candidates.find(v=>settings.voice&&v.voiceURI===settings.voice)||candidates[0];
+  if(!chosen)return false; // Never implicitly use the system's possibly novelty default voice.
+  clean();
+  try{
+   const u=new SpeechSynthesisUtterance(text);
+   u.lang=chosen.lang||'en-US';
+   u.voice=chosen;
+   u.rate=Math.max(.55,Math.min(1.6,Number(rate)||1));
+   u.volume=1;
+   utterance=u;
+   u.onstart=()=>{
+    began=true;
+    if(seq===speechSeq)speechStatus(tr('Reproduciendo · ','Playing · ')+chosen.name);
+   };
+   u.onend=()=>{if(seq===speechSeq)speechStatus(tr('Audio finalizado','Audio finished'))};
+   u.onerror=event=>{
+    if(seq===speechSeq)speechStatus(tr('Error de voz: selecciona Ava o Samantha en Ajustes.','Voice error: select Ava or Samantha in Settings.')+' ('+event.error+')');
+   };
+   synth.speak(u);
+   if(synth.paused)synth.resume();
+   setTimeout(()=>{
+    if(seq===speechSeq&&!began&&!synth.speaking)
+     speechStatus(tr('La voz no respondió. Revisa las voces inglesas instaladas en macOS.','The voice did not respond. Check installed English voices.'));
+   },2600);
+  }catch(error){
+   if(seq===speechSeq)speechStatus(tr('No fue posible iniciar la voz natural.','Could not start the natural voice.'));
+  }
+  return true;
+ }
+ if(play())return;
+ speechStatus(tr('Cargando voces inglesas naturales…','Loading natural English voices…'));
+ listener=()=>{if(seq===speechSeq)play();else clean()};
+ synth.addEventListener?.('voiceschanged',listener);
+ timer=setTimeout(()=>{
+  if(seq!==speechSeq){clean();return}
+  if(!play())speechStatus(tr('No hay voces inglesas naturales disponibles. Instala Ava (Premium) o Samantha (Enhanced) en macOS.','No natural English voice is available. Install Ava (Premium) or Samantha (Enhanced) on macOS.'));
+  clean();
+ },1800);
+}
 
 const audioMap93=D.audio93||{},audioData93=window.LOCAL_AUDIO93||{},audioCache93=new Map();
 const audioKeys94=new Map(Object.entries(audioMap93).map(([k,v])=>[norm(k),v]));
@@ -290,7 +365,7 @@ let bgSlot153=el('div','',p,'hyrule-background-settings153');
 bgSlot153.dataset.hyruleBackgroundSettings='1';
 window.HYRULE_BG153?.mountSettings(bgSlot153);
 
-let a=el('div','',g,'panel settings');el('h3',tr('Pronunciación','Pronunciation'),a);el('p',tr('Versión 9.5 · '+Object.keys(audioData93).length+' audios incluidos','Version 9.5 · '+Object.keys(audioData93).length+' bundled audio clips'),a,'muted');el('p',window.VOICE95==='piper-ljspeech'?tr('Voz neuronal Piper · inglés estadounidense · disponible sin conexión.','Piper neural voice · US English · available offline.'):tr('Voz local de respaldo.','Local fallback voice.'),a,'muted');link(a,'https://keithito.com/LJ-Speech-Dataset/','LJ Speech Dataset ↗');btn(tr('Actualizar aplicación sin borrar progreso','Refresh app without deleting progress'),refresh94,a,'secondary');soundIcon9(a,'volume',tr('Probar MP3: Infused','Test MP3: Infused'),()=>speak('Infused'));soundIcon9(a,'document',tr('Probar oración MP3','Test MP3 sentence'),()=>speak('The armor is infused with ancient power.'));refreshVoices();let voice=el('select','',a,'search');voice.append(new Option(tr('Automática (prioriza inglés US local)','Automatic (prefer local US English)'),' '));for(let v of voices.filter(x=>/^en[-_]/i.test(x.lang)||x.lang==='en'))voice.append(new Option(v.name+' · '+v.lang+(v.localService?' · local':''),v.voiceURI));voice.value=settings.voice||' ';voice.onchange=()=>{settings.voice=voice.value.trim();applySettings()};btn(tr('Actualizar lista de voces','Refresh voices'),()=>{refreshVoices();render()},a);soundIcon9(a,'volume',tr('Probar voz','Test voice'),()=>speak('The treasure is hidden beyond the mountains.'));el('p',tr('El catálogo usa MP3 incorporados, incluso sin internet. Las palabras nuevas pueden utilizar la voz del dispositivo.','Catalog audio uses bundled MP3s, even offline. New words may use device speech.'),a,'muted');
+let a=el('div','',g,'panel settings');el('h3',tr('Pronunciación','Pronunciation'),a);el('p',tr('Versión 9.5 · '+Object.keys(audioData93).length+' audios incluidos','Version 9.5 · '+Object.keys(audioData93).length+' bundled audio clips'),a,'muted');el('p',window.VOICE95==='piper-ljspeech'?tr('Voz neuronal Piper · inglés estadounidense · disponible sin conexión.','Piper neural voice · US English · available offline.'):tr('Voz local de respaldo.','Local fallback voice.'),a,'muted');link(a,'https://keithito.com/LJ-Speech-Dataset/','LJ Speech Dataset ↗');btn(tr('Actualizar aplicación sin borrar progreso','Refresh app without deleting progress'),refresh94,a,'secondary');soundIcon9(a,'volume',tr('Probar MP3: Infused','Test MP3: Infused'),()=>speak('Infused'));soundIcon9(a,'document',tr('Probar oración MP3','Test MP3 sentence'),()=>speak('The armor is infused with ancient power.'));refreshVoices();let voice=el('select','',a,'search');voice.append(new Option(tr('Automática (prioriza voz natural)','Automatic (prefer natural voice)'),' '));for(let v of naturalVoices93())voice.append(new Option(v.name+' · '+v.lang+(v.localService?' · local':''),v.voiceURI));voice.value=settings.voice||' ';voice.onchange=()=>{settings.voice=voice.value.trim();applySettings()};btn(tr('Actualizar lista de voces','Refresh voices'),()=>{refreshVoices();render()},a);soundIcon9(a,'volume',tr('Probar voz','Test voice'),()=>speak('The treasure is hidden beyond the mountains.'));el('p',tr('El catálogo usa MP3 incorporados, incluso sin internet. Las palabras nuevas pueden utilizar la voz del dispositivo.','Catalog audio uses bundled MP3s, even offline. New words may use device speech.'),a,'muted');
 let o=el('div','',g,'panel');el('p',tr('Para el catálogo ampliado y la voz neuronal, instala la aplicación y descarga el contenido desde tu avatar. La copia clásica conserva el catálogo de v9.5.','For the expanded catalog and neural speech, install the app and download content from your avatar. The classic copy keeps the v9.5 catalog.'),o,'muted');el('h3',tr('Descarga sin conexión','Offline download'),o);el('p',localFile?tr('Edición HTML local','Standalone HTML edition'):load('hyrule8:offlineVersion108','')==='v1017'?tr('Paquete descargado anteriormente. Puedes verificarlo de nuevo.','Package previously downloaded. You can verify it again.'):tr('Descarga las actividades, lecturas, catálogo y guía al dispositivo.','Download activities, readings, catalog and guide to your device.'),o);let r=el('div','',o,'row');let b=btn('',offlinePack,r,'primary');b.append(icon('download'),document.createTextNode(tr(' Descargar para usar sin señal',' Download for offline use')));b.disabled=localFile;btn(tr('Exportar diccionario completo','Export full dictionary'),()=>window.HYRULE_OFFLINE112.exportDictionary(),r).disabled=localFile;btn(tr('Exportar respaldo','Export backup'),exportBackup,r);let fi=el('input','',o);fi.type='file';fi.accept='application/json,.json';fi.onchange=()=>{if(fi.files[0])importBackup(fi.files[0])};el('p',tr('Importa un respaldo para llevar tu banco y progreso a otro archivo o dispositivo. En iPhone usa la copia web añadida a inicio; la vista previa de Archivos puede no ejecutar JavaScript. Las búsquedas externas y las voces remotas requieren conexión.','Import a backup to move your bank and progress. On iPhone use the web app added to Home Screen; Files preview may not execute JavaScript. External search and remote voices require internet.'),o,'muted');
 let n=el('div','',g,'panel settings reminder-settings141');
 el('h3',tr('Recordatorio diario','Daily reminder'),n);

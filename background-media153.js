@@ -25,6 +25,39 @@
   catch{return 'hyrule6:guest'}
  };
  const prefKey=()=>profile()+':background153:mode';
+ const speedKey=()=>profile()+':background153:speed';
+ const clampRate=value=>{
+  const number=Number(value);
+  return Number.isFinite(number)?Math.min(2,Math.max(.25,Math.round(number*4)/4)):1;
+ };
+ const getRate=()=>{
+  try{const stored=localStorage.getItem(speedKey());return stored===null?1:clampRate(stored)}
+  catch{return 1}
+ };
+ function applyVideoRate153(){
+  const rate=getRate();
+  if(video){video.defaultPlaybackRate=rate;video.playbackRate=rate}
+  const slider=activeSlot?.querySelector('.background-speed-slider156');
+  const output=activeSlot?.querySelector('.background-speed-value156');
+  if(slider)slider.value=String(rate);
+  if(output)output.textContent=rate.toFixed(2)+'×';
+  return rate;
+ }
+ function setPlaybackRate153(value,sync=true){
+  const rate=clampRate(value);
+  try{localStorage.setItem(speedKey(),String(rate))}catch{}
+  applyVideoRate153();
+  if(sync){
+   const assigned=profile();
+   const uid=assigned.startsWith('hyrule6:')&&assigned!=='hyrule6:guest'?assigned.slice(8):null;
+   if(uid){
+    const pending=cloudPending154(uid)||{};
+    queueCloud154(uid,{...pending,mode:getMode(),rate});
+    syncCloud154(true).catch(()=>{});
+   }
+  }
+  return rate;
+ }
  const storageKey=(kind,forProfile=profile())=>forProfile+'::'+kind;
  function getMode(){
   try{const m=localStorage.getItem(prefKey())||'original';return MODES.has(m)?m:'original'}catch{return 'original'}
@@ -112,11 +145,11 @@
    .eq('user_id',ctx.uid).eq('slot',CLOUD_SLOT).maybeSingle();
   if(error)throw error;
   const mode=data?.state?.mode;
-  return MODES.has(mode)?mode:null;
+  return MODES.has(mode)?{mode,rate:data?.state?.rate===undefined?null:clampRate(data.state.rate)}:null;
  }
- async function saveCloudMode154(ctx,mode){
+ async function saveCloudMode154(ctx,mode,rate=getRate()){
   const {data,error}=await ctx.client.from('hyrule_english_progress').upsert({
-   user_id:ctx.uid,slot:CLOUD_SLOT,state:{mode},updated_at:new Date().toISOString()
+   user_id:ctx.uid,slot:CLOUD_SLOT,state:{mode,rate:clampRate(rate)},updated_at:new Date().toISOString()
   },{onConflict:'user_id,slot'}).select('slot').single();
   if(error)throw error;
   if(data?.slot!==CLOUD_SLOT)throw Error('Supabase did not confirm background mode');
@@ -160,7 +193,8 @@
    try{
     cloudStatus154(tr('Sincronizando fondo con Supabase…','Syncing background with Supabase…'));
     let inventory=await cloudList154(ctx);
-    let serverMode=await cloudMode154(ctx);
+    const cloudSettings=await cloudMode154(ctx);
+    let serverMode=cloudSettings?.mode??null,serverRate=cloudSettings?.rate??null;
     if(profile()!==localOwner)return false;
     if(pending){
      if(pending.deleteKind){
@@ -173,8 +207,8 @@
       await uploadCloud154(ctx,pending.uploadKind,local);
       inventory=await cloudList154(ctx);
      }
-     await saveCloudMode154(ctx,pending.mode);
-     serverMode=pending.mode;
+     await saveCloudMode154(ctx,pending.mode,pending.rate??getRate());
+     serverMode=pending.mode;serverRate=clampRate(pending.rate??getRate());
      clearPending154(uid,pending.nonce);
     }else if(serverMode===null){
      const localMode=getMode();
@@ -187,14 +221,15 @@
       }
      }
      if(localMode==='original'||localMode==='none'||inventory[localMode]){
-      await saveCloudMode154(ctx,localMode);
-      serverMode=localMode;
+      await saveCloudMode154(ctx,localMode,getRate());
+      serverMode=localMode;serverRate=getRate();
      }
     }
     if(profile()!==localOwner)return false;
     if(!pending&&cloudPending154(uid))return false;
     if(serverMode!==null){
      localStorage.setItem(prefKey(),serverMode);
+     if(serverRate!==null){localStorage.setItem(speedKey(),String(serverRate));applyVideoRate153()}
      if(serverMode==='video'||serverMode==='image'){
       if(inventory[serverMode])await downloadCloud154(ctx,serverMode,inventory[serverMode]);
       else cloudStatus154(tr('Falta el archivo de fondo en Supabase.','Background file missing from Supabase.'));
@@ -275,7 +310,7 @@
   media.src=objectURL;
   document.body.dataset.hyruleBackground=requested;
   if(requested==='video'){
-   video.muted=true;video.loop=true;
+   video.muted=true;video.loop=true;applyVideoRate153();
    try{await video.play()}catch(error){
     if(stamp!==applyToken)return;
     announce(tr('Reproducción automática bloqueada. Pulsa «Activar video» en Ajustes.','Autoplay blocked. Press Enable video in Settings.'));
@@ -297,7 +332,7 @@
   }
   localStorage.setItem(prefKey(),mode);
   const uid=assigned.startsWith('hyrule6:')&&assigned!=='hyrule6:guest'?assigned.slice(8):null;
-  if(uid)queueCloud154(uid,{mode});
+  if(uid)queueCloud154(uid,{mode,rate:getRate()});
   await startMedia();updateModeButtons();
   const cloud=uid?await syncCloud154(true):false;
   announce(cloud?tr('Preferencia guardada en Supabase.','Preference saved in Supabase.'):
@@ -328,7 +363,7 @@
    navigator.storage?.persist?.().catch(()=>{});
    localStorage.setItem(prefKey(),kind);
    const uid=assigned.startsWith('hyrule6:')&&assigned!=='hyrule6:guest'?assigned.slice(8):null;
-   if(uid)queueCloud154(uid,{mode:kind,uploadKind:kind});
+   if(uid)queueCloud154(uid,{mode:kind,rate:getRate(),uploadKind:kind});
    await startMedia();await refreshMediaDetails();updateModeButtons();
    if(uid){
     announce(tr('Subiendo a Supabase…','Uploading to Supabase…'));
@@ -347,7 +382,7 @@
    const nextMode=current===kind?'original':current;
    if(current===kind)localStorage.setItem(prefKey(),'original');
    const uid=assigned.startsWith('hyrule6:')&&assigned!=='hyrule6:guest'?assigned.slice(8):null;
-   if(uid)queueCloud154(uid,{mode:nextMode,deleteKind:kind});
+   if(uid)queueCloud154(uid,{mode:nextMode,rate:getRate(),deleteKind:kind});
    if(current===kind)await startMedia();
    await refreshMediaDetails();updateModeButtons();
    const synced=uid?await syncCloud154(true):false;
@@ -391,6 +426,21 @@
    b.type='button';b.dataset.mode=value;
    b.addEventListener('click',()=>setMode(value));
   }
+  const speedSection=make('div',null,slot,'background-speed156');
+  const speedHeading=make('div',null,speedSection,'background-speed-heading156');
+  const speedLabel=make('label',tr('Velocidad del video de fondo','Background video speed'),speedHeading,'background-speed-label156');
+  const speedValue=make('output',getRate().toFixed(2)+'×',speedHeading,'background-speed-value156');
+  speedValue.setAttribute('aria-live','off');
+  const speedSlider=make('input',null,speedSection,'background-speed-slider156');
+  speedSlider.type='range';speedSlider.id='background-speed-slider156';
+  speedSlider.min='0.25';speedSlider.max='2';speedSlider.step='0.25';speedSlider.value=String(getRate());
+  speedLabel.setAttribute('for','background-speed-slider156');
+  speedSlider.setAttribute('aria-label',tr('Velocidad de reproducción del video','Video playback speed'));
+  speedSlider.addEventListener('input',()=>setPlaybackRate153(speedSlider.value,false));
+  speedSlider.addEventListener('change',()=>setPlaybackRate153(speedSlider.value,true));
+  const speedTicks=make('div',null,speedSection,'background-speed-ticks156');
+  for(const label of ['0.25×','0.5×','1×','1.5×','2×'])make('span',label,speedTicks);
+  make('p',tr('Se aplica al instante, incluso si el video está reproduciéndose. 1× es la velocidad original. Se guarda por usuario y se sincroniza con Supabase al iniciar sesión.','Changes instantly, including while video is playing. 1× is the original speed. Saved per user and synced through Supabase when signed in.'),speedSection,'background-speed-description156');
   const groups=make('div',null,slot,'background-uploads153');
   for(const kind of ['video','image']){
    const block=make('div',null,groups,'background-upload153');
@@ -418,7 +468,7 @@
    cloudLastAt=0;await syncCloud154(true);
    const buttonMode=getMode();if(buttonMode==='video'||buttonMode==='image')await startMedia();
   });
-  updateModeButtons();refreshMediaDetails();
+  updateModeButtons();applyVideoRate153();refreshMediaDetails();
   syncCloud154().catch(()=>{});
  }
  function checkOwner(){
@@ -437,6 +487,6 @@
  window.addEventListener('online',()=>{cloudLastAt=0;syncCloud154(true).catch(()=>{})});
  window.addEventListener('storage',event=>{if(event.key?.endsWith(':background153:mode'))startMedia()});
  window.addEventListener('hyrule:sync',checkOwner);
- window.HYRULE_BG153={mountSettings,setMode,refresh:startMedia,sync:()=>syncCloud154(true)};
+ window.HYRULE_BG153={mountSettings,setMode,setPlaybackRate:setPlaybackRate153,refresh:startMedia,sync:()=>syncCloud154(true)};
  startMedia();setTimeout(()=>syncCloud154().catch(()=>{}),850);
 })();

@@ -433,3 +433,61 @@ body[data-hyrule-palette] #study .mission-steps111 span:not(.current):not(.compl
   margin-inline:0!important;
  }
 }
+
+
+/* v10.36.31 · Settings scroll surface: separate the scrollable floating
+   settings dialog from the page whose scrolling is intentionally locked. */
+@media (min-width:1000px) {
+ body[data-hyrule-palette] #study.settings-page104.settings-screen105,
+ body[data-hyrule-palette].nav-collapsed143 #study.settings-page104.settings-screen105 {
+  position:fixed!important;
+  inset:calc(87px + env(safe-area-inset-top,0px)) auto
+        calc(14px + env(safe-area-inset-bottom,0px)) 25vw!important;
+  box-sizing:border-box!important;
+  width:50vw!important;
+  min-width:0!important;
+  max-width:50vw!important;
+  min-height:0!important;
+  height:auto!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:clamp(12px,1.5vw,22px)!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  overscroll-behavior-y:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+  touch-action:pan-y!important;
+  scrollbar-width:thin;
+  scrollbar-gutter:stable;
+  scroll-padding-top:14px;
+  z-index:45!important;
+ }
+}
+@media (max-width:999px) {
+ body[data-hyrule-palette] #study.settings-page104.settings-screen105,
+ body[data-hyrule-palette].nav-collapsed143 #study.settings-page104.settings-screen105 {
+  position:fixed!important;
+  inset:calc(70px + env(safe-area-inset-top,0px)) 9px
+        calc(10px + env(safe-area-inset-bottom,0px)) 9px!important;
+  box-sizing:border-box!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:none!important;
+  min-height:0!important;
+  height:auto!important;
+  max-height:none!important;
+  margin:0!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  overscroll-behavior-y:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+  touch-action:pan-y!important;
+  scrollbar-width:thin;
+  scrollbar-gutter:stable;
+  scroll-padding-top:12px;
+  z-index:45!important;
+ }
+}
+body[data-hyrule-palette] #study.settings-page104.settings-screen105:focus {
+ outline:none!important;
+}

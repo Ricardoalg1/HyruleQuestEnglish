@@ -33,3 +33,65 @@ button.world-link157 svg{height:1.1rem;width:1.1rem}
 }
 /* Keep the close button and search field accessible over the floating player. */
 body:has(#overlay:not([hidden])) .hyrule-music-dock138{visibility:hidden!important;pointer-events:none!important}
+
+/* Shared artwork, isolated from the rotating faces and their pointer events. */
+#study .scene158,#study .swipe-face92>.scene158{
+  display:block;position:absolute!important;inset:0;width:100%;height:100%;overflow:hidden;
+  background:radial-gradient(ellipse at 70% 32%,#829575,#294e44 57%,#102d27);
+  z-index:0!important;pointer-events:none;user-select:none;border-radius:inherit
+}
+#study .scene158 img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-height:none;max-width:none;object-position:50% 35%;pointer-events:none}
+#study .scene158 .wash158{filter:blur(14px) saturate(1.25);transform:scale(1.18);opacity:.7}
+#study .quest158{position:relative;overflow:hidden;isolation:isolate}
+#study .quest158.illustrated158{min-height:clamp(206px,23vw,268px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(16px,3vw,36px)}
+#study .quest158 .portrait158 .subject158{width:50%;inset:0 0 0 auto;object-fit:contain;filter:drop-shadow(0 7px 12px #06181070)}
+#study .quest158 .scene158::after,#study .swipe-face92 .scene158::after{
+  content:"";position:absolute;inset:0;background:linear-gradient(95deg,#061f1cf7 0%,#0a2521d9 33%,#0a241f9c 54%,#13241910 79%)
+}
+#study .quest158.illustrated158>:not(.scene158){position:relative;z-index:1;max-width:65%;overflow-wrap:anywhere}
+#study .quest158.illustrated158 .word{display:flex;align-items:flex-start;flex-direction:column;gap:.5rem;margin-bottom:.6rem}
+#study .quest158.illustrated158 p:empty{display:none}
+body #study .quest158.illustrated158 :is(.word,.token,.ipa9,p,a,.world-link157),
+body #study .swipe-face92.illustrated158 :is(.word,.swipe-meaning92,.swipe-backword92,.swipe-badge92,.swipe-hint92,.swipe-bottomhint92,.swipe-example92,.swipe-translation92,.ipa9,.token){
+ color:#fffae3!important;text-shadow:0 1px 5px #071c19!important
+}
+body #study .quest158.illustrated158 .word .token{background:transparent!important;border-color:#eaca84!important;font-size:clamp(1.65rem,3.8vw,2.8rem);line-height:1.1;white-space:normal;text-align:left}
+body #study .illustrated158 button.world-link157{background:#102920db!important;color:#ffecb8!important;border-color:#e3c583a8!important}
+#study .swipe-face92 .portrait158 .subject158{object-position:center 14%}
+body #study .swipe-face92.illustrated158::after{display:none!important}
+#study .swipe-face92 .scene158::after{background:linear-gradient(180deg,#08231bd1 0%,#0a211d0a 22%,#061f1960 37%,#061e19eb 69%,#071f1af5)}
+body #study .swipe-face92.illustrated158 .swipe-center92{justify-content:flex-end;padding-bottom:.4rem}
+body #study .swipe-face92.illustrated158 .swipe-emblem92{display:none}
+body #study .swipe-face92.illustrated158 .swipe-word92{font-size:clamp(1.5rem,4vw,2.2rem);margin:0;padding:.18rem .55rem;background:#061e1973;border-radius:.6rem}
+body #study .swipe-face92.illustrated158 .swipe-backcontent92{background:#071d19c7!important;padding:.65rem;display:flex;flex-direction:column;justify-content:safe center;align-items:center}
+body #study .swipe-face92.illustrated158 .swipe-meaning92{font-size:clamp(1.28rem,4vw,1.85rem);line-height:1.24}
+#study .corpus-entry107.has-thumb158{position:relative;display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;overflow:hidden;gap:.33rem}
+#study .corpus-entry107.has-thumb158::before{content:"";display:block;width:100%;height:112px}
+#study .corpus-entry107.has-thumb158 .scene158{height:112px;border-radius:0;background:radial-gradient(ellipse at 50% 60%,#e3d29b47,#57826835);border-bottom:1px solid #be9e614a}
+#study .corpus-entry107 .scene158 .subject158{object-fit:contain;object-position:center;padding:7px;filter:drop-shadow(0 5px 4px #071f1933);transition:transform .25s}
+#study .corpus-entry107:hover .scene158 .subject158{transform:scale(1.07)}
+@media(max-width:540px){
+ #study .quest158.illustrated158>:not(.scene158){max-width:76%}
+ #study .quest158 .portrait158 .subject158{width:46%;object-position:center right}
+ #study .quest158 .scene158::after{background:linear-gradient(90deg,#06231ff5,#0c2924af 57%,#0c292408 84%)}
+ #study .quest158.illustrated158 .soundrow9{gap:5px}
+ #study .swipe-face92.illustrated158 .swipe-hint92{display:none}
+}
+#study .quest158 .portrait158 .subject158{width:auto;max-width:52%;left:75%;right:auto;transform:translateX(-50%);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+body #study .swipe-face92.illustrated158 .swipe-meaning92{font-size:clamp(1.1rem,3vw,1.42rem)!important;line-height:1.18}
+body #study .swipe-face92.illustrated158 .swipe-backcontent92{gap:.35rem}
+body #study .swipe-face92.illustrated158 .swipe-backword92{font-size:1rem}
+#study .wiki-frame129{display:block;max-width:100%;border-radius:16px}
+/* Give the reader its own quiet surface without changing user preferences. */
+body:has(.wiki-frame129) #hyrule-ambient139{visibility:hidden}
+#study iframe.wiki-frame129{scroll-margin-top:76px}
+body:has(.wiki-frame129,.quest158,.corpus-entry107,.swipe-stage92) #hyrule-music-dock138:not(:hover):not(:focus-within):not(.is-dragging139){
+ width:42px!important;height:42px!important;overflow:hidden!important;padding:5px!important;border-radius:50%!important
+}
+body:has(.wiki-frame129,.quest158,.corpus-entry107,.swipe-stage92) #hyrule-music-dock138:not(:hover):not(:focus-within):not(.is-dragging139) .hyrule-music-head138{width:max-content}
+body:has(.wiki-frame129) #motes{visibility:hidden!important}
+@media(max-width:500px){
+ #study .quest158.illustrated158 .soundrow9{max-width:61%;flex-wrap:wrap}
+ #study .quest158.illustrated158 .soundrow9 .sound9{padding:6px;min-height:38px;min-width:38px}
+ #study .swipe-face92.illustrated158 .swipe-meaning92{font-size:1.08rem!important}
+}

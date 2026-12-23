@@ -7,6 +7,8 @@
 <title>Hyrule Wiki · English Quest</title>
 <link rel="icon" href="/icon192.png">
 <link rel="stylesheet" href="/wiki/wiki11.css?v=1036.11">
+<link rel="stylesheet" href="/wiki/atlas158.css">
+<script defer src="/wiki-art158.js"></script>
 </head>
 <body>
 <header class="wiki-top">
@@ -24,11 +26,11 @@
         <small>ENCICLOPEDIA</small>
         <h1>Hyrule Wiki</h1>
       </div>
-      <button id="sideToggle" type="button" aria-label="Ocultar índice">☰</button>
+      <button id="filters158" type="button" aria-expanded="false" aria-controls="filterPanel158">Filtros</button>
     </div>
 
-    <input id="wikiSearch" type="search" placeholder="Buscar artículo…" autocomplete="off">
-    <div class="filters">
+    <label class="find158"><input aria-label="Buscar artículo" id="wikiSearch" type="search" placeholder="Buscar artículo…" autocomplete="off"></label>
+    <div id="filterPanel158"><div class="filters">
       <select id="categoryFilter" aria-label="Categoría"><option value="">Todas las categorías</option></select>
       <select id="gameFilter" aria-label="Juego"><option value="">Todos los juegos</option></select>
       <label><input id="offlineOnly" type="checkbox"> Solo offline</label>
@@ -45,10 +47,12 @@
       </div>
     </details>
 
-    <nav id="wikiTree" aria-label="Índice de artículos"></nav>
+    </div>
   </aside>
 
+  <aside id="sections158" aria-label="Secciones del artículo" hidden></aside>
   <section class="wiki-main">
+    <button type="button" id="returnIndex158">Volver al índice</button>
     <div class="view-tabs" role="tablist">
       <button id="articlesTab" class="active" role="tab" aria-selected="true">Artículos</button>
       <button id="galleryTab" role="tab" aria-selected="false">Galería</button>
@@ -56,7 +60,7 @@
 
     <section id="articleCatalog" class="article-catalog"><div class="wiki-section-loading11" role="status"><span class="article-spinner11" aria-hidden="true"></span><strong>Cargando categorías y artículos…</strong></div></section>
 
-    <section id="welcome" class="welcome-card compact-welcome">
+    <section id="welcome" hidden class="welcome-card compact-welcome">
       <span class="eyebrow">HYRULE KNOWLEDGE BASE</span>
       <h2>Explora la enciclopedia de Hyrule</h2>
       <p>Lee online sin descargar. Guarda solo lo que quieras para usarlo offline.</p>
@@ -65,6 +69,7 @@
 
     <article id="articleView" class="article-view" hidden>
       <div class="article-head">
+        <button id="portrait158" type="button" hidden></button>
         <div>
           <div id="articleTags" class="tags"></div>
           <h2 id="articleTitle"></h2>
@@ -93,6 +98,6 @@
   </form>
 </dialog>
 
-<script type="module" src="/wiki/reader11.mjs?v=1036.39"></script>
+<script type="module" src="/wiki/reader11.mjs?v=1036.40"></script>
 </body>
 </html>

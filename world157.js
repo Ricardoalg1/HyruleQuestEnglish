@@ -159,25 +159,102 @@
     }
     return scored.sort((a,b)=>b.score-a.score).map(x=>x.img);
   }
+  // Share the article's image store with practice and glossary. Browsing a
+  // list never downloads whole articles or marks them as saved.
+  const pendingArt=new Map();
+  async function getArt(img,signal){
+    const hash=img.sha256;
+    if(hash){
+      const {api,offline}=await reader();
+      const saved=await offline.get('assets',hash).catch(()=>null);
+      if(saved?.blob)return saved.blob;
+      if(img.status==='ready' && navigator.onLine){
+        try{
+          const assets=await api.assetsByHashes([hash],signal);
+          if(assets.length){
+            await offline.download({articles:[],assets,fetchObject:(p,s)=>api.object(p,s),signal});
+            return (await offline.get('assets',hash))?.blob;
+          }
+        }catch(e){if(signal?.aborted)throw e}
+      }
+    }
+    if(/^https:\/\/cdn\.wikimg\.net\/en\/zeldawiki\//.test(img.source_url))
+      return (await cached(img.source_url,signal)).blob();
+  }
+  function imageRef(row){
+    if(!row || row.related)return;
+    if(row.thumbnail)return {source_url:row.thumbnail};
+    const ref=window.WIKI_ART158?.[row.slug];
+    if(!ref)return;
+    return /^[a-f0-9]{64}$/.test(ref)?{sha256:ref,status:'ready'}:
+      {source_url:'https://cdn.wikimg.net/en/zeldawiki/images/'+ref};
+  }
+  function sharedArt(ref){
+    const id=ref.sha256||ref.source_url;
+    if(!pendingArt.has(id))pendingArt.set(id,getArt(ref).finally(()=>pendingArt.delete(id)));
+    return pendingArt.get(id);
+  }
+  async function paint(targets,row,ref,small){
+    if(!targets.some(n=>n.isConnected))return;
+    try{
+      const blob=await sharedArt(ref);
+      if(!blob||!targets.some(n=>n.isConnected))return;
+      const url=URL.createObjectURL(blob);
+      try{
+        await Promise.allSettled(targets.map(async host=>{
+          const art=new Image();
+          art.alt='';art.draggable=false;art.className='subject158';art.src=url;
+          await art.decode();
+          if(!host.isConnected)return;
+          const layer=document.createElement('span');
+          layer.className='scene158';layer.setAttribute('aria-hidden','true');
+          layer.dataset.subject=row.english;
+          if(!small && art.naturalWidth/art.naturalHeight<1.24){
+            const wash=new Image();wash.src=url;wash.alt='';wash.className='wash158';
+            await wash.decode();
+            layer.append(wash);layer.classList.add('portrait158');
+          }
+          layer.append(art);
+          host.prepend(layer);
+          host.classList.add('illustrated158');
+        }));
+      }finally{URL.revokeObjectURL(url)}
+    }catch{/* Leave the neutral theme intact when an asset is unavailable. */}
+    finally{
+      for(const host of targets)if(!host.classList.contains('illustrated158'))host.classList.remove('has-thumb158');
+    }
+  }
+  const thumbs=new WeakMap(), queue=[];
+  let busy=0;
+  function pump(){
+    while(busy<4 && queue.length){
+      const host=queue.shift(),job=thumbs.get(host);
+      if(!host.isConnected||!job)continue;
+      busy++;
+      paint([host],job.row,job.ref,true).finally(()=>{busy--;pump()});
+    }
+  }
+  const observer=new IntersectionObserver(items=>{
+    for(const item of items)if(item.isIntersecting){
+      observer.unobserve(item.target);queue.push(item.target);
+    }
+    pump();
+  },{rootMargin:'120px'});
+  function illustration(w,targets,small=false){
+    const row=find(w.english),ref=imageRef(row);
+    if(!ref || (w.english==='link'&&!w.wiki157))return;
+    if(small){
+      const card=targets[0];card.classList.add('has-thumb158');
+      thumbs.set(card,{row,ref});observer.observe(card);
+    }else void paint(targets,row,ref,false);
+  }
+  function clearThumbs(){observer.disconnect();queue.length=0}
   async function picture(fig,row,content,signal){
     const fallback=row.thumbnail?[{source_url:row.thumbnail}]:[];
     for(const img of [...artFor(row,content),...fallback].slice(0,3)){
       if(signal.aborted)return;
       try{
-        let blob;
-        if(img.sha256){
-          const {api,offline}=await reader();
-          blob=(await offline.get('assets',img.sha256).catch(()=>null))?.blob;
-          if(!blob && img.status==='ready'){
-            try{
-              const assets=await api.assetsByHashes([img.sha256],signal);
-              await offline.download({articles:[],assets,fetchObject:(p,s)=>api.object(p,s),signal});
-              blob=(await offline.get('assets',img.sha256))?.blob;
-            }catch{}
-          }
-        }
-        if(!blob && /^https:\/\/cdn\.wikimg\.net\/en\/zeldawiki\//.test(img.source_url))
-          blob=await (await cached(img.source_url,signal)).blob();
+        const blob=await getArt(img,signal);
         if(!blob || signal.aborted)continue;
         const url=URL.createObjectURL(blob),image=new Image();
         image.alt=img.alt||row.title;image.src=url;
@@ -253,5 +330,5 @@
     parent.scrollTop=0;parent.parentElement.scrollTop=0;
     void fill(row,fig,body,active.signal);
   }
-  window.World157={match,find,record,upgrade,choices,articleButton,parts,cancel,renderArticle,oldLabels};
+  window.World157={illustration,clearThumbs,match,find,record,upgrade,choices,articleButton,parts,cancel,renderArticle,oldLabels};
 })();

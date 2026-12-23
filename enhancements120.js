@@ -194,9 +194,7 @@
     'https://cdn.wikimg.net/en/zeldawiki/images/1/1e/BotW_Zelda_Artwork.png'
   ];
   const addVisuals10 = () => {
-    document.querySelectorAll('.swipe-face92 .card-art93').forEach((img, i) => {
-      img.src = visualAssets10[i % visualAssets10.length]; img.loading = 'lazy'; img.decoding = 'async';
-    });
+    if(mode!=='evaluation')return;
     const active = document.querySelector('#study .options')?.closest('.panel');
     if (active && !active.classList.contains('adventure-art10')) {
       const word = active.querySelector('.word')?.textContent || '';

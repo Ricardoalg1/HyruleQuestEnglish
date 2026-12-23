@@ -5,6 +5,8 @@
  if(!trigger)return;
  let overlay=null,previousFocus=null;
  const recent=[
+  ['v10.36.41 · Academia de Hyrule',
+   'Programación incluye seis misiones de Java y seis de Spring Boot con vocabulario en inglés, pistas y soluciones explicadas. Tu avance se guarda por perfil en este navegador.'],
   ['v10.36.40 · Hyrule en imágenes',
    'Aventura, las dos caras de las tarjetas y el glosario utilizan ilustraciones de sus artículos. La wiki reúne el índice en una sola vista, con navegación lateral por secciones y regreso a los resultados.'],
   ['v10.36.39 · El mundo de Hyrule',

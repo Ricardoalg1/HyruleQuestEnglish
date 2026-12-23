@@ -11,7 +11,7 @@
  let databasePromise=null,layer=null,video=null,image=null,objectURL=null;
  let activeMode='original',owner='',applyToken=0,activeSlot=null,refreshToken=0;
  let cloudPromise=null,cloudLastOwner=null,cloudLastAt=0,cloudInventory={video:null,image:null};
- let libraryVideos=[],libraryOwner='',libraryRequest=0,libraryMessage='',libraryBusy=false;
+ let libraryVideos=[],libraryOwner='',libraryRequest=0,libraryMessage='',libraryBusy=false,libraryAuthOwner='';
  const lang=()=>document.documentElement.lang==='en'?'en':'es';
  const tr=(es,en)=>lang()==='en'?en:es;
  const make=(tag,content,parent,cls)=>{
@@ -269,6 +269,8 @@
    if(stamp!==libraryRequest||assigned!==profile())return;
    libraryVideos=cached?.items||[];
    const ctx=await cloudAuth154();
+   if(stamp!==libraryRequest||assigned!==profile())return;
+   libraryAuthOwner=ctx?.uid||'';
    if(ctx){
     const items=[];
     for(let from=0;;from+=100){
@@ -565,9 +567,11 @@
   if(owner!==profile()){
    cloudLastOwner=null;cloudLastAt=0;cloudInventory={video:null,image:null};
    startMedia();if(activeSlot?.isConnected){updateModeButtons();refreshMediaDetails()}
-   libraryVideos=[];libraryOwner='';++libraryRequest;
+   libraryVideos=[];libraryOwner='';libraryAuthOwner='';++libraryRequest;
    if(activeSlot?.isConnected)refreshLibrary153();
   }
+  const readyUser=window.HYRULE_BACKGROUND_AUTH154?.()?.session?.user?.id;
+  if(activeSlot?.isConnected&&!libraryBusy&&readyUser&&profile()==='hyrule6:'+readyUser&&libraryAuthOwner!==readyUser)refreshLibrary153();
   syncCloud154().catch(()=>{});
  }
  document.addEventListener('visibilitychange',()=>{
@@ -576,7 +580,7 @@
   checkOwner();
  });
  window.addEventListener('focus',checkOwner);
- window.addEventListener('online',()=>{cloudLastAt=0;syncCloud154(true).catch(()=>{})});
+ window.addEventListener('online',()=>{cloudLastAt=0;syncCloud154(true).catch(()=>{});if(activeSlot?.isConnected)refreshLibrary153()});
  window.addEventListener('storage',event=>{if(event.key?.endsWith(':background153:mode'))startMedia()});
  window.addEventListener('hyrule:sync',checkOwner);
  window.addEventListener('hyrule:personal-media-updated',()=>{if(activeSlot?.isConnected)refreshLibrary153()});

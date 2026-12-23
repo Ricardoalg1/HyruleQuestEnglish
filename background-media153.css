@@ -19,6 +19,10 @@ body > #hyrule-parallax{
 }
 #hyrule-parallax .hyrule-custom-video153[hidden],
 #hyrule-parallax .hyrule-custom-image153[hidden]{display:none!important}
+#hyrule-parallax .hyrule-custom-video153{
+ transform:scale(var(--background-video-scale153,1))!important;
+ transform-origin:center!important;
+}
 #hyrule-parallax .hyrule-art{z-index:0}
 #hyrule-parallax .hyrule-veil{z-index:2;pointer-events:none}
 body[data-hyrule-background="video"] #hyrule-parallax .hyrule-art,

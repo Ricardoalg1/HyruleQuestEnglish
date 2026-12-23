@@ -1,10 +1,12 @@
-/* Independent version-history window — Hyrule 10.36.37 */
+/* Independent version-history window — Hyrule 10.36.38 */
 (() => {
  'use strict';
  const trigger=document.getElementById('versionTrigger141');
  if(!trigger)return;
  let overlay=null,previousFocus=null;
  const recent=[
+  ['v10.36.38 · Fondo sin franjas de cine',
+   'Detección de franjas negras incorporadas al video y recorte automático para llenar la ventana. El encuadre se adapta al cambiar el tamaño de pantalla; se conservan la velocidad y los videos de la biblioteca.'],
   ['v10.36.37 · Videos como fondo y biblioteca',
    'Fondo de video ajustado a toda la ventana en móvil y escritorio, sin bordes; selector de videos de Mi biblioteca en Ajustes y botón Usar de fondo en cada video. Copia local de los videos elegidos para reproducirlos sin conexión y sincronización privada por cuenta.'],
   ['v10.36.17 · Detalles del encabezado',

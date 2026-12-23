@@ -12,6 +12,7 @@
  let activeMode='original',owner='',applyToken=0,activeSlot=null,refreshToken=0;
  let cloudPromise=null,cloudLastOwner=null,cloudLastAt=0,cloudInventory={video:null,image:null};
  let libraryVideos=[],libraryOwner='',libraryRequest=0,libraryMessage='',libraryBusy=false,libraryAuthOwner='';
+ let crop153=null,cropCandidate153=null,cropMatches153=0,cropTime153=-1,cropCanvas153=null;
  const lang=()=>document.documentElement.lang==='en'?'en':'es';
  const tr=(es,en)=>lang()==='en'?en:es;
  const make=(tag,content,parent,cls)=>{
@@ -354,6 +355,7 @@
   video.setAttribute('playsinline','');video.setAttribute('webkit-playsinline','');
   video.setAttribute('muted','');video.setAttribute('loop','');
   video.disablePictureInPicture=true;video.setAttribute('aria-hidden','true');video.hidden=true;
+  video.addEventListener('timeupdate',detectVideoBorders153);
   video.addEventListener('error',()=>{
    if(activeMode!=='video')return;
    const ui=activeSlot?.querySelector('.background-status153');
@@ -363,7 +365,54 @@
   });
   layer.insertBefore(image,veil);layer.insertBefore(video,veil);
  }
+ function fitVideoContent153(){
+  if(!crop153||!video?.videoWidth||!layer)return;
+  const {width,height}=layer.getBoundingClientRect();
+  const base=Math.max(width/video.videoWidth,height/video.videoHeight);
+  const cover=Math.max(width/(video.videoWidth*crop153.width),height/(video.videoHeight*crop153.height));
+  video.style.setProperty('--background-video-scale153',String(Math.max(1,cover/base)));
+ }
+ function detectVideoBorders153(){
+  // Uploaded trailers can contain encoded cinema bars. object-fit alone cannot
+  // remove them. Accept only symmetric, consistently black borders across
+  // three distinct frames with a lit center; ignore black title/fade frames.
+  if(crop153||!video||video.hidden||video.readyState<2||video.currentTime>120||video.currentTime-cropTime153<.5)return;
+  cropTime153=video.currentTime;
+  const w=160,h=Math.max(16,Math.min(160,Math.round(w*video.videoHeight/video.videoWidth)));
+  cropCanvas153||=document.createElement('canvas');
+  cropCanvas153.width=w;cropCanvas153.height=h;
+  try{
+   const ctx=cropCanvas153.getContext('2d',{willReadFrequently:true});
+   ctx.drawImage(video,0,0,w,h);
+   const pixels=ctx.getImageData(0,0,w,h).data;
+   const dark=(x,y)=>{const i=(y*w+x)*4;return Math.max(pixels[i],pixels[i+1],pixels[i+2])<20};
+   const row=y=>{let n=0;for(let x=0;x<w;x++)if(dark(x,y))n++;return n/w>=.98};
+   const col=x=>{let n=0;for(let y=0;y<h;y++)if(dark(x,y))n++;return n/h>=.98};
+   let top=0,bottom=0,left=0,right=0;
+   while(top<h*.24&&row(top))top++;
+   while(bottom<h*.24&&row(h-1-bottom))bottom++;
+   while(left<w*.24&&col(left))left++;
+   while(right<w*.24&&col(w-1-right))right++;
+   if(top>=h*.24||bottom>=h*.24||left>=w*.24||right>=w*.24)return;
+   if(Math.abs(top-bottom)>2||Math.abs(left-right)>2)return;
+   if(Math.min(top,bottom)<2)top=bottom=0;
+   if(Math.min(left,right)<2)left=right=0;
+   if(!top&&!left){cropCandidate153=null;cropMatches153=0;return}
+   let lit=0,total=0;
+   for(let y=Math.floor(h*.3);y<h*.7;y++)for(let x=Math.floor(w*.3);x<w*.7;x++){total++;if(!dark(x,y))lit++}
+   if(lit/total<.3)return;
+   const bounds=[top,bottom,left,right];
+   cropMatches153=cropCandidate153&&bounds.every((n,i)=>Math.abs(n-cropCandidate153[i])<=1)?cropMatches153+1:1;
+   cropCandidate153=bounds;
+   if(cropMatches153<3)return;
+   // Include one sample pixel at each detected edge to cover compression seams.
+   crop153={width:(w-left-right-(left?2:0))/w,height:(h-top-bottom-(top?2:0))/h};
+   fitVideoContent153();
+  }catch{cropTime153=Infinity}
+ }
  function clearMedia(){
+  crop153=null;cropCandidate153=null;cropMatches153=0;cropTime153=-1;
+  video?.style.removeProperty('--background-video-scale153');
   if(video){video.pause();video.hidden=true;video.removeAttribute('src');video.load()}
   if(image){image.hidden=true;image.removeAttribute('src')}
   if(objectURL){URL.revokeObjectURL(objectURL);objectURL=null}
@@ -580,6 +629,7 @@
   checkOwner();
  });
  window.addEventListener('focus',checkOwner);
+ window.addEventListener('resize',fitVideoContent153,{passive:true});
  window.addEventListener('online',()=>{cloudLastAt=0;syncCloud154(true).catch(()=>{});if(activeSlot?.isConnected)refreshLibrary153()});
  window.addEventListener('storage',event=>{if(event.key?.endsWith(':background153:mode'))startMedia()});
  window.addEventListener('hyrule:sync',checkOwner);

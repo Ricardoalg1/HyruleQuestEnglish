@@ -1,6 +1,6 @@
 /* Hyrule English Quest · custom wallpaper 153.
  * Available for guest and signed-in users. Files are stored on the current
- * device in IndexedDB under each profile; no media is uploaded to a server.
+ * device in IndexedDB under each profile and in private Supabase Storage.
  */
 (()=>{
  'use strict';
@@ -11,6 +11,7 @@
  let databasePromise=null,layer=null,video=null,image=null,objectURL=null;
  let activeMode='original',owner='',applyToken=0,activeSlot=null,refreshToken=0;
  let cloudPromise=null,cloudLastOwner=null,cloudLastAt=0,cloudInventory={video:null,image:null};
+ let libraryVideos=[],libraryOwner='',libraryRequest=0,libraryMessage='',libraryBusy=false;
  const lang=()=>document.documentElement.lang==='en'?'en':'es';
  const tr=(es,en)=>lang()==='en'?en:es;
  const make=(tag,content,parent,cls)=>{
@@ -259,11 +260,90 @@
   return local;
  }
 
+ async function refreshLibrary153(){
+  const assigned=profile(),stamp=++libraryRequest;
+  libraryOwner=assigned;libraryBusy=true;libraryVideos=[];
+  libraryMessage=tr('Cargando tus videos…','Loading your videos…');drawLibrary153();
+  try{
+   const cached=await read('library-videos',assigned).catch(()=>null);
+   if(stamp!==libraryRequest||assigned!==profile())return;
+   libraryVideos=cached?.items||[];
+   const ctx=await cloudAuth154();
+   if(ctx){
+    const items=[];
+    for(let from=0;;from+=100){
+     const {data,error}=await ctx.client.from('hyrule_personal_media')
+      .select('id,kind,title,storage_path,mime,bytes,created_at').eq('user_id',ctx.uid)
+      .eq('kind','video').order('created_at',{ascending:false}).range(from,from+99);
+     if(error)throw error;
+     items.push(...(data||[]));
+     if(!data||data.length<100)break;
+    }
+    if(stamp!==libraryRequest||assigned!==profile())return;
+    libraryVideos=items.filter(item=>item.storage_path?.startsWith(ctx.uid+'/'));
+    await write('library-videos',{items:libraryVideos},assigned);
+    libraryMessage=libraryVideos.length?tr('Elige un video para usarlo en toda la pantalla.','Choose a video to cover the screen.'):
+     tr('Todavía no tienes videos en Mi biblioteca.','You have no videos in My library yet.');
+   }else libraryMessage=navigator.onLine?tr('Inicia sesión para ver los videos de tu biblioteca.','Sign in to see your library videos.'):
+    tr('Sin conexión. Puedes usar los videos que ya guardaste en este dispositivo.','Offline. You can use videos already saved on this device.');
+  }catch(error){libraryMessage=tr('No se pudo actualizar la biblioteca: ','Could not refresh the library: ')+(error?.message||String(error))}
+  finally{if(stamp===libraryRequest&&assigned===profile()){libraryBusy=false;drawLibrary153()}}
+ }
+ async function useLibraryVideo153(item){
+  const assigned=profile();
+  if(libraryOwner!==assigned||!libraryVideos.some(video=>video.id===item.id))throw Error(tr('Actualiza tu biblioteca antes de elegir el video.','Refresh your library before selecting a video.'));
+  announce(tr('Preparando video de la biblioteca…','Preparing library video…'));
+  let entry=await read('library-video:'+item.id,assigned).catch(()=>null);
+  if(!entry?.blob){
+   const ctx=await cloudAuth154();
+   if(!ctx||assigned!=='hyrule6:'+ctx.uid||!item.storage_path.startsWith(ctx.uid+'/'))throw Error(tr('Conéctate para guardar este video y poder usarlo sin conexión.','Connect to save this video for offline use.'));
+   const {data,error}=await ctx.storage.download(item.storage_path);
+   if(error)throw error;
+   if(!data?.size)throw Error(tr('El video está vacío.','The video is empty.'));
+   entry={blob:data,name:item.title,size:data.size,type:item.mime||data.type,date:Date.now(),libraryId:item.id,cloudSynced:false};
+   await write('library-video:'+item.id,entry,assigned);
+  }
+  if(assigned!==profile())return;
+  await write('video',{...entry,cloudSynced:false},assigned);
+  if(assigned!==profile())return;
+  localStorage.setItem(prefKey(),'video');
+  const uid=assigned.startsWith('hyrule6:')&&assigned!=='hyrule6:guest'?assigned.slice(8):null;
+  if(uid)queueCloud154(uid,{mode:'video',rate:getRate(),uploadKind:'video'});
+  await startMedia();await refreshMediaDetails();updateModeButtons();
+  announce(tr('Video aplicado a toda la pantalla y guardado para usarlo sin conexión.','Video applied to the entire screen and saved for offline use.'));
+  if(uid)syncCloud154(true).catch(()=>{});
+ }
+ function drawLibrary153(){
+  const host=activeSlot?.querySelector('.background-library-list153');
+  if(!host||libraryOwner!==profile())return;
+  host.replaceChildren();
+  make('p',libraryMessage,host,'background-library-notice153');
+  const reload=activeSlot.querySelector('.background-library-refresh153');
+  if(reload)reload.disabled=libraryBusy;
+  for(const item of libraryVideos){
+   const row=make('div',null,host,'background-library-item153');
+   make('span','▶',row,'background-library-symbol153').setAttribute('aria-hidden','true');
+   const details=make('div',null,row,'background-library-details153');
+   make('strong',item.title,details);
+   make('small',fileSize(item.bytes||0),details);
+   const button=make('button',tr('Usar de fondo','Use as background'),row,'background-library-use153');
+   button.type='button';button.dataset.videoId=item.id;
+   button.setAttribute('aria-label',tr('Usar de fondo: ','Use as background: ')+item.title);
+   button.addEventListener('click',async()=>{
+    button.disabled=true;
+    try{await useLibraryVideo153(item)}catch(error){announce(error?.message||String(error))}
+    finally{button.disabled=false}
+   });
+  }
+ }
+
  function backgroundLayer(){
   if(layer?.isConnected)return;
   layer=document.getElementById('hyrule-parallax');
   if(!layer)return;
   const veil=layer.querySelector('.hyrule-veil');
+  // Keep the wallpaper outside route surfaces, clipping and modal transitions.
+  if(layer.parentElement!==document.body)document.body.prepend(layer);
   image=make('img',null,null,'hyrule-custom-image153');
   image.alt='';image.setAttribute('aria-hidden','true');image.hidden=true;image.decoding='async';
   video=make('video',null,null,'hyrule-custom-video153');
@@ -441,6 +521,15 @@
   const speedTicks=make('div',null,speedSection,'background-speed-ticks156');
   for(const label of ['0.25×','0.5×','1×','1.5×','2×'])make('span',label,speedTicks);
   make('p',tr('Se aplica al instante, incluso si el video está reproduciéndose. 1× es la velocidad original. Se guarda por usuario y se sincroniza con Supabase al iniciar sesión.','Changes instantly, including while video is playing. 1× is the original speed. Saved per user and synced through Supabase when signed in.'),speedSection,'background-speed-description156');
+  const library=make('section',null,slot,'background-library153');
+  const libraryHead=make('div',null,library,'background-library-heading153');
+  make('h4',tr('Videos de Mi biblioteca','Videos from My library'),libraryHead);
+  const libraryRefresh=make('button',tr('Actualizar','Refresh'),libraryHead,'background-library-refresh153');
+  libraryRefresh.type='button';libraryRefresh.addEventListener('click',refreshLibrary153);
+  const libraryList=make('div',null,library,'background-library-list153');
+  libraryList.setAttribute('aria-live','polite');
+  const openLibrary=make('button',tr('Abrir Mi biblioteca','Open My library'),library,'background-library-open153');
+  openLibrary.type='button';openLibrary.addEventListener('click',()=>window.dispatchEvent(new CustomEvent('hyrule:open-private-library')));
   const groups=make('div',null,slot,'background-uploads153');
   for(const kind of ['video','image']){
    const block=make('div',null,groups,'background-upload153');
@@ -469,12 +558,15 @@
    const buttonMode=getMode();if(buttonMode==='video'||buttonMode==='image')await startMedia();
   });
   updateModeButtons();applyVideoRate153();refreshMediaDetails();
+  refreshLibrary153();
   syncCloud154().catch(()=>{});
  }
  function checkOwner(){
   if(owner!==profile()){
    cloudLastOwner=null;cloudLastAt=0;cloudInventory={video:null,image:null};
    startMedia();if(activeSlot?.isConnected){updateModeButtons();refreshMediaDetails()}
+   libraryVideos=[];libraryOwner='';++libraryRequest;
+   if(activeSlot?.isConnected)refreshLibrary153();
   }
   syncCloud154().catch(()=>{});
  }
@@ -487,6 +579,9 @@
  window.addEventListener('online',()=>{cloudLastAt=0;syncCloud154(true).catch(()=>{})});
  window.addEventListener('storage',event=>{if(event.key?.endsWith(':background153:mode'))startMedia()});
  window.addEventListener('hyrule:sync',checkOwner);
- window.HYRULE_BG153={mountSettings,setMode,setPlaybackRate:setPlaybackRate153,refresh:startMedia,sync:()=>syncCloud154(true)};
+ window.addEventListener('hyrule:personal-media-updated',()=>{if(activeSlot?.isConnected)refreshLibrary153()});
+ window.HYRULE_BG153={mountSettings,setMode,setPlaybackRate:setPlaybackRate153,refresh:startMedia,sync:()=>syncCloud154(true),
+  useLibraryVideo:async item=>{await refreshLibrary153();const selected=libraryVideos.find(video=>video.id===item.id);if(!selected)throw Error(tr('Este video no está disponible en tu biblioteca.','This video is unavailable in your library.'));return useLibraryVideo153(selected)}
+ };
  startMedia();setTimeout(()=>syncCloud154().catch(()=>{}),850);
 })();

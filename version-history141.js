@@ -1,10 +1,12 @@
-/* Independent version-history window — Hyrule 10.36.17 */
+/* Independent version-history window — Hyrule 10.36.37 */
 (() => {
  'use strict';
  const trigger=document.getElementById('versionTrigger141');
  if(!trigger)return;
  let overlay=null,previousFocus=null;
  const recent=[
+  ['v10.36.37 · Videos como fondo y biblioteca',
+   'Fondo de video ajustado a toda la ventana en móvil y escritorio, sin bordes; selector de videos de Mi biblioteca en Ajustes y botón Usar de fondo en cada video. Copia local de los videos elegidos para reproducirlos sin conexión y sincronización privada por cuenta.'],
   ['v10.36.17 · Detalles del encabezado',
    'Identificador de versión pequeño y transparente; botón del menú lateral oculto cuando la navegación ya está visible.'],
   ['v10.36.16 · Navegación y notificaciones',

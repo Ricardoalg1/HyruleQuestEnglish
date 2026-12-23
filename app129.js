@@ -210,7 +210,7 @@ function renderPersonalLibrary137(g){
  const host=el('div','',g,'hyrule-personal-shelf137');
  el('p',tr('Abriendo biblioteca personal…','Opening personal library…'),host);
  const myHost=host;
- import('/personal-library137.mjs?v=1036.14').then(async({mountPersonalLibrary})=>{
+ import('/personal-library137.mjs?v=1036.37').then(async({mountPersonalLibrary})=>{
   if(!myHost.isConnected)return;
   const instance=await mountPersonalLibrary(myHost,{projectUrl:D.url,key:D.key,openSettings:()=>start('settings')});
   if(!myHost.isConnected)instance.destroy();else window.HYRULE_LIBRARY_INSTANCE137=instance;

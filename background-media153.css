@@ -1,9 +1,17 @@
 /* Hyrule English Quest · per-user custom video/photo wallpaper v10.36.33 */
+body > #hyrule-parallax{
+ position:fixed!important;inset:0!important;
+ width:100%!important;height:100vh!important;height:100dvh!important;
+ max-width:none!important;max-height:none!important;
+ margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+ overflow:hidden!important;transform:none!important;pointer-events:none!important;
+}
 #hyrule-parallax .hyrule-custom-video153,
 #hyrule-parallax .hyrule-custom-image153{
  position:absolute!important;inset:0!important;display:block;
  width:100%!important;height:100%!important;
  max-width:none!important;max-height:none!important;
+ margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
  object-fit:cover!important;object-position:center!important;
  background:#10221c;z-index:1!important;
  opacity:var(--land-alpha,1)!important;pointer-events:none!important;
@@ -22,6 +30,9 @@ body[data-hyrule-background="none"] #hyrule-parallax{
 body[data-hyrule-background="none"] #hyrule-parallax .hyrule-veil{
  background:transparent!important;
 }
+/* A second decorative landscape must not cover the selected wallpaper. */
+body[data-hyrule-background="video"] .reader-landscape133,
+body[data-hyrule-background="image"] .reader-landscape133{display:none!important}
 body .hyrule-background-settings153{
  display:block;min-width:0;padding:17px 0 13px;
  margin-top:20px;border-top:1px solid var(--h-edge,#6b877a);
@@ -77,7 +88,30 @@ body .background-status153{
  font-size:12px!important;line-height:1.45!important;
  color:var(--h-surface-ink);overflow-wrap:anywhere;
 }
+body .background-library153{
+ margin:16px 0;padding:14px;border:1px solid var(--h-edge,#819d91);
+ border-radius:14px;background:var(--h-raised,#f4ecda);
+}
+body .background-library-heading153{display:flex;align-items:center;justify-content:space-between;gap:12px}
+body .background-library-heading153 h4{margin:0;font-size:15px;color:var(--h-surface-ink)}
+body .background-library-notice153{font-size:13px!important;line-height:1.5;opacity:.85}
+body .background-library-list153{display:grid;gap:9px;max-height:340px;overflow:auto;scrollbar-width:thin}
+body .background-library-item153{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--h-edge);border-radius:11px}
+body .background-library-symbol153{flex:none;font-size:20px;color:var(--h-accent-text)}
+body .background-library-details153{flex:1;min-width:0;overflow-wrap:anywhere}
+body .background-library-details153 strong{display:block;font-size:13px;color:var(--h-surface-ink)}
+body .background-library-details153 small{display:block;font-size:11px;color:var(--h-surface-ink);opacity:.8}
+body #study.settings-page104 :is(.background-library-refresh153,.background-library-open153,.background-library-use153){
+ min-height:38px!important;padding:8px 12px!important;border:1px solid var(--h-edge)!important;
+ border-radius:9px!important;font:600 12px/1.4 system-ui,sans-serif!important;cursor:pointer;
+ color:var(--h-menu-ink)!important;background:var(--h-menu)!important;
+}
+body #study.settings-page104 .background-library-use153{flex:none;background:var(--h-accent)!important;color:var(--h-accent-on)!important}
+body #study.settings-page104 .background-library-open153{margin-top:12px}
+body #study.settings-page104 .background-library153 button:disabled{opacity:.5;cursor:wait}
 @media(max-width:680px){
+ body .background-library-item153{flex-wrap:wrap}
+ body .background-library-item153 .background-library-use153{width:100%}
  body .background-uploads153{grid-template-columns:1fr}
  body .background-modes153{grid-template-columns:repeat(2,minmax(0,1fr))}
  body .background-upload153{padding:11px}

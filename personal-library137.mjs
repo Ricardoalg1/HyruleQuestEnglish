@@ -119,6 +119,17 @@ export async function mountPersonalLibrary(root,{projectUrl,key,openSettings=()=
    const actions=$el('div',card,'media-item-actions137');
    const action={pdf:'Leer libro',audio:'Reproducir',image:'Ver imagen',video:'Ver video'};
    $button(action[d.kind]||'Abrir',actions,()=>openDocument(d),'media-primary137');
+   if(d.kind==='video'){
+    const useBackground=$button('Usar de fondo',actions,async()=>{
+     useBackground.disabled=true;
+     try{
+      if(!window.HYRULE_BG153?.useLibraryVideo)throw Error('Vuelve a abrir la aplicación para actualizar el fondo.');
+      await window.HYRULE_BG153.useLibraryVideo(d);
+      setStatus('Video aplicado como fondo de toda la pantalla. También está disponible sin conexión.');
+     }catch(error){setStatus(errorText(error))}
+     finally{useBackground.disabled=false}
+    },'media-secondary137');
+   }
    $button('Eliminar',actions,()=>removeDoc(d),'media-danger137');
   }
   if(!observed.length)return;

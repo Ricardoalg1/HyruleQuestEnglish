@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   renderBank=function(g){
-    const entries=Object.entries(bank),due=entries.filter(([,word])=>!word.due||word.due<=Date.now());
+    const entries=Object.entries(bank).map(([id,w])=>[id,World157.upgrade(w)]),due=entries.filter(([,word])=>!word.due||word.due<=Date.now());
     const head=el('header','',g,'bank-hero106');el('small',tr('COLECCIÓN DEL VIAJERO','TRAVELER COLLECTION'),head,'tag');el('h2','My Word Bank',head);el('p',entries.length+' '+tr('piezas en tu colección · ','pieces in your collection · ')+due.length+' '+tr('por repasar','due for review'),head,'muted');
     const quill=el('span','',head,'bank-quill106');quill.setAttribute('aria-hidden','true');quill.innerHTML='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 27 23 6M8 23c-3-8 2-17 18-20 3 11-2 20-13 21M12 19l-1-7M16 14h8M18 10l-1-4M9 27h15M7 29h19"/><path d="m26 12 3-1M27 18l2 1"/></svg>';
     const practice=el('div','',g,'row bank-practice106');for(const [m,label] of [['flash','Flashcards'],['quiz',tr('Aventura','Adventure')],['writing',tr('Escritura','Writing')],['listening',tr('Escucha','Listening')]])btn(label,()=>start(m,true,null,true),practice,'secondary').disabled=!entries.length;

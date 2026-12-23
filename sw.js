@@ -1,10 +1,24 @@
-const CACHE='hyrule-chronicle-v1062';
-const CORE=['/','/index.html','/style95.css','/app129.js','/navigation128.js','/interface117.js','/reader133.js','/offline133.js','/wiki-api11.mjs','/wiki-offline11.mjs','/wiki-gallery11.mjs','/wiki/','/wiki/index.html','/wiki/wiki11.css','/wiki/reader11.mjs','/personal-library137.mjs','/personal-library137.css','/music-player138.mjs','/music-player138.css','/fairy-particles139.mjs','/fairy-particles139.css','/hyrule-themes140.css','/hyrule-ui141.css','/hyrule-polish142.css','/background-media153.css','/background-media153.js','/opacity-controls155.css','/source-viewer151.css','/source-viewer151.js','/voice-worker121.mjs','/manifest.webmanifest','/version-history141.js','/settings-icons141.js','/vendor112/three.module.js'];
+const CACHE='hyrule-chronicle-v1063';
+const CORE=['/world157.js','/world-data157.js','/world157.css','/corpus128.js','/enhancements120.js','/bank106.js','/','/index.html','/style95.css','/app129.js','/navigation128.js','/interface117.js','/reader133.js','/offline133.js','/wiki-api11.mjs','/wiki-offline11.mjs','/wiki-gallery11.mjs','/wiki/','/wiki/index.html','/wiki/wiki11.css','/wiki/reader11.mjs','/personal-library137.mjs','/personal-library137.css','/music-player138.mjs','/music-player138.css','/fairy-particles139.mjs','/fairy-particles139.css','/hyrule-themes140.css','/hyrule-ui141.css','/hyrule-polish142.css','/background-media153.css','/background-media153.js','/opacity-controls155.css','/source-viewer151.css','/source-viewer151.js','/voice-worker121.mjs','/manifest.webmanifest','/version-history141.js','/settings-icons141.js','/vendor112/three.module.js'];
 
+// Reuse the browser's immutable catalog chunks on first install. Audio packs
+// and the full dictionary remain opt-in downloads.
+const STUDY=[
+  '/catalog95.js','/catalog107-init.js','/catalog107.js','/catalog109.js','/media-loader96.js',
+  ...Array.from({length:28},(_,i)=>'/catalog107-'+String(i).padStart(2,'0')+'.js'),
+  ...Array.from({length:12},(_,i)=>'/media96-'+String(i).padStart(2,'0')+'.js'),
+  '/aliases107.js','/audio107-index.js','/audio109-index.js',
+  '/enhancements108.css','/glossary109.css','/journey110.css','/reader111.css','/offline133.css',
+  '/hyrule-parallax.css','/platform104.js','/adventure118.js','/voice107.js','/journey111.js',
+  '/route-auto118.js','/double118.js','/guide124.js','/scene112.js','/hyrule-parallax.js'
+];
 self.addEventListener('install',event=>{
   event.waitUntil(
     caches.open(CACHE)
-      .then(cache=>Promise.allSettled(CORE.map(url=>cache.add(new Request(url,{cache:'reload'})))))
+      .then(cache=>Promise.allSettled([
+        ...CORE.map(url=>cache.add(new Request(url,{cache:'reload'}))),
+        ...STUDY.map(url=>cache.add(new Request(url,{cache:'force-cache'})))
+      ]))
       .then(()=>self.skipWaiting())
   );
 });
@@ -52,6 +66,7 @@ self.addEventListener('fetch',event=>{
             const core=await caches.match(url.origin+url.pathname);
             if(core)return core;
           }
+          if(url.pathname==='/wiki/'||url.pathname==='/wiki/index.html')return caches.match('/wiki/index.html');
           if(event.request.mode==='navigate')return caches.match('/index.html');
           throw new Error('Offline resource unavailable');
         })

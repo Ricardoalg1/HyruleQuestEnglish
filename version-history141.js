@@ -1,10 +1,12 @@
-/* Independent version-history window — Hyrule 10.36.38 */
+/* Independent version-history window — Hyrule 10.36.39 */
 (() => {
  'use strict';
  const trigger=document.getElementById('versionTrigger141');
  if(!trigger)return;
  let overlay=null,previousFocus=null;
  const recent=[
+  ['v10.36.39 · El mundo de Hyrule',
+   'Los nombres de la aventura abren fichas de Zelda Wiki con imágenes disponibles, variantes en español y lectura interactiva en inglés. Las preguntas usan nombres y pistas específicas. Las fichas consultadas se pueden volver a leer sin conexión.'],
   ['v10.36.38 · Fondo sin franjas de cine',
    'Detección de franjas negras incorporadas al video y recorte automático para llenar la ventana. El encuadre se adapta al cambiar el tamaño de pantalla; se conservan la velocidad y los videos de la biblioteca.'],
   ['v10.36.37 · Videos como fondo y biblioteca',

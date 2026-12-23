@@ -1,0 +1,35 @@
+#study button.world-link157,#lookupBody button.world-link157{
+  display:inline-flex;align-items:center;gap:.38rem;border:1px solid currentColor;border-radius:2rem;
+  color:inherit;font:600 .88rem/1.25 system-ui;background:transparent;padding:.5rem .85rem;
+  position:relative;z-index:1;min-height:36px;text-transform:none
+}
+button.world-link157 svg{height:1.1rem;width:1.1rem}
+#study .swipe-face92 button.world-link157{color:#fff7d2;background:#143e32e8;pointer-events:auto}
+#lookupBody .world157{margin:1rem 0;line-height:1.5;font-size:1rem;overflow-wrap:anywhere}
+.world-head157{display:flex;align-items:center;gap:1rem;border-block:1px solid #b494576b;
+  padding:1.1rem 0;background:linear-gradient(120deg,#b2955510,transparent)}
+.world-head157>div{min-width:0;flex:1}
+.world-head157 figure:not([hidden]){display:grid;flex:0 0 31%;place-items:center;gap:.45rem;margin:0}
+.world-head157 img{display:block;width:100%;height:auto;max-height:225px;object-fit:contain;border-radius:12px;filter:drop-shadow(0 5px 8px #23190028)}
+.world-head157 figure a,.world-credit157{font-size:.76rem}
+.world-head157 small.world-label157{letter-spacing:.1em;font:700 .71rem/1.4 system-ui}
+.world-head157 h3{font-size:clamp(1.65rem,4vw,2.12rem);margin:.27rem 0;line-height:1.12}
+.world-head157 .world-regions157{font-size:.9rem;font-weight:600}
+.world-head157 p{font-size:1.12rem;margin:.5rem 0}
+.world157 .world-actions157,.world-nav157{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem}
+.world157 .world-actions157{margin-top:.8rem}
+.world-nav157{justify-content:space-between;padding:.9rem 0;font-weight:bold}
+.world157 a{text-underline-offset:.2em}
+.world157 .world-copy157 p.lookuptext91{line-height:1.85;font-size:1.1rem;margin:.55rem 0 1rem}
+.world-copy157 .token{font-size:inherit;max-width:100%;white-space:normal}
+.world-copy157 .sentence-audio10{display:flex;margin-top:.45rem}
+.world157 .world-credit157{display:block;border-top:1px solid #b494576b;padding-top:.7rem}
+@media(max-width:560px){
+  .world-head157{display:block;padding:.8rem 0}
+  .world-head157 figure:not([hidden]){float:right;width:33%;margin-left:.6rem}
+  .world-head157 img{max-height:150px}
+  .world-head157 .world-actions157{clear:both;padding-top:.5rem}
+  .world-nav157{font-size:.94rem}
+}
+/* Keep the close button and search field accessible over the floating player. */
+body:has(#overlay:not([hidden])) .hyrule-music-dock138{visibility:hidden!important;pointer-events:none!important}

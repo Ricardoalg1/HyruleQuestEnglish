@@ -559,14 +559,25 @@ $('galleryTab').onclick=async()=>{
 async function loadCatalog(force=false){
  els.bulkStatus.textContent='Cargando catálogo…';
  try{
+  const requested=new URLSearchParams(location.search).get('article');
+  // A direct study link can already have its article, even before the catalog is downloaded.
   let data=null;if(!force)data=await offline.get('catalog','reader11');
+  if(requested&&!force){
+   const saved=await offline.get('articles',requested);
+   if(saved?.meta?.title){
+    catalog=data?.articles||[saved.meta];offlineSlugs.add(requested);
+    if(!catalog.some(a=>a.slug===requested))catalog=[...catalog,saved.meta];
+    await openArticle(requested,false);
+    if(!data&&!navigator.onLine)data={articles:catalog,aliases:[]};
+   }
+  }
   if(!data||navigator.onLine){try{const [articles,aliasRows]=await Promise.all([api.catalog(),api.all('hyrule_wiki_aliases',{select:'alias,slug',order:'alias.asc'})]);data={articles,aliases:aliasRows};await offline.put('catalog','reader11',data)}catch(e){if(!data)throw e}}
   catalog=data.articles||[];aliases=new Map((data.aliases||[]).map(x=>[String(x.alias).toLowerCase(),x.slug]));offlineSlugs=new Set(await offline.keys('articles'));
   fillSelect(els.category,catalog.map(x=>x.category),'Todas las categorías');fillSelect(els.game,catalog.flatMap(x=>x.games||[]),'Todos los juegos');
   if([...els.game.options].some(o=>o.value==='Breath of the Wild'))els.game.value='Breath of the Wild';
   renderStats();applyFilter();
   if(embedded)window.parent.postMessage({type:'hyrule:wiki-ready',status:'ready'},location.origin);
-  const slug=new URLSearchParams(location.search).get('article');if(slug)openArticle(slug,false);else showArticles();
+  const slug=new URLSearchParams(location.search).get('article');if(slug){if(current?.slug!==slug)openArticle(slug,false)}else showArticles();
  }catch(e){els.bulkStatus.textContent='No se pudo cargar el catálogo: '+e.message;if(embedded)window.parent.postMessage({type:'hyrule:wiki-ready',status:'error'},location.origin)}
 }
 

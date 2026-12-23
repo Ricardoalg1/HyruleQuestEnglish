@@ -65,6 +65,7 @@
     tools.append(tree, download); article.prepend(tools);
   };
   const enrichLookup = () => {
+    if (document.querySelector('#lookupBody .world157')) return;
     const body = document.querySelector('#lookupBody'); const title = document.querySelector('#lookupTitle');
     if (!body || !title || body.querySelector('.spanish-definition96')) return;
     const word = [...catalog(),...(window.HYRULE?.names107||[])].find(w => norm(w.english) === norm(lookupTerm10())); if (!word) return;
@@ -87,6 +88,7 @@
     study.append(board);
   };
   const addTranslationTools = () => {
+    if (document.querySelector('#lookupBody .world157')) return;
     const body = document.querySelector('#lookupBody');
     const title = document.querySelector('#lookupTitle');
     if (!body || !title) return;

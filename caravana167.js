@@ -8,7 +8,7 @@ window.Expansion166.push(...[
    {
     "num": 137,
     "code": "D01",
-    "title": "Seis piezas de la caravana",
+    "title": "Diez piezas de la caravana",
     "intro": "El mercado sirve Angular y la API. Dos servicios Spring independientes calculan rutas y archivan recibos. Cada uno se conecta con su almacén por una red de Compose.",
     "question": "¿A qué dirección llegas desde el navegador del equipo?",
     "choices": [
@@ -17,8 +17,8 @@ window.Expansion166.push(...[
      "El puerto Bolt de Neo4j"
     ],
     "answer": 0,
-    "why": "Compose publica el mercado en la interfaz local. La aplicación resuelve los demás servicios por sus nombres internos.",
-    "task": "Descarga la caravana, abre LEEME.md y ejecuta iniciar.py. Comprueba los seis servicios con Docker Desktop. Entra en la tienda con la clave local de práctica."
+    "why": "Compose publica el gateway en la interfaz local. La aplicación resuelve los demás servicios por sus nombres internos.",
+    "task": "Descarga la caravana, abre LEEME.md y ejecuta iniciar.py. Comprueba los diez servicios con Docker Desktop. Entra en la tienda con la clave local de práctica."
    },
    {
     "num": 138,
@@ -207,7 +207,7 @@ window.Expansion166.push(...[
     ],
     "answer": 2,
     "why": "Esta bandeja de salida permite reintentar. La operación de destino es idempotente. La consistencia entre la venta y su copia es eventual.",
-    "task": "En tu copia de práctica ejecuta verificar.py --fallos. Comprueba el pedido pendiente, el recibo al volver el servicio y la consulta directa sin Redis. Revisa que los seis contenedores vuelvan a estar disponibles."
+    "task": "En tu copia de práctica ejecuta verificar.py --fallos. Comprueba el pedido pendiente, el recibo al volver el servicio y la consulta directa sin Redis. Revisa que los diez contenedores vuelvan a estar disponibles."
    }
   ]
  }

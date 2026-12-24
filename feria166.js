@@ -48,26 +48,33 @@ window.Feria166=(()=>{
     const lab=el('div','',root,'panel lab159');
     const text=el('div','',lab);
     if(track==='docker'){
-      el('strong','Taller local · Seis contenedores',text);
-      el('small','Descomprime el proyecto y abre LEEME.md. Necesitas Docker Compose, Python 3 y conexión para la primera instalación. La tienda y sus datos se ejecutan en tu equipo.',text);
+      el('strong','Taller local · Diez contenedores',text);
+      el('small','Abre LEEME.md en el ZIP. Puedes usar la solución completa o crear una copia para programar cuatro integraciones en Java. Necesitas Docker Compose, Python 3 y conexión para la primera instalación. La tienda y sus datos se ejecutan en tu equipo.',text);
       const link=el('a','Descargar proyecto ↓',lab);
-      link.href='/caravana167.zip';link.download='mercado-hyrule.zip';
+      link.href='/relevo168.zip';link.download='mercado-hyrule.zip';
       const map=el('section','',root,'panel circuit167');
       el('small','RECORRIDO DE UNA COMPRA',map);
-      el('h3','Del pedido al recibo',map);
+      el('h3','Del pedido a la preparación',map);
       const row=el('div','',map,'steps167');
       const detail=el('p','',map);detail.setAttribute('aria-live','polite');
       const steps=[
+        ['API Gateway','El navegador entra por el único puerto local. La puerta conserva el host y reenvía las rutas permitidas al mercado.'],
         ['Mercado','Elige una mercancía y un destino en Angular. Spring Boot comprueba el pase del viajero.'],
         ['Redis','El mercado busca la ruta por destino. Si hay una copia vigente, puede ir directamente a confirmar la venta.'],
+        ['Circuit Breaker','Tres fallos del servicio de rutas abren el circuito. Tras diez segundos, una consulta de prueba puede cerrarlo.'],
         ['Rutas y Neo4j','Si falta la ruta, el microservicio consulta el grafo. El mercado guarda el resultado en Redis durante 60 segundos.'],
         ['Inventario','El mercado descuenta las unidades y registra la entrega pendiente en la misma transacción de H2.'],
-        ['Recibos y MongoDB','Un proceso envía el recibo al servicio de documentos. Si no responde, reintenta con el mismo identificador.']
+        ['Recibos y MongoDB','Un proceso envía el recibo al servicio de documentos. Si no responde, reintenta con el mismo identificador.'],
+        ['Kafka','En paralelo al recibo, el mercado publica el evento en ventas.v1. Si Kafka falla, la fila pendiente sigue en H2.'],
+        ['Despacho','El grupo despachos-v1 consume la venta y espera que RabbitMQ confirme la tarea antes de avanzar.'],
+        ['RabbitMQ','El consumidor de caravana.preparar registra una preparación por pedido. Pulsa Seguir pedido en el bazar para ver las repeticiones.']
       ];
       const buttons=steps.map(([name,explanation],i)=>btn((i+1)+' · '+name,()=>{
         buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));detail.textContent=explanation;
       },row));
       buttons[0].click();
+      const start=all.find(x=>x.m.code==='R01');
+      if(start)btn('R01 · Construir la red de microservicios →',()=>select(start.r,start.i),map,'jump167');
     }else{
     el('strong','Taller · La feria de Hyrule',text);
     el('small','Continúa el Mercado con seis ejercicios de código en Java 21, pruebas Maven y un cuaderno de 94 misiones. Empieza por LEEME.md.',text);
@@ -76,7 +83,7 @@ window.Feria166=(()=>{
     if(track==='scale')simulation(root,true);
     const filters=el('section','',root,'panel filters166');
     const search=el('input','',filters);
-    search.type='search';search.placeholder=track==='docker'?'Buscar en Docker · Redis, Neo4j, D12…':track==='spring'?'Buscar tema o misión · JPA, Reactor, OAuth…':'Buscar tema o misión · caché, colas, E03…';
+    search.type='search';search.placeholder=track==='docker'?'Buscar en Docker · Kafka, RabbitMQ, R01…':track==='spring'?'Buscar tema o misión · JPA, Reactor, OAuth…':'Buscar tema o misión · caché, colas, E03…';
     search.ariaLabel='Buscar en esta ruta';
     const note=el('small','',filters);note.setAttribute('aria-live','polite');
     const grid=el('div','',root,'lessons159 chapters164');

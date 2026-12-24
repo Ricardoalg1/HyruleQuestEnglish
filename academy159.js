@@ -87,9 +87,9 @@ window.Academy159 = (() => {
       resource.href=paths[active[0]].guide;resource.target='_blank';resource.rel='noopener';
       if(track==='docker'){
         const download=el('a','Descargar proyecto ↓',work);
-        download.href='/caravana167.zip';download.download='mercado-hyrule.zip';download.style.marginInlineStart='16px';
+        download.href='/relevo168.zip';download.download='mercado-hyrule.zip';download.style.marginInlineStart='16px';
       }
-      const related={J27:'D07',J29:'D10',J30:'D04',E07:'D07',E21:'D12',E28:'D01',E29:'D02'};
+      const related={J33:'R07',E22:'R04',J27:'D07',J29:'D10',J30:'D04',E07:'D07',E21:'D12',E28:'D01',E29:'D02'};
       const target=related[m.code];
       if(target&&paths.some(p=>p.track==='docker')){
         btn('Practicar con Docker · '+target+' →',()=>{
@@ -152,13 +152,13 @@ window.Academy159 = (() => {
       el('small','ACADEMIA DE HYRULE   /   PROGRAMACIÓN',top);
       if(chapters.length){
         title(top,track==='docker'?'La caravana de Hyrule':track==='spring'?'Java y Spring Boot':'Escalabilidad');
-        el('p',track==='docker'?'Lleva una compra de Kakariko a Tarrey. Levanta el mercado en tu equipo, cambia las rutas y recupera una entrega después de una caída.':track==='spring'?'De la última unidad de un escudo a los flujos reactivos. Empieza con Java 21 y sigue los doce capítulos de Spring Boot en la feria de Hyrule.':'Diseña el mercado para varias aldeas. Experimenta con el tráfico, protege las reservas y diseña un sistema de avisos y chat.',top);
+        el('p',track==='docker'?'Lleva una compra de Kakariko a Tarrey. Empieza con la caravana o continúa en R01 para construir la red de microservicios.':track==='spring'?'De la última unidad de un escudo a los flujos reactivos. Empieza con Java 21 y sigue los doce capítulos de Spring Boot en la feria de Hyrule.':'Diseña el mercado para varias aldeas. Experimenta con el tráfico, protege las reservas y diseña un sistema de avisos y chat.',top);
       }else{
       title(top,guided?'Mercado de Hyrule':'Práctica libre');
       el('p',guided?'Convierte el inventario de Kakariko en una tienda con Java, Spring Boot y Angular. Cada capítulo amplía el mismo proyecto. En siete encargos opcionales acompañas a Beedle desde la receta de su elixir hasta la cotización final.':'Repasa Java, objetos, SOLID, arquitectura y Spring Boot en las misiones de la academia.',top);
       }
       const tabs=el('div','',top,'tabs164');
-      if(roadmap.length)for(const [label,on] of [['Campaña · '+roadmap.length,'market'],['Java y Spring Boot · 54','spring'],['Escalabilidad · 40','scale'],['Docker · 12','docker'],['Práctica libre · '+paths.slice(0,first).reduce((n,p)=>n+p.lessons.length,0),'free']]){
+      if(roadmap.length)for(const [label,on] of [['Campaña · '+roadmap.length,'market'],['Java y Spring Boot · 54','spring'],['Escalabilidad · 40','scale'],['Docker · 24','docker'],['Práctica libre · '+paths.slice(0,first).reduce((n,p)=>n+p.lessons.length,0),'free']]){
         const tab=btn(label,()=>{track=on;select(null)},tabs);
         tab.setAttribute('aria-pressed',String(on===track));
       }

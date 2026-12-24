@@ -9,7 +9,7 @@ window.AcademySync165=(()=>{
     const size=route<17?6:window.Expansion166?.[route-17]?.lessons.length;
     return index<size;
   }
-  const number=v=>Number.isInteger(v)&&v>=1&&v<=148;
+  const number=v=>Number.isInteger(v)&&v>=1&&v<=160;
   function record(id,value,isLab=false){
     if(!profile||localFile||applyingCloud104)return;
     queue((isLab?lab:slot)+id,value);

@@ -5,6 +5,8 @@
  if(!trigger)return;
  let overlay=null,previousFocus=null;
  const recent=[
+  ['v10.36.48 · La red del Mercado de Hyrule',
+   'Doce misiones nuevas con API Gateway, Kafka, RabbitMQ y Circuit Breaker. Construye cuatro partes del proyecto en Java y observa la preparación de cada pedido. El taller incluye pruebas de caída, recuperación y entrega repetida.'],
   ['v10.36.47 · La caravana de Hyrule',
    'Doce prácticas con Docker Compose. Compra en el bazar, explora el grafo de Neo4j, mide la caché de Redis y recupera recibos en MongoDB después de una interrupción. Incluye una guía y pruebas locales.'],
   ['v10.36.46 · La feria de Hyrule',

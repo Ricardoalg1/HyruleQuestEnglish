@@ -56,3 +56,25 @@ body:has(#study .academy159) #hyrule-music-dock138{position:relative!important;i
 .academy159 .commission164 summary{padding:10px 0;font:600 17px Georgia}
 .academy159 .commission164 p{line-height:1.5;font-size:17px}
 .academy159 .commission164[open] small{letter-spacing:.07em;margin:10px 0}
+.academy159 .sim166{margin:0;padding:16px}
+.academy159 .sim166 summary{font:700 21px Georgia;cursor:pointer;padding:6px 0}
+.academy159 .sim166 p{font:500 16px/1.5 system-ui}
+.academy159 .sliders166,.academy159 .flow166{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));margin:16px 0}
+.academy159 .sliders166 label{display:grid;min-width:0;gap:10px;font:600 15px system-ui}
+.sliders166 label span,.presets166{display:flex;gap:6px;flex-wrap:wrap;justify-content:space-between}
+.academy159 .sliders166 input{margin:0;padding:0;accent-color:#388c75;min-height:28px}
+.academy159 .flow166{grid-template-columns:repeat(auto-fit,minmax(min(112px,100%),1fr))}
+#study .academy159 .flow166>div{padding:12px;border-radius:12px;background:#163d35!important;color:#fff5cf!important}
+#study .academy159 .flow166 small,#study .academy159 .flow166 strong{color:inherit!important}
+.academy159 .flow166 strong{display:block;font:700 26px/1.6 Georgia}
+.academy159 .meter166{height:6px;border-radius:4px;background:#87dbb6;transition:width .18s ease}
+.flow166>div:last-child .meter166{background:#ffbc70}
+.academy159 .presets166{justify-content:start;margin:12px 0}
+.academy159 .presets166 button{font:600 14px system-ui}
+.academy159 .answers159 button{white-space:normal;overflow-wrap:anywhere;min-width:0}
+@media(max-width:650px){.academy159 .sliders166{grid-template-columns:1fr;gap:8px}.academy159 .sliders166 label{gap:2px}}
+.academy159 .filters166{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.academy159 .filters166 input{flex:1 1 250px}
+.academy159 .chapters164 [hidden]{display:none!important}
+.academy159 .work164 a{margin:0 0 10px}
+.academy159 .sim166{scroll-margin-top:84px}

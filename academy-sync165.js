@@ -3,8 +3,13 @@ window.AcademySync165=(()=>{
   const slot='academy165|', lab='market165|';
   const read=(suffix)=>{const v=load(scope()+':'+suffix,[]);return Array.isArray(v)?v:[]};
   const save=(suffix,v)=>store(scope()+':'+suffix,v);
-  const valid=(v)=>typeof v==='string'&&/^\d{1,2}-\d{1,2}$/.test(v)&&Number(v.split('-')[0])<17&&Number(v.split('-')[1])<6;
-  const number=v=>Number.isInteger(v)&&v>=1&&v<=42;
+  const valid=(v)=>typeof v==='string'&&/^\d{1,2}-\d{1,2}$/.test(v)&&validPosition(v);
+  function validPosition(id){
+    const [route,index]=id.split('-').map(Number);
+    const size=route<17?6:window.Expansion166?.[route-17]?.lessons.length;
+    return index<size;
+  }
+  const number=v=>Number.isInteger(v)&&v>=1&&v<=136;
   function record(id,value,isLab=false){
     if(!profile||localFile||applyingCloud104)return;
     queue((isLab?lab:slot)+id,value);

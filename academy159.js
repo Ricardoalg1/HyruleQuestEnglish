@@ -56,7 +56,15 @@ window.Academy159 = (() => {
       return item;
     })});
   }
-  let guided=paths.length>first;
+  const advanced=paths.length;
+  for(const chapter of window.Expansion166||[]){
+    paths.push({...chapter,lessons:chapter.lessons.map(m=>{
+      const row=[m.title,m.code,m.intro,'',m.question,m.choices,m.answer,m.why,''];
+      row.lab=m;
+      return row;
+    })});
+  }
+  let track=advanced>first?'market':'free';
   const stamp=n=>'M'+String(n).padStart(2,'0');
   const labKey=()=>scope()+':market164';
   const labDone=()=>{const data=load(labKey(),[]);return new Set(Array.isArray(data)?data:[])};
@@ -72,6 +80,13 @@ window.Academy159 = (() => {
   }
   function workbook(parent,m,show){
     const work=el('section','',parent,'task163 work164');
+    if(m.choices){
+      el('small',m.code+'   /   PRÁCTICA EN LA FERIA',work);
+      el('p',m.task,work);
+      const resource=el('a','Lectura del capítulo ↗',work);
+      resource.href=paths[active[0]].guide;resource.target='_blank';resource.rel='noopener';
+      el('small','Guarda tu evidencia en el cuaderno. Confirma aquí cuando termines la práctica.',work);
+    }else{
     el('small','TALLER LOCAL  /  __'+stamp(m.num)+'__',work);
     el('strong',m.file.split('/').pop(),work);
     el('p',m.task,work);
@@ -80,6 +95,7 @@ window.Academy159 = (() => {
     el('small','mi-taller/'+m.file,info);
     el('p',m.check+' · Al terminar los seis ejercicios ejecuta python3 taller.py '+Math.ceil(m.num/6)+' desde mercado-hyrule.',info);
     el('small','El navegador comprueba la respuesta. Tú confirmas la práctica después de probarla en tu equipo.',info);
+    }
     if(!show)return;
     const mark=btn('',()=>{
       if(scope()!==owner)return;
@@ -115,22 +131,30 @@ window.Academy159 = (() => {
     const title=(parent,text)=>{const h=el('h2',text,parent);h.tabIndex=-1};
     const top=el('div','',root,'forge159');
     if(!active){
-      const roadmap=paths.slice(first).flatMap((path,k)=>path.lessons.map((l,i)=>[first+k,i,l]));
+      const guided=track==='market';
+      const chapters=paths.map((path,r)=>[path,r]).filter(([path])=>path.track===track);
+      const roadmap=paths.slice(first,advanced).flatMap((path,k)=>path.lessons.map((l,i)=>[first+k,i,l]));
       const pending=roadmap.filter(([r,i])=>!saved.has(r+'-'+i));
       const practiced=labDone();
       const next=pending[0]||roadmap.find(([, ,l])=>!practiced.has(l.lab.num))||roadmap[0];
       el('small','ACADEMIA DE HYRULE   /   PROGRAMACIÓN',top);
+      if(chapters.length){
+        title(top,track==='spring'?'Java y Spring Boot':'Escalabilidad');
+        el('p',track==='spring'?'De la última unidad de un escudo a los flujos reactivos. Empieza con Java 21 y sigue los doce capítulos de Spring Boot en la feria de Hyrule.':'Diseña el mercado para varias aldeas. Experimenta con el tráfico, protege las reservas y diseña un sistema de avisos y chat.',top);
+      }else{
       title(top,guided?'Mercado de Hyrule':'Práctica libre');
       el('p',guided?'Convierte el inventario de Kakariko en una tienda con Java, Spring Boot y Angular. Cada capítulo amplía el mismo proyecto. En siete encargos opcionales acompañas a Beedle desde la receta de su elixir hasta la cotización final.':'Repasa Java, objetos, SOLID, arquitectura y Spring Boot en las misiones de la academia.',top);
-      const tabs=el('div','',top,'tabs164');
-      if(roadmap.length)for(const [label,on] of [['Campaña · '+roadmap.length,true],['Práctica libre · '+paths.slice(0,first).reduce((n,p)=>n+p.lessons.length,0),false]]){
-        const tab=btn(label,()=>{guided=on;select(null)},tabs);
-        tab.setAttribute('aria-pressed',String(on===guided));
       }
-      el('small','Avance guardado en este navegador para tu perfil. Las misiones de inglés se cuentan aparte.',top);
+      const tabs=el('div','',top,'tabs164');
+      if(roadmap.length)for(const [label,on] of [['Campaña · '+roadmap.length,'market'],['Java y Spring Boot · 54','spring'],['Escalabilidad · 40','scale'],['Práctica libre · '+paths.slice(0,first).reduce((n,p)=>n+p.lessons.length,0),'free']]){
+        const tab=btn(label,()=>{track=on;select(null)},tabs);
+        tab.setAttribute('aria-pressed',String(on===track));
+      }
+      el('small',profile?'Tu avance se guarda en este dispositivo y se sincroniza con tu cuenta al tener conexión.':'Como invitado, tu avance se guarda en este navegador.',top);
+      if(chapters.length)return window.Feria166.index(root,chapters,saved,practiced,select,track);
       if(guided){
         const strip=el('section','',root,'panel strip164');
-        el('small','TU VIAJE   /   '+(roadmap.length-pending.length)+' de '+roadmap.length+' respuestas correctas   ·   '+practiced.size+(practiced.size===1?' práctica realizada':' prácticas realizadas'),strip);
+        el('small','TU VIAJE   /   '+(roadmap.length-pending.length)+' de '+roadmap.length+' respuestas correctas   ·   '+[...practiced].filter(n=>n<=42).length+([...practiced].filter(n=>n<=42).length===1?' práctica realizada':' prácticas realizadas'),strip);
         const bar=el('progress','',strip);
         bar.max=roadmap.length;bar.value=roadmap.length-pending.length;bar.ariaLabel='Respuestas correctas';
         const [route,index,item]=next;
@@ -145,7 +169,7 @@ window.Academy159 = (() => {
       const grid=el('div','',root,'lessons159'+(guided?' chapters164':''));
       const nextChapter=next?.[0];
       paths.forEach(({name,zone,lessons,guide,goal},r)=>{
-        if((r>=first)!==guided)return;
+        if(r>=advanced||(r>=first)!==guided)return;
         const card=el('section','',grid,'panel'), n=lessons.filter((_,i)=>saved.has(r+'-'+i)).length;
         el('small',guided?'CAPÍTULO '+(r-first+1)+'   /   '+zone:zone,card);
         el('h3',name+' · '+n+'/'+lessons.length,card);
@@ -176,10 +200,12 @@ window.Academy159 = (() => {
     title(top,mission);
     el('p',topic+' · '+intro,top);
     const lab=lessons[i].lab;
-    if(lab)el('small',stamp(lab.num)+'   /   '+lab.file.split('/').pop(),top);
+    if(lab?.choices)el('small','LA FERIA DE HYRULE   /   '+(track==='spring'?'JAVA Y SPRING BOOT':'ESCALABILIDAD'),top);
+    else if(lab)el('small',stamp(lab.num)+'   /   '+lab.file.split('/').pop(),top);
     else el('small',term,top);
     const panel=el('section','',root,'panel');
-    el('pre',correct?code.replace('___',choices?choices[answer]:answer):code,panel);
+    if(lab?.choices&&['E03','E04','E05','E07','E24','J23','J50'].includes(lab.code))window.Feria166.simulation(panel,false);
+    if(code)el('pre',correct?code.replace('___',choices?choices[answer]:answer):code,panel);
     el('h3',question,panel);
     if(lessons[i].task){
       const work=el('section','',panel,'task163');
@@ -193,8 +219,8 @@ window.Academy159 = (() => {
       if(correct||owner!==scope())return;
       if(value!==answer){
         failed=value;
-        feedback=choices?'Revisa el fragmento e intenta otra opción.':'Revisa las mayúsculas y los caracteres. Escribe solo la parte que falta.';
-        if(lab)feedback+=' Pista · '+(answer.length===1?'Se necesita un solo carácter.':'Empieza por «'+answer[0]+'» y tiene '+answer.length+' caracteres.');
+        feedback=lab?.choices?'Revisa la explicación y prueba otra decisión.':choices?'Revisa el fragmento e intenta otra opción.':'Revisa las mayúsculas y los caracteres. Escribe solo la parte que falta.';
+        if(lab&&!lab.choices)feedback+=' Pista · '+(answer.length===1?'Se necesita un solo carácter.':'Empieza por «'+answer[0]+'» y tiene '+answer.length+' caracteres.');
         message.textContent=feedback;
         if(choices)Array.from(controls.children).forEach((b,j)=>b.classList.toggle('miss159',j===failed));
         else controls.querySelector('input').focus();
@@ -208,13 +234,14 @@ window.Academy159 = (() => {
     if(correct){
       const last=i===lessons.length-1;
       if(lab)workbook(panel,lab,true);
-      const onward=lab&&last&&r+1<paths.length;
-      if(lab&&last)commission(panel,paths[r].extra,true);
-      if(lab&&last)el('p',onward?'Siguiente parada · '+paths[r+1].zone+' — '+paths[r+1].goal:'Última entrega · Usa el cuaderno para probar tu tienda completa y revisa las prácticas que te falten.',panel);
+      const onward=lab&&last&&r+1<paths.length&&paths[r+1].track===paths[r].track;
+      if(lab&&!lab.choices&&last)commission(panel,paths[r].extra,true);
+      if(lab?.choices&&last)el('p',onward?'Siguiente capítulo · '+paths[r+1].name:'Fin del recorrido. En Misiones puedes revisar las prácticas pendientes.',panel);
+      if(lab&&!lab.choices&&last)el('p',onward?'Siguiente parada · '+paths[r+1].zone+' — '+paths[r+1].goal:'Última entrega · Usa el cuaderno para probar tu tienda completa y revisa las prácticas que te falten.',panel);
       btn(onward?'Ir a '+paths[r+1].zone+' →':last?'Volver a las misiones':'Siguiente misión →',()=>onward?select(r+1,0):last?back():select(r,i+1),panel,'primary continue159');
     }else if(choices){
       choices.forEach((v,j)=>btn((j+1)+'   '+v,()=>check(j),controls,j===failed?'miss159':''));
-      el('small','Elige una opción con 1–4 o pulsa su botón.',panel);
+      el('small','Elige una opción con 1–'+choices.length+' o pulsa su botón.',panel);
     }else{
       const input=el('input','',controls);
       input.ariaLabel=question;input.placeholder='Completa ___';input.spellcheck=false;input.autocapitalize='off';input.value=draft;

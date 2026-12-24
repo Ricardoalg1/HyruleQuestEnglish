@@ -5,6 +5,8 @@
  if(!trigger)return;
  let overlay=null,previousFocus=null;
  const recent=[
+  ['v10.36.46 · La feria de Hyrule',
+   '54 misiones de Java y Spring Boot y 40 de escalabilidad. Simula el tráfico del mercado y continúa el proyecto con pruebas de concurrencia, seguridad y Reactor. Se incluyen un cuaderno y una copia resuelta del taller.'],
   ['v10.36.45 · Sincronización de programación',
    'Las respuestas de la academia y las prácticas marcadas se guardan en Supabase para cuentas conectadas. Los cambios sin conexión se envían al recuperar la conexión. El avance local existente se incorpora al sincronizar.'],
   ['v10.36.44 · Mercado de Hyrule',

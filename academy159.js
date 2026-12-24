@@ -85,7 +85,7 @@ window.Academy159 = (() => {
       if(scope()!==owner)return;
       const list=labDone();
       if(list.has(m.num))list.delete(m.num);else list.add(m.num);
-      try{localStorage.setItem(labKey(),JSON.stringify([...list]));refresh()}
+      try{localStorage.setItem(labKey(),JSON.stringify([...list]));window.AcademySync165?.record(m.num,list.has(m.num),true);refresh()}
       catch{el('small','No se pudo guardar la práctica en este navegador.',work)}
     },work,'mark164');
     function refresh(){
@@ -202,7 +202,7 @@ window.Academy159 = (() => {
       }
       correct=true;feedback='¡Correcto! '+why;
       const updated=done();updated.add(r+'-'+i);
-      try{localStorage.setItem(key(),JSON.stringify([...updated]))}catch{feedback+=' Sin espacio para guardar el avance.'}
+      try{localStorage.setItem(key(),JSON.stringify([...updated]));window.AcademySync165?.record(r+'-'+i,true)}catch{feedback+=' Sin espacio para guardar el avance.'}
       renderView(g);g.querySelector('.continue159').focus();
     }
     if(correct){

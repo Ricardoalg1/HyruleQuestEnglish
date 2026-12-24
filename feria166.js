@@ -47,13 +47,36 @@ window.Feria166=(()=>{
     btn((count===0?'Empezar':count===all.length?'Repasar':'Continuar')+' · '+next.m.code+'  '+next.m.title+' →',()=>select(next.r,next.i),strip,'primary resume164');
     const lab=el('div','',root,'panel lab159');
     const text=el('div','',lab);
+    if(track==='docker'){
+      el('strong','Taller local · Seis contenedores',text);
+      el('small','Descomprime el proyecto y abre LEEME.md. Necesitas Docker Compose, Python 3 y conexión para la primera instalación. La tienda y sus datos se ejecutan en tu equipo.',text);
+      const link=el('a','Descargar proyecto ↓',lab);
+      link.href='/caravana167.zip';link.download='mercado-hyrule.zip';
+      const map=el('section','',root,'panel circuit167');
+      el('small','RECORRIDO DE UNA COMPRA',map);
+      el('h3','Del pedido al recibo',map);
+      const row=el('div','',map,'steps167');
+      const detail=el('p','',map);detail.setAttribute('aria-live','polite');
+      const steps=[
+        ['Mercado','Elige una mercancía y un destino en Angular. Spring Boot comprueba el pase del viajero.'],
+        ['Redis','El mercado busca la ruta por destino. Si hay una copia vigente, puede ir directamente a confirmar la venta.'],
+        ['Rutas y Neo4j','Si falta la ruta, el microservicio consulta el grafo. El mercado guarda el resultado en Redis durante 60 segundos.'],
+        ['Inventario','El mercado descuenta las unidades y registra la entrega pendiente en la misma transacción de H2.'],
+        ['Recibos y MongoDB','Un proceso envía el recibo al servicio de documentos. Si no responde, reintenta con el mismo identificador.']
+      ];
+      const buttons=steps.map(([name,explanation],i)=>btn((i+1)+' · '+name,()=>{
+        buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));detail.textContent=explanation;
+      },row));
+      buttons[0].click();
+    }else{
     el('strong','Taller · La feria de Hyrule',text);
     el('small','Continúa el Mercado con seis ejercicios de código en Java 21, pruebas Maven y un cuaderno de 94 misiones. Empieza por LEEME.md.',text);
     const link=el('a','Descargar taller ↓',lab);link.href='/laboratorio166.zip';link.download='feria-hyrule.zip';
+    }
     if(track==='scale')simulation(root,true);
     const filters=el('section','',root,'panel filters166');
     const search=el('input','',filters);
-    search.type='search';search.placeholder=track==='spring'?'Buscar tema o misión · JPA, Reactor, OAuth…':'Buscar tema o misión · caché, colas, E03…';
+    search.type='search';search.placeholder=track==='docker'?'Buscar en Docker · Redis, Neo4j, D12…':track==='spring'?'Buscar tema o misión · JPA, Reactor, OAuth…':'Buscar tema o misión · caché, colas, E03…';
     search.ariaLabel='Buscar en esta ruta';
     const note=el('small','',filters);note.setAttribute('aria-live','polite');
     const grid=el('div','',root,'lessons159 chapters164');

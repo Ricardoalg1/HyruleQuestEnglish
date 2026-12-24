@@ -81,10 +81,22 @@ window.Academy159 = (() => {
   function workbook(parent,m,show){
     const work=el('section','',parent,'task163 work164');
     if(m.choices){
-      el('small',m.code+'   /   PRÁCTICA EN LA FERIA',work);
+      el('small',m.code+(track==='docker'?'   /   PRÁCTICA CON DOCKER':'   /   PRÁCTICA EN LA FERIA'),work);
       el('p',m.task,work);
       const resource=el('a','Lectura del capítulo ↗',work);
       resource.href=paths[active[0]].guide;resource.target='_blank';resource.rel='noopener';
+      if(track==='docker'){
+        const download=el('a','Descargar proyecto ↓',work);
+        download.href='/caravana167.zip';download.download='mercado-hyrule.zip';download.style.marginInlineStart='16px';
+      }
+      const related={J27:'D07',J29:'D10',J30:'D04',E07:'D07',E21:'D12',E28:'D01',E29:'D02'};
+      const target=related[m.code];
+      if(target&&paths.some(p=>p.track==='docker')){
+        btn('Practicar con Docker · '+target+' →',()=>{
+          const r=paths.findIndex(p=>p.track==='docker'&&p.lessons.some(l=>l.lab.code===target));
+          track='docker';select(r,paths[r].lessons.findIndex(l=>l.lab.code===target));
+        },work,'jump167');
+      }
       el('small','Guarda tu evidencia en el cuaderno. Confirma aquí cuando termines la práctica.',work);
     }else{
     el('small','TALLER LOCAL  /  __'+stamp(m.num)+'__',work);
@@ -139,14 +151,14 @@ window.Academy159 = (() => {
       const next=pending[0]||roadmap.find(([, ,l])=>!practiced.has(l.lab.num))||roadmap[0];
       el('small','ACADEMIA DE HYRULE   /   PROGRAMACIÓN',top);
       if(chapters.length){
-        title(top,track==='spring'?'Java y Spring Boot':'Escalabilidad');
-        el('p',track==='spring'?'De la última unidad de un escudo a los flujos reactivos. Empieza con Java 21 y sigue los doce capítulos de Spring Boot en la feria de Hyrule.':'Diseña el mercado para varias aldeas. Experimenta con el tráfico, protege las reservas y diseña un sistema de avisos y chat.',top);
+        title(top,track==='docker'?'La caravana de Hyrule':track==='spring'?'Java y Spring Boot':'Escalabilidad');
+        el('p',track==='docker'?'Lleva una compra de Kakariko a Tarrey. Levanta el mercado en tu equipo, cambia las rutas y recupera una entrega después de una caída.':track==='spring'?'De la última unidad de un escudo a los flujos reactivos. Empieza con Java 21 y sigue los doce capítulos de Spring Boot en la feria de Hyrule.':'Diseña el mercado para varias aldeas. Experimenta con el tráfico, protege las reservas y diseña un sistema de avisos y chat.',top);
       }else{
       title(top,guided?'Mercado de Hyrule':'Práctica libre');
       el('p',guided?'Convierte el inventario de Kakariko en una tienda con Java, Spring Boot y Angular. Cada capítulo amplía el mismo proyecto. En siete encargos opcionales acompañas a Beedle desde la receta de su elixir hasta la cotización final.':'Repasa Java, objetos, SOLID, arquitectura y Spring Boot en las misiones de la academia.',top);
       }
       const tabs=el('div','',top,'tabs164');
-      if(roadmap.length)for(const [label,on] of [['Campaña · '+roadmap.length,'market'],['Java y Spring Boot · 54','spring'],['Escalabilidad · 40','scale'],['Práctica libre · '+paths.slice(0,first).reduce((n,p)=>n+p.lessons.length,0),'free']]){
+      if(roadmap.length)for(const [label,on] of [['Campaña · '+roadmap.length,'market'],['Java y Spring Boot · 54','spring'],['Escalabilidad · 40','scale'],['Docker · 12','docker'],['Práctica libre · '+paths.slice(0,first).reduce((n,p)=>n+p.lessons.length,0),'free']]){
         const tab=btn(label,()=>{track=on;select(null)},tabs);
         tab.setAttribute('aria-pressed',String(on===track));
       }
@@ -200,7 +212,8 @@ window.Academy159 = (() => {
     title(top,mission);
     el('p',topic+' · '+intro,top);
     const lab=lessons[i].lab;
-    if(lab?.choices)el('small','LA FERIA DE HYRULE   /   '+(track==='spring'?'JAVA Y SPRING BOOT':'ESCALABILIDAD'),top);
+    if(track==='docker')el('small','CARAVANA   /   DOCKER COMPOSE',top);
+    else if(lab?.choices)el('small','LA FERIA DE HYRULE   /   '+(track==='spring'?'JAVA Y SPRING BOOT':'ESCALABILIDAD'),top);
     else if(lab)el('small',stamp(lab.num)+'   /   '+lab.file.split('/').pop(),top);
     else el('small',term,top);
     const panel=el('section','',root,'panel');

@@ -5,6 +5,8 @@
  if(!trigger)return;
  let overlay=null,previousFocus=null;
  const recent=[
+  ['v10.36.47 · La caravana de Hyrule',
+   'Doce prácticas con Docker Compose. Compra en el bazar, explora el grafo de Neo4j, mide la caché de Redis y recupera recibos en MongoDB después de una interrupción. Incluye una guía y pruebas locales.'],
   ['v10.36.46 · La feria de Hyrule',
    '54 misiones de Java y Spring Boot y 40 de escalabilidad. Simula el tráfico del mercado y continúa el proyecto con pruebas de concurrencia, seguridad y Reactor. Se incluyen un cuaderno y una copia resuelta del taller.'],
   ['v10.36.45 · Sincronización de programación',

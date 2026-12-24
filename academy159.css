@@ -78,3 +78,10 @@ body:has(#study .academy159) #hyrule-music-dock138{position:relative!important;i
 .academy159 .chapters164 [hidden]{display:none!important}
 .academy159 .work164 a{margin:0 0 10px}
 .academy159 .sim166{scroll-margin-top:84px}
+
+.academy159 .steps167{display:flex;flex-wrap:wrap;gap:8px}
+.academy159 .steps167 button,.academy159 .jump167{font:600 15px system-ui;padding:10px 13px;text-transform:none}
+.academy159 .jump167{display:block;margin:5px 0 15px}
+#study .academy159 .steps167 [aria-pressed=true]{background:#205943!important;color:#fff5d5!important}
+.academy159 .circuit167 p{font-size:17px;line-height:1.5;margin:16px 0 0}
+@media(max-width:480px){.academy159 .steps167 button{flex:1 1 130px}}

@@ -5,6 +5,8 @@
  if(!trigger)return;
  let overlay=null,previousFocus=null;
  const recent=[
+  ['v10.36.44 · Mercado de Hyrule',
+   '42 misiones en siete capítulos y siete encargos opcionales de Beedle. Construye el inventario en Java, separa las reglas del mercado, conecta la API de Spring Boot a JPA y abre una tienda con Angular. Descarga la copia de práctica, el cuaderno, el verificador y la referencia. Tu avance en el taller y las respuestas se registran por separado. Las 60 misiones anteriores siguen en Práctica libre.'],
   ['v10.36.43 · Academia de backend',
    'Nuevas rutas de objetos, SOLID, arquitectura, Spring Boot, seguridad, persistencia, fiabilidad y pruebas. Laboratorio progresivo con Java 21.'],
   ['v10.36.42 · Mapa de Hyrule',

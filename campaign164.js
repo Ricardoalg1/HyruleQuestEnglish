@@ -1,0 +1,653 @@
+window.Campaign164=[
+ {
+  "zone": "Kakariko",
+  "name": "El primer inventario",
+  "test": "consola",
+  "goal": "Registra leche del rancho y convierte cajas sueltas en una ficha válida.",
+  "lessons": [
+   {
+    "num": 1,
+    "why": "El sufijo L permite escribir el identificador completo. Un int no podría guardar ese número.",
+    "title": "El sello del rancho",
+    "topic": "JVM y tipos enteros",
+    "intro": "La JVM mantiene el mismo rango para int y long en todas las plataformas. El ID de esta partida supera 2.147.483.647. Una L indica que el literal es de 64 bits.",
+    "code": "___ id = 3_000_000_001L;",
+    "question": "Elige el tipo primitivo de 64 bits para el ID de la leche.",
+    "answer": "long",
+    "task": "Retira la L y compila. El literal deja de caber incluso antes de la asignación. Restáurala.",
+    "file": "src/main/java/dev/sinesas/hyrule/Main.java",
+    "check": "BazarTest · consola"
+   },
+   {
+    "num": 2,
+    "why": "La misma secuencia de ocho bits da 255 al interpretarla sin signo. No hace falta modificar la botella original.",
+    "title": "La marca de la botella",
+    "topic": "Bits y conversión",
+    "intro": "El sello usa ocho bits. El patrón hexadecimal FF se interpreta como −1 en un byte con signo. Para leer su valor de 0 a 255 conserva el patrón y conviértelo a int.",
+    "code": "int codigo = Byte.___(marca);",
+    "question": "Convierte la marca del rancho a su valor sin signo.",
+    "answer": "toUnsignedInt",
+    "task": "Con 0xFF debe imprimirse 255. Cambia a 0b0000_0011 y comprueba que aparece 3.",
+    "file": "src/main/java/dev/sinesas/hyrule/Main.java",
+    "check": "BazarTest · consola"
+   },
+   {
+    "num": 3,
+    "why": "Con 2, 0 y 3 se suman las dos entregas. Un break cortaría la ruta y dejaría solo 2.",
+    "title": "La carreta vacía",
+    "topic": "Bucles y control de flujo",
+    "intro": "El recorrido suma las entregas. Saltar una vuelta conserva las que faltan. Salir del bucle por completo descartaría las cajas posteriores a una vacía.",
+    "code": "if (caja == 0) ___;",
+    "question": "Omite solo la caja vacía y sigue contando las siguientes.",
+    "answer": "continue",
+    "task": "Prueba las entregas 2, 0 y 3. El resultado sigue siendo 5. Compara con break.",
+    "file": "src/main/java/dev/sinesas/hyrule/Main.java",
+    "check": "BazarTest · consola"
+   },
+   {
+    "num": 4,
+    "why": "El parámetro de tipo permite al compilador detectar si intentas guardar una rupia suelta en lugar de una ficha.",
+    "title": "El cuaderno de Impa",
+    "topic": "Genéricos y autoboxing",
+    "intro": "Una lista genérica limita qué puede guardarse. Aquí cada entrada reúne cuatro valores. Java convierte el id primitivo a Long y el stock a Integer al construir la ficha.",
+    "code": "var inventario = new ArrayList<___>();",
+    "question": "Declara el tipo de los elementos de la lista del mercado.",
+    "answer": "Producto",
+    "task": "Añade una segunda ficha con otro ID y comprueba que size() devuelve 2. Los índices comienzan en 0.",
+    "file": "src/main/java/dev/sinesas/hyrule/Main.java",
+    "check": "BazarTest · consola"
+   },
+   {
+    "num": 5,
+    "why": "El ID primitivo se convierte en Long para comparar su valor con el del registro. Comparar referencias podría distinguir dos cajas del mismo número.",
+    "title": "Dos sellos iguales",
+    "topic": "Identidad y valor",
+    "intro": "Los objetos Long con el mismo número pueden ser instancias distintas. La comparación de referencias puede parecer correcta con algunos valores pequeños. La ficha garantiza un ID no nulo.",
+    "code": "primero.id().___(id)",
+    "question": "Compara por valor el ID leído y el registrado.",
+    "answer": "equals",
+    "task": "Cambia el ID buscado por uno distinto. La condición debe impedir que se imprima la ficha.",
+    "file": "src/main/java/dev/sinesas/hyrule/Main.java",
+    "check": "BazarTest · consola"
+   },
+   {
+    "num": 6,
+    "why": "Cero significa que se agotaron las existencias. Si usaras menor o igual, no podrías conservar esa ficha en el catálogo.",
+    "title": "El último frasco",
+    "topic": "Encapsulación e invariantes",
+    "intro": "Un record mantiene los componentes privados y ofrece accesores. Su constructor compacto valida antes de almacenar. Agotar una mercancía es válido. Deber existencias viola la regla.",
+    "code": "stock ___ 0",
+    "question": "Escribe el operador que rechaza las existencias negativas y permite cero.",
+    "answer": "<",
+    "task": "BazarTest.consola acepta cero y espera una excepción con −1. La consola original muestra 255, Leche Lon Lon y 5.",
+    "file": "src/main/java/dev/sinesas/hyrule/Main.java",
+    "check": "BazarTest · consola"
+   }
+  ],
+  "guide": "https://dev.java/learn/language-basics/",
+  "extra": {
+   "title": "La receta de Beedle",
+   "concept": "Encapsulación · El constructor protege a todos los consumidores de una ficha inválida.",
+   "challenge": "En Main añade al inventario un Elixir de resistencia con ID 74, precio base 12 y tres frascos. Imprime su nombre y stock en otra línea. Mantén la entrega de leche.",
+   "result": "La consola conserva la leche y muestra tres frascos. Escribe una prueba que intente crear un cuarto producto con stock negativo y espere un rechazo."
+  }
+ },
+ {
+  "zone": "Rancho Lon Lon",
+  "name": "Oficios y precios",
+  "test": "recetas",
+  "goal": "Reutiliza Producto para calcular precios de bebida y alimento con reglas distintas.",
+  "lessons": [
+   {
+    "num": 7,
+    "why": "Cada tasador hereda la operación para lotes y aporta su propia forma de calcular una unidad.",
+    "title": "El encargo de Malon",
+    "topic": "Métodos de interfaz",
+    "intro": "Un método de interfaz con implementación reutilizable puede invocar una operación que distintas clases resuelven de manera diferente. Así una sola regla multiplica el precio final por las unidades.",
+    "code": "___ int lote(int unidades) {",
+    "question": "Añade el modificador que permite heredar esta implementación de lote.",
+    "answer": "default",
+    "task": "Calcula dos bebidas de base 20 con depósito de 2. El lote cuesta 44 rupias.",
+    "file": "src/main/java/dev/sinesas/hyrule/ItemCatalogo.java",
+    "check": "BazarTest · recetas"
+   },
+   {
+    "num": 8,
+    "why": "La clase acepta el contrato Cotizable. Al ser abstracta puede dejar el cálculo específico en manos de sus subclases.",
+    "title": "El oficio de tasador",
+    "topic": "Interfaces frente a herencia",
+    "intro": "Cotizable expresa una capacidad. ItemCatalogo puede cumplir ese contrato aunque delegue el precio en sus subclases. Una clase puede adoptar varias interfaces.",
+    "code": "abstract class ItemCatalogo ___ Cotizable {",
+    "question": "Declara que todo artículo de este catálogo sabe cotizarse.",
+    "answer": "implements",
+    "task": "Declara una referencia Cotizable a una bebida y llama a lote(2). Debe dar el mismo importe.",
+    "file": "src/main/java/dev/sinesas/hyrule/ItemCatalogo.java",
+    "check": "BazarTest · recetas"
+   },
+   {
+    "num": 9,
+    "why": "La firma declara una obligación sin proporcionar el cuerpo. La primera subclase concreta deberá implementarla.",
+    "title": "La receta pendiente",
+    "topic": "Clase abstracta",
+    "intro": "Todos los artículos comparten una ficha y un precio base. La operación final varía por tipo. Una clase abstracta puede tener constructor y operaciones concretas, y dejar una operación pendiente.",
+    "code": "public ___ int calcularPrecioFinal();",
+    "question": "Exige a cada clase concreta que proporcione su cálculo.",
+    "answer": "abstract",
+    "task": "Quita temporalmente el cálculo de Bebida. Comprueba el error de compilación y restaura el método.",
+    "file": "src/main/java/dev/sinesas/hyrule/ItemCatalogo.java",
+    "check": "BazarTest · recetas"
+   },
+   {
+    "num": 10,
+    "why": "Bebida reutiliza el producto base y cambia la regla de precio sin duplicar el inventario.",
+    "title": "La botella retornable",
+    "topic": "Herencia simple",
+    "intro": "Una Bebida es un ItemCatalogo. Al construirla, super(p) inicializa la ficha compartida. El precio final se decide por el tipo concreto en tiempo de ejecución.",
+    "code": "final class Bebida ___ ItemCatalogo {",
+    "question": "Vincula la bebida con su superclase.",
+    "answer": "extends",
+    "task": "Accede a una Bebida desde una variable ItemCatalogo. Con base 20 obtendrás 22 al llamar a ficha().precio().",
+    "file": "src/main/java/dev/sinesas/hyrule/ItemCatalogo.java",
+    "check": "BazarTest · recetas"
+   },
+   {
+    "num": 11,
+    "why": "Una botella de 20 cuesta 22 con el envase. Si la suma supera el límite de int, el cálculo falla en vez de devolver un precio negativo.",
+    "title": "El depósito del envase",
+    "topic": "Aritmética exacta",
+    "intro": "Un desbordamiento entero puede convertir un precio alto en un número negativo. El depósito debe sumarse con una operación que lance ArithmeticException si excede el rango.",
+    "code": "Math.___(base(), 2)",
+    "question": "Suma dos rupias sin ocultar un desbordamiento.",
+    "answer": "addExact",
+    "task": "Prueba Integer.MAX_VALUE como base. Comprueba la excepción con assertThrows.",
+    "file": "src/main/java/dev/sinesas/hyrule/ItemCatalogo.java",
+    "check": "BazarTest · recetas"
+   },
+   {
+    "num": 12,
+    "why": "La manzana de 10 cuesta 7. Una fruta que antes costaba 2 conserva el mínimo de una rupia.",
+    "title": "La manzana de Hatelia",
+    "topic": "Polimorfismo y sustitución",
+    "intro": "La fruta recibe una rebaja de tres rupias. El contrato de Producto exige un precio positivo. La implementación debe respetarlo incluso para una fruta muy barata.",
+    "code": "Math.___(1, base() - 3)",
+    "question": "Selecciona la función que mantiene el mínimo de una rupia.",
+    "answer": "max",
+    "task": "Comprueba dos bases, 10 y 2. Los precios finales esperados son 7 y 1. La bebida conserva su depósito.",
+    "file": "src/main/java/dev/sinesas/hyrule/ItemCatalogo.java",
+    "check": "BazarTest · recetas"
+   }
+  ],
+  "guide": "https://dev.java/learn/inheritance/",
+  "extra": {
+   "title": "El cristal del desierto",
+   "concept": "Abierto y cerrado · Una regla nueva puede entrar como otro tipo sin alterar la lógica de las bebidas.",
+   "challenge": "Crea Elixir como especialización de ItemCatalogo. Suma cuatro rupias por el cristal del envase con control de desbordamiento. Usa el producto anterior como base y calcula el lote con el método heredado.",
+   "result": "Una unidad cuesta 16 y dos cuestan 32. Comprueba que dos botellas de leche siguen costando 44. Si cambias Bebida, revisa tu diseño."
+  }
+ },
+ {
+  "zone": "Hatelia",
+  "name": "Puertos y reglas del puesto",
+  "test": "inventario",
+  "goal": "Guarda las fichas sin acoplar el puesto a Spring y reutiliza el cálculo de pedidos de la academia.",
+  "lessons": [
+   {
+    "num": 13,
+    "why": "Una búsqueda sin coincidencia devuelve un contenedor vacío. El puesto puede decidir cómo responder al viajero.",
+    "title": "La ficha desaparecida",
+    "topic": "Contratos explícitos",
+    "intro": "Buscar una reliquia puede no producir resultado. Expresar esa ausencia en el tipo obliga a quien consume la interfaz a decidir qué hacer. obtenerTodos devuelve una lista, incluso vacía.",
+    "code": "___<Producto> buscarPorId(Long id);",
+    "question": "Completa el retorno que distingue una ficha ausente de una presente.",
+    "answer": "Optional",
+    "task": "Busca un ID inexistente. Comprueba isEmpty() en lugar de invocar get() sin condición.",
+    "file": "src/main/java/dev/sinesas/hyrule/ProductoRepository.java",
+    "check": "BazarTest · inventario"
+   },
+   {
+    "num": 14,
+    "why": "El comparador ordena por identificador. El orden de recorrido del almacén en memoria no es un contrato.",
+    "title": "Los estantes de Purah",
+    "topic": "Streams y orden",
+    "intro": "El mapa en memoria no promete orden de recorrido. Antes de presentar el resultado, el comparador obtiene el ID de cada ficha. La operación terminal toList materializa la vista.",
+    "code": "stream().___(Comparator.comparing(Producto::id))",
+    "question": "Ordena por identificador las fichas devueltas.",
+    "answer": "sorted",
+    "task": "Inserta primero el ID 2 y luego el 1. La lista tiene que comenzar por 1.",
+    "file": "src/main/java/dev/sinesas/hyrule/ProductoRepository.java",
+    "check": "BazarTest · inventario"
+   },
+   {
+    "num": 15,
+    "why": "Una única operación intenta reservar la casilla. Si ya había una ficha conserva la anterior y devuelve su valor.",
+    "title": "Dos tenderos, una casilla",
+    "topic": "Concurrencia",
+    "intro": "Consultar si una clave existe y luego insertar deja una ventana para que otro hilo intervenga. ConcurrentHashMap ofrece una sola operación atómica que devuelve el valor anterior o null.",
+    "code": "filas.___(p.id(),p) == null",
+    "question": "Evita que una segunda alta sustituya la primera.",
+    "answer": "putIfAbsent",
+    "task": "Intenta dar de alta dos fichas con el mismo ID. Solo la primera devuelve true y su precio se mantiene.",
+    "file": "src/main/java/dev/sinesas/hyrule/ProductoRepository.java",
+    "check": "BazarTest · inventario"
+   },
+   {
+    "num": 16,
+    "why": "El puesto conoce las operaciones del puerto. Cambiar de memoria a JPA solo exige conectar otro adaptador.",
+    "title": "El relevo del tendero",
+    "topic": "Inversión de dependencias",
+    "intro": "El puesto conoce el contrato del repositorio. La decisión de usar una colección o una base pertenece a la configuración externa. La dependencia del código apunta hacia el contrato.",
+    "code": "Puesto(___ repo)",
+    "question": "Inyecta el puerto en vez del adaptador de memoria.",
+    "answer": "ProductoRepository",
+    "task": "Instancia Puesto con ProductoMemoryRepository sin arrancar Spring. En Akkala usarás el mismo constructor con JPA.",
+    "file": "src/main/java/dev/sinesas/hyrule/ProductoRepository.java",
+    "check": "BazarTest · inventario"
+   },
+   {
+    "num": 17,
+    "why": "El filtro deja fuera las fichas con cero unidades sin borrarlas. Siguen disponibles para una futura reposición.",
+    "title": "Mercancía disponible",
+    "topic": "Predicados y lambdas",
+    "intro": "Un predicado responde sí o no para cada producto. El filtro genera una vista y conserva las fichas agotadas en el almacén para una futura reposición.",
+    "code": "stream().___(p -> p.stock() > 0)",
+    "question": "Muestra solo las existencias positivas.",
+    "answer": "filter",
+    "task": "Con un arco de stock 2 y una piedra de stock 0 aparece solo el arco. El repositorio todavía conserva dos fichas.",
+    "file": "src/main/java/dev/sinesas/hyrule/ProductoRepository.java",
+    "check": "BazarTest · inventario"
+   },
+   {
+    "num": 18,
+    "why": "Si hay unidades suficientes, map transforma la ficha en una cotización. Si faltan, la oferta queda vacía.",
+    "title": "La oferta del arco",
+    "topic": "Transformar un resultado",
+    "intro": "Tras comprobar las existencias, transforma una ficha presente en una cotización. Si no hay unidades suficientes, la función de precio no se ejecuta y se conserva la ausencia.",
+    "code": "filter(p -> p.stock() >= unidades).___(p ->",
+    "question": "Convierte Optional de Producto a Optional de Quote mediante la función de Pricing.",
+    "answer": "map",
+    "task": "Prueba dos arcos de 40 con stock 2. Debes obtener 80. Pedir tres devuelve un resultado vacío y no descuenta stock.",
+    "file": "src/main/java/dev/sinesas/hyrule/ProductoRepository.java",
+    "check": "BazarTest · inventario"
+   }
+  ],
+  "guide": "https://dev.java/learn/api/streams/",
+  "extra": {
+   "title": "Una oferta para la caravana",
+   "concept": "Inversión de dependencias · La cotización conoce el puerto y desconoce el tipo de almacén.",
+   "challenge": "Escribe una prueba con ProductoMemoryRepository, registra la ficha de Elixir con su precio final y consulta a Puesto. No vuelvas a sumar el envase en Pricing.",
+   "result": "Tres frascos cuestan 48. Una oferta para cuatro está vacía. Verifica que aún hay tres frascos después de cotizar."
+  }
+ },
+ {
+  "zone": "Ciudadela",
+  "name": "La puerta del mercado",
+  "test": "mercado",
+  "goal": "Conecta las fichas con HTTP. Las pruebas de esta etapa ya disponen de un pase de laboratorio.",
+  "lessons": [
+   {
+    "num": 19,
+    "why": "Spring envía la lista como cuerpo de la respuesta. El cliente puede leer los datos sin una plantilla HTML.",
+    "title": "El tablón de encargos",
+    "topic": "Controlador REST",
+    "intro": "El starter web reúne MVC y conversión JSON. Spring descubre el controlador desde el paquete de la aplicación. Sus respuestas se escriben en el cuerpo HTTP con ayuda de los convertidores.",
+    "code": "@___",
+    "question": "Marca la clase para devolver los artículos como JSON. Omite @.",
+    "answer": "RestController",
+    "task": "Examina pom.xml y localiza el starter web. Comprueba que el listado contiene un arreglo JSON, incluso si está vacío.",
+    "file": "src/main/java/dev/sinesas/hyrule/ProductoController.java",
+    "check": "BazarTest · mercado"
+   },
+   {
+    "num": 20,
+    "why": "Una consulta GET al catálogo pide la colección. La misma ruta admite un alta con otro verbo.",
+    "title": "Consultar el mostrador",
+    "topic": "Rutas y verbos",
+    "intro": "La ruta base /productos se combina con la anotación del método. Leer la lista no debe modificar el inventario. La identidad ya fue verificada por el filtro.",
+    "code": "@___\n    List<Producto> lista()",
+    "question": "Selecciona la anotación de lectura sin escribir @.",
+    "answer": "GetMapping",
+    "task": "Envía una consulta autenticada. Comprueba que la leche tiene ID 1 y aparece antes de la manzana.",
+    "file": "src/main/java/dev/sinesas/hyrule/ProductoController.java",
+    "check": "BazarTest · mercado"
+   },
+   {
+    "num": 21,
+    "why": "La validación comprueba las restricciones del formulario antes de permitir que el alta llegue al puesto.",
+    "title": "La solicitud incompleta",
+    "topic": "Validación de entrada",
+    "intro": "El formulario separa los datos recibidos de la ficha interna. Las restricciones del DTO se comprueban al cruzar la frontera de la API antes de ejecutar el alta.",
+    "code": "alta(@___ @RequestBody Formulario form)",
+    "question": "Activa Bean Validation al recibir el pedido de Kakariko.",
+    "answer": "Valid",
+    "task": "Envía un precio cero con un pase válido. La respuesta debe ser 400 y no debe crearse una fila.",
+    "file": "src/main/java/dev/sinesas/hyrule/ProductoController.java",
+    "check": "BazarTest · mercado"
+   },
+   {
+    "num": 22,
+    "why": "La respuesta 201 indica que el alta creó un recurso. Location permite volver a consultarlo por su ID.",
+    "title": "Un escudo en la vitrina",
+    "topic": "Alta y dirección del recurso",
+    "intro": "Una creación exitosa devuelve 201 y permite recuperar el nuevo producto a través de la cabecera Location. Una clave repetida produce un conflicto en este mercado.",
+    "code": "ResponseEntity.___(URI.create(\"/productos/\"+p.id()))",
+    "question": "Construye la respuesta que anuncia la creación del escudo.",
+    "answer": "created",
+    "task": "Registra el ID 73 y comprueba Location igual a /productos/73. Repite la operación y espera 409.",
+    "file": "src/main/java/dev/sinesas/hyrule/ProductoController.java",
+    "check": "BazarTest · mercado"
+   },
+   {
+    "num": 23,
+    "why": "La dirección identifica la ficha que se reemplaza. Repetir el mismo reemplazo deja el mismo estado final.",
+    "title": "El precio de mañana",
+    "topic": "Reemplazo idempotente",
+    "intro": "En el mercado un reemplazo recibe la ficha completa. Si la dirección y el cuerpo discrepan en el ID, se rechaza la operación. Repetir los mismos valores mantiene el mismo estado.",
+    "code": "@___(\"/{id}\")",
+    "question": "Elige la anotación del reemplazo completo.",
+    "answer": "PutMapping",
+    "task": "Cambia el precio del escudo de 30 a 32. Repite el cambio y consulta la ficha. El valor debe seguir en 32.",
+    "file": "src/main/java/dev/sinesas/hyrule/ProductoController.java",
+    "check": "BazarTest · mercado"
+   },
+   {
+    "num": 24,
+    "why": "El estado 204 confirma la retirada sin enviar un cuerpo. Otra consulta a esa dirección debe devolver 404.",
+    "title": "Retirar la ficha de prueba",
+    "topic": "Borrado y respuesta vacía",
+    "intro": "Una baja puede terminar correctamente sin devolver una representación. El contrato usa 204 cuando elimina y 404 cuando no encuentra. El estado final en ambos casos es ausencia.",
+    "code": "ResponseEntity.___().build()",
+    "question": "Responde con éxito sin cuerpo tras retirar el escudo de prueba.",
+    "answer": "noContent",
+    "task": "Usa solo la base temporal del laboratorio. Borra el ID 73 y verifica que una lectura posterior devuelve 404.",
+    "file": "src/main/java/dev/sinesas/hyrule/ProductoController.java",
+    "check": "BazarTest · mercado"
+   }
+  ],
+  "guide": "https://spring.io/guides/gs/rest-service/",
+  "extra": {
+   "title": "La lista de viajeros",
+   "concept": "Responsabilidad única · El controlador recibe la petición y el puesto decide qué está disponible.",
+   "challenge": "Añade GET /productos/disponibles a ProductoController. Delega en el método disponibles de Puesto. En una prueba con pase válido registra el elixir 74 a 16 y una seta 75 agotada. Usa una prueba con reversión para aislar sus datos.",
+   "result": "La nueva consulta incluye el ID 74 y omite el 75. El catálogo general conserva ambos. La respuesta se debe adaptar al inventario real."
+  }
+ },
+ {
+  "zone": "Akkala",
+  "name": "El archivo de la tienda",
+  "test": "cartel",
+  "goal": "Intercambia almacenamiento en memoria por Spring Data JPA y cambia el cartel sin recompilar.",
+  "lessons": [
+   {
+    "num": 25,
+    "why": "El prefijo agrupa los ajustes de la tienda. El valor de catalogo.nombre se inyecta en el objeto de configuración.",
+    "title": "El nombre de la aldea",
+    "topic": "Configuración tipada",
+    "intro": "Agrupa las propiedades del catálogo bajo un prefijo. El binding convierte valores al tipo del constructor. Un placeholder de propiedades y una expresión SpEL tienen sintaxis distinta.",
+    "code": "@___(prefix=\"catalogo\")",
+    "question": "Vincula catalogo.nombre al record Ajustes.",
+    "answer": "ConfigurationProperties",
+    "task": "Revisa el valor de respaldo Kakariko. Inicia con --catalogo.nombre=Tarrey y verifica el cartel de la tienda.",
+    "file": "src/main/java/dev/sinesas/hyrule/BazarConfig.java",
+    "check": "BazarTest · cartel"
+   },
+   {
+    "num": 26,
+    "why": "Spring registra el tipo de ajustes y puede entregarlo al componente que lo necesita.",
+    "title": "El maestro de llaves",
+    "topic": "Registro de configuración",
+    "intro": "La anotación de propiedades describe cómo enlazar valores. La configuración registra explícitamente el tipo que el controlador Cartel recibirá por constructor.",
+    "code": "@___(Ajustes.class)",
+    "question": "Registra Ajustes desde la configuración del bazar.",
+    "answer": "EnableConfigurationProperties",
+    "task": "BazarTest.cartel usa el nombre Tarrey en la prueba. Cambia el valor y la expectativa juntos.",
+    "file": "src/main/java/dev/sinesas/hyrule/BazarConfig.java",
+    "check": "BazarTest · cartel"
+   },
+   {
+    "num": 27,
+    "why": "La entidad representa una fila del almacén. Producto sigue sin depender de anotaciones de persistencia.",
+    "title": "La ficha persistente",
+    "topic": "Adaptador JPA",
+    "intro": "El dominio conserva Producto sin anotaciones de base de datos. FilaProducto adapta los campos a una tabla y un constructor sin argumentos permite que JPA reconstruya filas.",
+    "code": "@___\n@Table(name=\"productos\")",
+    "question": "Marca la fila que administrará JPA.",
+    "answer": "Entity",
+    "task": "Identifica id y version. Ejecuta las pruebas con el perfil predeterminado. Aquí H2 es temporal y no conserva datos tras apagar.",
+    "file": "src/main/java/dev/sinesas/hyrule/BazarConfig.java",
+    "check": "BazarTest · cartel"
+   },
+   {
+    "num": 28,
+    "why": "El segundo argumento del repositorio identifica el tipo de la clave primaria, no el precio ni las unidades.",
+    "title": "La clave del almacén",
+    "topic": "Repositorios genéricos",
+    "intro": "El primer parámetro de CrudRepository es la entidad. El segundo debe coincidir con el campo marcado como ID. En los genéricos usa la clase envolvente.",
+    "code": "CrudRepository<FilaProducto,___>",
+    "question": "Completa el tipo del ID usado por Filas.",
+    "answer": "Long",
+    "task": "Ejecuta BazarTest.mercado con JPA y con el perfil memoria. Ambas implementaciones deben cumplir el mismo contrato HTTP.",
+    "file": "src/main/java/dev/sinesas/hyrule/BazarConfig.java",
+    "check": "BazarTest · cartel"
+   },
+   {
+    "num": 29,
+    "why": "La transacción delimita la lectura y la modificación de la ficha. Por sí sola no evita todas las escrituras concurrentes.",
+    "title": "El libro de cambios",
+    "topic": "Seguimiento de cambios",
+    "intro": "JPA sigue los cambios de una entidad gestionada durante la transacción. Al confirmar se sincronizan los campos. Una versión ayuda a detectar escrituras concurrentes.",
+    "code": "@___\n    public boolean reemplazar(Producto p)",
+    "question": "Mantén la entidad gestionada durante la lectura y la copia de los cambios.",
+    "answer": "Transactional",
+    "task": "En BazarTest.mercado comprueba que un PUT seguido de GET devuelve 32. Compara el resultado con el adaptador de memoria.",
+    "file": "src/main/java/dev/sinesas/hyrule/BazarConfig.java",
+    "check": "BazarTest · cartel"
+   },
+   {
+    "num": 30,
+    "why": "Exponer una ruta de métricas no otorga permiso para verla. Comprueba el mismo recurso con dos roles.",
+    "title": "La guardia de la torre",
+    "topic": "Actuator y diagnóstico",
+    "intro": "La lista de endpoints publicados y las reglas de autorización cumplen tareas diferentes. Health indica disponibilidad. Las métricas requieren el rol de administración del laboratorio.",
+    "code": "management.endpoints.web.exposure.include=health,___",
+    "question": "Habilita únicamente el segundo endpoint que necesita la prueba de diagnóstico.",
+    "answer": "metrics",
+    "task": "Ejecuta JourneyTest.health. Revisa 200 en salud, 403 para el viajero en métricas y 200 para el administrador simulado.",
+    "file": "src/main/resources/application.properties",
+    "check": "JourneyTest · health"
+   }
+  ],
+  "guide": "https://spring.io/guides/gs/accessing-data-jpa/",
+  "extra": {
+   "title": "Dos almacenes, un bazar",
+   "concept": "Sustitución · Las mismas reglas deben funcionar con ambos adaptadores.",
+   "challenge": "Incluye el elixir en la apertura del bazar junto a la leche y la manzana. Ajusta la prueba anterior para usar la ficha inicial sin volver a crearla. Ejecuta el catálogo con JPA y después con el perfil memoria en procesos separados.",
+   "result": "Cada arranque ofrece una sola ficha 74 a 16 con stock 3. Prepara los datos de la seta en cada ejecución. El perfil memoria no revierte cambios con una transacción de JPA."
+  }
+ },
+ {
+  "zone": "Desierto Gerudo",
+  "name": "Pases de la ciudad",
+  "test": "acceso",
+  "goal": "Protege el catálogo local con un pase de diez minutos. Distingue autenticación, audiencia y permisos.",
+  "lessons": [
+   {
+    "num": 31,
+    "why": "Cada petición al bazar presenta su pase. El servidor no recuerda una autenticación anterior en una sesión HTTP.",
+    "title": "Viajar sin sesión",
+    "topic": "Cadenas de seguridad",
+    "intro": "Solo /pases y el catálogo usan esta cadena. Cada petición al catálogo debe traer un token explícito. La API de pedidos anterior conserva su propia sesión y sus controles CSRF.",
+    "code": "SessionCreationPolicy.___",
+    "question": "Indica que esta cadena no debe obtener la identidad de una sesión HTTP.",
+    "answer": "STATELESS",
+    "task": "Comprueba que GET /productos sin token devuelve 401 incluso después de obtener un pase por separado.",
+    "file": "src/main/java/dev/sinesas/hyrule/Pase.java",
+    "check": "BazarTest · acceso"
+   },
+   {
+    "num": 32,
+    "why": "Spring convierte el alcance bazar del pase en una autoridad con el prefijo SCOPE_.",
+    "title": "El permiso del mercado",
+    "topic": "Autorización",
+    "intro": "Una firma válida identifica al emisor. El permiso decide qué puede hacer el portador. Spring traduce el scope bazar a una autoridad con prefijo SCOPE_.",
+    "code": "hasAuthority(\"___\")",
+    "question": "Exige la autoridad que corresponde al alcance bazar.",
+    "answer": "SCOPE_bazar",
+    "task": "Crea una prueba con un pase de audiencia correcta y un scope diferente. La respuesta debe ser 403.",
+    "file": "src/main/java/dev/sinesas/hyrule/Pase.java",
+    "check": "BazarTest · acceso"
+   },
+   {
+    "num": 33,
+    "why": "El gestor comprueba las credenciales antes de emitir el pase. Una clave incorrecta debe detener el proceso.",
+    "title": "La entrada de la viajera",
+    "topic": "Autenticación",
+    "intro": "Antes de emitir el pase, delega la comprobación de credenciales al gestor de Spring. La contraseña no forma parte de los datos del token ni de la respuesta.",
+    "code": "usuarios.___(",
+    "question": "Invoca la verificación del usuario traveler.",
+    "answer": "authenticate",
+    "task": "Prueba una contraseña equivocada de laboratorio. Espera 401. Comprueba que el servicio no devuelve un pase.",
+    "file": "src/main/java/dev/sinesas/hyrule/Pase.java",
+    "check": "BazarTest · acceso"
+   },
+   {
+    "num": 34,
+    "why": "La audiencia identifica al destinatario. Una firma válida para otro servicio sigue siendo insuficiente.",
+    "title": "El destinatario del sello",
+    "topic": "Audiencia y emisor",
+    "intro": "El emisor especifica quién creó el token. La audiencia identifica al servicio destinatario. El decodificador del bazar valida ambos campos y el tiempo de vida.",
+    "code": ".audience(List.of(\"___\"))",
+    "question": "Escribe el nombre que espera el validador de audiencia.",
+    "answer": "mercado",
+    "task": "BazarTest.acceso comprueba que un token de prueba firmado para otro servicio se rechaza con 401.",
+    "file": "src/main/java/dev/sinesas/hyrule/Pase.java",
+    "check": "BazarTest · acceso"
+   },
+   {
+    "num": 35,
+    "why": "Se suman 600 segundos al instante de emisión, así que la ventana nominal es de diez minutos.",
+    "title": "El reloj de arena",
+    "topic": "Caducidad",
+    "intro": "El paseo dura diez minutos. Instant representa un momento y es inmutable. El cálculo genera otro instante para el campo exp sin modificar el valor inicial.",
+    "code": "expiresAt(now.___(600))",
+    "question": "Añade 600 segundos al instante de emisión.",
+    "answer": "plusSeconds",
+    "task": "Compara exp con iat en una prueba. Debe haber 600 segundos entre ambos. Un pase fuera del intervalo aceptado requiere un nuevo inicio de sesión.",
+    "file": "src/main/java/dev/sinesas/hyrule/Pase.java",
+    "check": "BazarTest · acceso"
+   },
+   {
+    "num": 36,
+    "why": "La respuesta pide a las cachés que no almacenen el pase. El cliente también debe descartarlo al salir.",
+    "title": "El pase de un solo viajero",
+    "topic": "Caché HTTP",
+    "intro": "La respuesta de autenticación contiene un pase reutilizable durante su vigencia. La directiva no-store indica a las cachés que no deben conservar la respuesta.",
+    "code": "cacheControl(CacheControl.___())",
+    "question": "Evita almacenar la respuesta del emisor en la caché HTTP.",
+    "answer": "noStore",
+    "task": "Comprueba Cache-Control en la prueba de emisión. La clave de firma temporal se regenera en cada arranque del laboratorio.",
+    "file": "src/main/java/dev/sinesas/hyrule/Pase.java",
+    "check": "BazarTest · acceso"
+   }
+  ],
+  "guide": "https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html",
+  "extra": {
+   "title": "El salvoconducto de Gerudo",
+   "concept": "Autorización · La identidad del viajero y el permiso para consultar el inventario son decisiones distintas.",
+   "challenge": "Amplía BazarTest para probar la lista de disponibles sin pase, con un pase válido de audiencia mercado y alcance distinto de bazar, y con el pase habitual. Usa el emisor de prueba y conserva la política de seguridad.",
+   "result": "La lista responde 401, 403 y 200 respectivamente. El tercer caso devuelve el elixir. No conviertas el recurso en público para corregir una prueba."
+  }
+ },
+ {
+  "zone": "Tarrey",
+  "name": "La tienda de los viajeros",
+  "test": "Angular",
+  "goal": "Usa el catálogo desde Angular. Registra el escudo, comprueba su precio y cierra la sesión local.",
+  "lessons": [
+   {
+    "num": 37,
+    "why": "El puerto forma parte del origen. La tienda local debe coincidir en esquema, host y puerto con la lista permitida.",
+    "title": "Dos puertas de la misma tienda",
+    "topic": "CORS",
+    "intro": "El cliente y el servidor usan puertos diferentes. El navegador distingue ambos orígenes y puede consultar permisos antes de enviar JSON o Authorization. Solo se autoriza el origen local elegido.",
+    "code": "cors.setAllowedOrigins(List.of(\"http://127.0.0.1:___\"));",
+    "question": "Indica el puerto del cliente Angular que autorizaste en Pase.java.",
+    "answer": "4200",
+    "task": "BazarTest.origen comprueba el origen permitido y rechaza otro. Inicia la tienda en 127.0.0.1, no en otro nombre de host.",
+    "file": "src/main/java/dev/sinesas/hyrule/Pase.java",
+    "check": "BazarTest · origen"
+   },
+   {
+    "num": 38,
+    "why": "TypeScript usa number para el ID de esta ficha. No convierte ni verifica automáticamente el JSON recibido.",
+    "title": "El espejo del inventario",
+    "topic": "Tipos de TypeScript",
+    "intro": "Los datos JSON deben coincidir con la interfaz de Angular. Para esta tienda usa identificadores enteros que se representen con precisión en JavaScript. Para IDs muy grandes acuerda un formato de texto.",
+    "code": "interface Producto { id:___; nombre:string; precio:number; stock:number }",
+    "question": "Declara el tipo de los identificadores numéricos pequeños de la vitrina.",
+    "answer": "number",
+    "task": "Comprueba que un ID 73 se muestra y que el compilador rechaza asignarle texto. El tipo no valida por sí solo una respuesta externa.",
+    "file": "bazar/src/app/app.ts",
+    "check": "npm run build + prueba en el navegador"
+   },
+   {
+    "num": 39,
+    "why": "El servicio recibe el cliente HTTP configurado por Angular y aprovecha su cadena de interceptores.",
+    "title": "El mensajero del bazar",
+    "topic": "HttpClient y dependencias",
+    "intro": "El servicio recibe el cliente de Angular mediante inyección. La vista delega las peticiones y se concentra en presentar estados, datos y errores.",
+    "code": "private http=inject(___);",
+    "question": "Obtén la dependencia que envía las solicitudes de la tienda.",
+    "answer": "HttpClient",
+    "task": "Busca provideHttpClient en app.config.ts y comprueba que registra el interceptor de credenciales.",
+    "file": "bazar/src/app/app.ts",
+    "check": "npm run build + prueba en el navegador"
+   },
+   {
+    "num": 40,
+    "why": "Las peticiones son inmutables. El interceptor adjunta el pase a una copia dirigida al catálogo.",
+    "title": "Un sello por petición",
+    "topic": "Interceptor funcional",
+    "intro": "Las solicitudes de Angular son inmutables. El interceptor copia solo las destinadas al catálogo local y adjunta el pase en memoria. La petición inicial de credenciales queda fuera de esa condición.",
+    "code": "req.___({setHeaders:{Authorization:'Bearer '+pase()}})",
+    "question": "Crea una copia con la cabecera de autorización.",
+    "answer": "clone",
+    "task": "Comprueba que el inicio de sesión funciona y que el catálogo se carga después. Sal y verifica que se borra la lista de la pantalla.",
+    "file": "bazar/src/app/app.ts",
+    "check": "npm run build + prueba en el navegador"
+   },
+   {
+    "num": 41,
+    "why": "La suscripción inicia la consulta y entrega la lista al estado de la pantalla cuando llega la respuesta.",
+    "title": "La estantería despierta",
+    "topic": "RxJS y señales",
+    "intro": "HttpClient devuelve un Observable. La suscripción inicia la solicitud y entrega la lista cuando llega la respuesta. La señal productos actualiza la vista sin recargar la página.",
+    "code": "this.tienda.listar().___({next:lista=>this.productos.set(lista),error:this.fallo})",
+    "question": "Conecta el flujo de productos con la vista.",
+    "answer": "subscribe",
+    "task": "Entra como traveler. Verifica Leche Lon Lon a 22 y Manzana de Hatelia a 7. Si el servidor falla debes ver un mensaje.",
+    "file": "bazar/src/app/app.ts",
+    "check": "npm run build + prueba en el navegador"
+   },
+   {
+    "num": 42,
+    "why": "El alta crea una ficha. La segunda solicitud con el mismo ID permite comprobar la respuesta de conflicto.",
+    "title": "El primer día de mercado",
+    "topic": "Prueba de aceptación",
+    "intro": "El viaje termina con un alta real desde el navegador. El servidor vuelve a calcular el total con Pricing y la interfaz presenta el recibo. Los precios son de práctica y la cotización no descuenta stock.",
+    "code": "this.http.___<Producto>(api+'/productos',p)",
+    "question": "Elige el método de HttpClient que crea la ficha de un escudo.",
+    "answer": "post",
+    "task": "Registra el escudo 73 con stock 2 y precio 30. Cotiza dos, verifica 60 rupias y repite el alta. Debe mostrarse el aviso de ID repetido. Sal para retirar el pase del navegador.",
+    "file": "bazar/src/app/app.ts",
+    "check": "npm run build + prueba en el navegador"
+   }
+  ],
+  "guide": "https://angular.dev/guide/http",
+  "extra": {
+   "title": "El encargo de dos frascos",
+   "concept": "Estado de interfaz · Una lista filtrada es una vista del mismo inventario. La API sigue siendo responsable del precio.",
+   "challenge": "Añade a Tienda la consulta de disponibles y un selector en app.html para alternar con el catálogo completo. Registra una seta agotada, cambia de vista y usa el botón de cotizar en el elixir. No escribas el precio en la plantilla.",
+   "result": "La seta solo aparece en el catálogo completo. La oferta de dos frascos suma 32 rupias y no descuenta stock. Al salir se oculta la lista. Guarda una captura y explica cómo viajó la petición hasta el almacén."
+  }
+ }
+];

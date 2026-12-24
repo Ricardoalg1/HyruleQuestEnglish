@@ -38,13 +38,62 @@ window.Academy159 = (() => {
     }
     if(!line.trim())continue;
     const [title,topic,intro,code,question,answers,why,term,task]=line.split('|');
-    const options=answers.includes('/')?answers.split('/').map(x=>x.replaceAll('∕','/')):null;
+    const list=answers.includes('∕')?answers.replaceAll(';','/'):answers;
+    const options=list.includes('/')?list.split('/').map(x=>x.replaceAll('∕','/')):null;
     // Rotate the correct option through the four positions.
     const rotation=options?(section.lessons.length+paths.length)%options.length:0;
     if(options)options.push(...options.splice(0,rotation));
-    const answer=options?options.indexOf(answers.split('/')[0].replaceAll('∕','/')):answers;
-    const lesson=[title,topic,intro,code.replaceAll('~','\n'),question,options,answer,why,term];
+    const answer=options?options.indexOf(list.split('/')[0].replaceAll('∕','/')):answers;
+    const lesson=[title,topic,intro,code.replace(' or ',' || ').replaceAll('~','\n'),question,options,answer,why,term];
     lesson.task=task;section.lessons.push(lesson);
+  }
+  // Append chapters so existing route and lesson keys are stable.
+  const first=paths.length;
+  for(const chapter of window.Campaign164||[]){
+    paths.push({...chapter,lessons:chapter.lessons.map(m=>{
+      const item=[m.title,m.topic,m.intro,m.code,m.question,null,m.answer,m.why,''];
+      item.lab=m;
+      return item;
+    })});
+  }
+  let guided=paths.length>first;
+  const stamp=n=>'M'+String(n).padStart(2,'0');
+  const labKey=()=>scope()+':market164';
+  const labDone=()=>{const data=load(labKey(),[]);return new Set(Array.isArray(data)?data:[])};
+  function commission(parent,x,open=false){
+    const box=el('details','',parent,'commission164');
+    box.open=open;
+    el('summary','◆ '+x.title,box);
+    el('small','ENCARGO OPCIONAL DE BEEDLE',box);
+    el('p',x.concept,box);
+    el('p',x.challenge,box);
+    el('strong','Cómo comprobarlo',box);
+    el('p',x.result,box);
+  }
+  function workbook(parent,m,show){
+    const work=el('section','',parent,'task163 work164');
+    el('small','TALLER LOCAL  /  __'+stamp(m.num)+'__',work);
+    el('strong',m.file.split('/').pop(),work);
+    el('p',m.task,work);
+    const info=el('details','',work);
+    el('summary','Archivo y prueba del capítulo',info);
+    el('small','mi-taller/'+m.file,info);
+    el('p',m.check+' · Al terminar los seis ejercicios ejecuta python3 taller.py '+Math.ceil(m.num/6)+' desde mercado-hyrule.',info);
+    el('small','El navegador comprueba la respuesta. Tú confirmas la práctica después de probarla en tu equipo.',info);
+    if(!show)return;
+    const mark=btn('',()=>{
+      if(scope()!==owner)return;
+      const list=labDone();
+      if(list.has(m.num))list.delete(m.num);else list.add(m.num);
+      try{localStorage.setItem(labKey(),JSON.stringify([...list]));refresh()}
+      catch{el('small','No se pudo guardar la práctica en este navegador.',work)}
+    },work,'mark164');
+    function refresh(){
+      const ok=labDone().has(m.num);
+      mark.setAttribute('aria-pressed',String(ok));
+      mark.textContent=ok?'✓ Práctica realizada':'Marcar práctica realizada';
+    }
+    refresh();
   }
   let active=null, owner=null, correct=false, draft='', feedback='', failed=-1;
   const key=()=>scope()+':academy159';
@@ -66,31 +115,58 @@ window.Academy159 = (() => {
     const title=(parent,text)=>{const h=el('h2',text,parent);h.tabIndex=-1};
     const top=el('div','',root,'forge159');
     if(!active){
-      el('small','PROGRAMACIÓN / JAVA / SOLID / SPRING BOOT / ARQUITECTURA',top);
-      title(top,'Academia de Hyrule');
-      el('p','Aprende Java con el inventario de un viajero y crea una API para los santuarios con Spring Boot. Elige una misión o retoma la primera pendiente.',top);
-      el('small','Las misiones se guardan en este navegador para tu perfil. El progreso de inglés se mantiene separado.',top);
+      const roadmap=paths.slice(first).flatMap((path,k)=>path.lessons.map((l,i)=>[first+k,i,l]));
+      const pending=roadmap.filter(([r,i])=>!saved.has(r+'-'+i));
+      const practiced=labDone();
+      const next=pending[0]||roadmap.find(([, ,l])=>!practiced.has(l.lab.num))||roadmap[0];
+      el('small','ACADEMIA DE HYRULE   /   PROGRAMACIÓN',top);
+      title(top,guided?'Mercado de Hyrule':'Práctica libre');
+      el('p',guided?'Convierte el inventario de Kakariko en una tienda con Java, Spring Boot y Angular. Cada capítulo amplía el mismo proyecto. En siete encargos opcionales acompañas a Beedle desde la receta de su elixir hasta la cotización final.':'Repasa Java, objetos, SOLID, arquitectura y Spring Boot en las misiones de la academia.',top);
+      const tabs=el('div','',top,'tabs164');
+      if(roadmap.length)for(const [label,on] of [['Campaña · '+roadmap.length,true],['Práctica libre · '+paths.slice(0,first).reduce((n,p)=>n+p.lessons.length,0),false]]){
+        const tab=btn(label,()=>{guided=on;select(null)},tabs);
+        tab.setAttribute('aria-pressed',String(on===guided));
+      }
+      el('small','Avance guardado en este navegador para tu perfil. Las misiones de inglés se cuentan aparte.',top);
+      if(guided){
+        const strip=el('section','',root,'panel strip164');
+        el('small','TU VIAJE   /   '+(roadmap.length-pending.length)+' de '+roadmap.length+' respuestas correctas   ·   '+practiced.size+(practiced.size===1?' práctica realizada':' prácticas realizadas'),strip);
+        const bar=el('progress','',strip);
+        bar.max=roadmap.length;bar.value=roadmap.length-pending.length;bar.ariaLabel='Respuestas correctas';
+        const [route,index,item]=next;
+        btn((pending.length?(pending.length===roadmap.length?'Empezar':'Continuar'):'Repasar')+' · '+stamp(item.lab.num)+'  '+item[0]+' →',()=>select(route,index),strip,'primary resume164');
+      }
       const lab=el('div','',root,'panel lab159');
       const copy=el('div','',lab);
-      el('strong','Laboratorio para tu equipo',copy);
-      el('small','Practica las dos rutas con Java 21 y Maven. Necesitas conexión para instalar las dependencias de Spring Boot.',copy);
-      const link=el('a','Descargar proyecto ↓',lab);
-      link.href='/laboratorio163.zip';link.download='laboratorio-hyrule.zip';
-      const grid=el('div','',root,'lessons159');
-      paths.forEach(({name,zone,lessons,guide},r)=>{
+      el('strong',guided?'Taller del mercado':'Laboratorio para tu equipo',copy);
+      el('small',guided?'Abre LEEME.md y completa seis marcas por capítulo en mi-taller. Incluye cuaderno, verificador y solución. Necesitas Java 21, Maven y Python 3. Para la tienda también Node y npm.':'Practica las rutas con Java 21 y Maven. Necesitas conexión para instalar las dependencias de Spring Boot.',copy);
+      const link=el('a',guided?'Descargar taller ↓':'Descargar proyecto ↓',lab);
+      link.href=guided?'/laboratorio164.zip':'/laboratorio163.zip';link.download=guided?'mercado-hyrule.zip':'laboratorio-hyrule.zip';
+      const grid=el('div','',root,'lessons159'+(guided?' chapters164':''));
+      const nextChapter=next?.[0];
+      paths.forEach(({name,zone,lessons,guide,goal},r)=>{
+        if((r>=first)!==guided)return;
         const card=el('section','',grid,'panel'), n=lessons.filter((_,i)=>saved.has(r+'-'+i)).length;
-        el('small',zone,card);el('h3',name+' · '+n+'/'+lessons.length,card);
+        el('small',guided?'CAPÍTULO '+(r-first+1)+'   /   '+zone:zone,card);
+        el('h3',name+' · '+n+'/'+lessons.length,card);
+        if(goal)el('p',goal,card);
         const bar=el('progress','',card);bar.max=lessons.length;bar.value=n;bar.ariaLabel=name;
         const next=lessons.findIndex((_,i)=>!saved.has(r+'-'+i));
         if(next<0)el('p','◆ Ruta completada · Elige una misión para repasar.',card);
+        const group=guided?el('details','',card):card;
+        if(guided){
+          group.open=r===nextChapter;
+          el('summary','Misiones · '+stamp(lessons[0].lab.num)+' – '+stamp(lessons.at(-1).lab.num),group);
+        }
         lessons.forEach(([name,topic],i)=>{
-          const b=btn('',()=>select(r,i),card,'lesson159'+(next===i?' next159':''));
-          el('strong',saved.has(r+'-'+i)?'✓':String(i+1).padStart(2,'0'),b);
-          const t=el('span',name,b);el('small',topic,t);el('span','›',b);
+          const b=btn('',()=>select(r,i),group,'lesson159'+(next===i?' next159':''));
+          el('strong',saved.has(r+'-'+i)?'✓':String(lessons[i].lab?.num||i+1).padStart(2,'0'),b);
+          const t=el('span',name,b);el('small',topic+(practiced.has(lessons[i].lab?.num)?' · ✓ Taller':''),t);el('span','›',b);
         });
-        const ref=el('a','Guía oficial de '+name+' ↗',card);ref.href=guide;ref.target='_blank';ref.rel='noopener';
+        if(guided)commission(card,paths[r].extra);
+        const ref=el('a','Lectura de apoyo · '+name+' ↗',card);ref.href=guide;ref.target='_blank';ref.rel='noopener';
       });
-      root.append(lab);
+      if(!guided)root.append(lab);
       return;
     }
     const [r,i]=active, {name,zone,lessons}=paths[r];
@@ -99,7 +175,9 @@ window.Academy159 = (() => {
     el('small',name+'   /   '+zone+'   /   '+(i+1)+' de '+lessons.length,top);
     title(top,mission);
     el('p',topic+' · '+intro,top);
-    el('small',term,top);
+    const lab=lessons[i].lab;
+    if(lab)el('small',stamp(lab.num)+'   /   '+lab.file.split('/').pop(),top);
+    else el('small',term,top);
     const panel=el('section','',root,'panel');
     el('pre',correct?code.replace('___',choices?choices[answer]:answer):code,panel);
     el('h3',question,panel);
@@ -116,6 +194,7 @@ window.Academy159 = (() => {
       if(value!==answer){
         failed=value;
         feedback=choices?'Revisa el fragmento e intenta otra opción.':'Revisa las mayúsculas y los caracteres. Escribe solo la parte que falta.';
+        if(lab)feedback+=' Pista · '+(answer.length===1?'Se necesita un solo carácter.':'Empieza por «'+answer[0]+'» y tiene '+answer.length+' caracteres.');
         message.textContent=feedback;
         if(choices)Array.from(controls.children).forEach((b,j)=>b.classList.toggle('miss159',j===failed));
         else controls.querySelector('input').focus();
@@ -128,7 +207,11 @@ window.Academy159 = (() => {
     }
     if(correct){
       const last=i===lessons.length-1;
-      btn(last?'Volver a las misiones':'Siguiente misión →',()=>last?back():select(r,i+1),panel,'primary continue159');
+      if(lab)workbook(panel,lab,true);
+      const onward=lab&&last&&r+1<paths.length;
+      if(lab&&last)commission(panel,paths[r].extra,true);
+      if(lab&&last)el('p',onward?'Siguiente parada · '+paths[r+1].zone+' — '+paths[r+1].goal:'Última entrega · Usa el cuaderno para probar tu tienda completa y revisa las prácticas que te falten.',panel);
+      btn(onward?'Ir a '+paths[r+1].zone+' →':last?'Volver a las misiones':'Siguiente misión →',()=>onward?select(r+1,0):last?back():select(r,i+1),panel,'primary continue159');
     }else if(choices){
       choices.forEach((v,j)=>btn((j+1)+'   '+v,()=>check(j),controls,j===failed?'miss159':''));
       el('small','Elige una opción con 1–4 o pulsa su botón.',panel);
@@ -139,11 +222,12 @@ window.Academy159 = (() => {
       input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();check(input.value.trim())}};
       btn('Comprobar',()=>check(input.value.trim()),controls,'primary');
     }
+    if(lab&&!correct)workbook(panel,lab,false);
     if(!correct){const hint=el('details','',panel);el('summary','Ver solución explicada',hint);el('p',(choices?choices[answer]:answer)+' · '+why,hint)}
   }
   document.addEventListener('keydown',e=>{
     if(!active||mode!=='code'||e.repeat||e.altKey||e.metaKey||e.ctrlKey||e.target.closest('input,select,textarea,[contenteditable=true]')||!$('overlay').hidden||Array.from(document.querySelectorAll('dialog[open], [aria-modal=true]')).some(d=>d.getClientRects().length))return;
-    const b=/^[1-4]$/.test(e.key)&&!document.querySelector('#study .answers159 input')?document.querySelectorAll('#study .answers159 button')[+e.key-1]:e.key==='Enter'&&correct&&!e.target.closest('button')?document.querySelector('#study .continue159'):null;
+    const b=/^[1-4]$/.test(e.key)&&!document.querySelector('#study .answers159 input')?document.querySelectorAll('#study .answers159 button')[+e.key-1]:e.key==='Enter'&&correct&&!e.target.closest('button,summary,a')?document.querySelector('#study .continue159'):null;
     if(b){e.preventDefault();e.stopImmediatePropagation();b.click()}
   },true);
   return {render:renderView,back};

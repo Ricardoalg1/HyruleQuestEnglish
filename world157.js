@@ -321,6 +321,7 @@
       if(mode==='bank')render();
     },!!bank[n]);
     const nav=el('div','',root,'world-nav157');
+    if(Atlas160.find(row.english).length)btn(tr('⌖ Ir al mapa','⌖ View on map'),()=>Atlas160.open(row.english),nav,'secondary');
     if(row.slug){const full=el('a',
       row.related?tr('Artículo relacionado','Related article')+' · '+row.title+' ↗':tr('Leer artículo completo ↗','Read full article ↗'),nav);full.href='/wiki/?article='+encodeURIComponent(row.slug);full.target='_blank';full.rel='noopener noreferrer';}
     link(nav,source(row),row.slug?'Zelda Wiki ↗':tr('Artículo completo en Zelda Wiki ↗','Full article on Zelda Wiki ↗'));

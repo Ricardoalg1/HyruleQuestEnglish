@@ -5,6 +5,8 @@
  if(!trigger)return;
  let overlay=null,previousFocus=null;
  const recent=[
+  ['v10.36.42 · Mapa de Hyrule',
+   'Explora 3.705 puntos de Breath of the Wild con búsqueda, capas, zoom y marcas personales. La wiki señala las descargas con un chulo. El glosario permite marcar una palabra como leída o aprendida y consultar su ubicación cuando hay coincidencias.'],
   ['v10.36.41 · Academia de Hyrule',
    'Programación incluye seis misiones de Java y seis de Spring Boot con vocabulario en inglés, pistas y soluciones explicadas. Tu avance se guarda por perfil en este navegador.'],
   ['v10.36.40 · Hyrule en imágenes',

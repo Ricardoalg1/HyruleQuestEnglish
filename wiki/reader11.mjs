@@ -49,6 +49,7 @@ async function startDialogDownload(){
   downloadCancel.textContent='Cerrar';downloadCancel.onclick=()=>downloadDialog.close();
   renderStats();applyFilter();
  }catch(e){
+  offlineSlugs=new Set(await offline.keys('articles'));renderStats();applyFilter();
   downloadText.textContent=e.name==='AbortError'?'Descarga pausada.':'Error: '+e.message;
   downloadCancel.textContent='Cerrar';downloadCancel.onclick=()=>downloadDialog.close();
  }finally{bulkController=null;downloadStart.disabled=false}
@@ -82,7 +83,19 @@ function fillSelect(select,values,label){
  select.replaceChildren();const first=node('option',label,select);first.value='';
  for(const v of [...new Set(values.filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),'es'))){const o=node('option',v,select);o.value=v}
 }
+function downloadState160(b,done,name){
+ b.innerHTML=done?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>':downIcon();
+ b.title=(done?'Disponible sin conexión · ':'Descargar ')+name;
+ b.setAttribute('aria-label',b.title);b.classList.toggle('saved160',done);b.disabled=done;
+}
+function syncDownload160(){
+ if(!current)return;
+ const done=offlineSlugs.has(current.slug);
+ downloadState160(els.download,done,current.title);els.remove.hidden=!done;
+}
+function atlas160(){return embedded && window.parent.Atlas160 || window.Atlas160}
 function renderStats(){
+ syncDownload160();
  els.stats.replaceChildren();
  for(const [n,v] of [['Artículos',catalog.length],['Offline',offlineSlugs.size],['Categorías',new Set(catalog.map(x=>x.category)).size]]){
   const s=node('div',null,els.stats,'stat');node('strong',v,s);s.append(' '+n);
@@ -295,7 +308,7 @@ function renderBranches(branches,parent,initial=20){
     const limit=Math.min(end,shown+5);
     for(;shown<limit;shown++){
      const a=arts[shown];
-     const b=button((offlineSlugs.has(a.slug)?'↓ ':'')+a.title,()=>openArticle(a.slug),list,'catalog-link wiki-reveal-pending11');
+     const b=button((offlineSlugs.has(a.slug)?'✓ ':'')+a.title,()=>openArticle(a.slug),list,'catalog-link wiki-reveal-pending11');
      b.dataset.slug=a.slug;
      requestAnimationFrame(()=>{if(b.isConnected)b.classList.add('wiki-reveal-visible11')});
     }
@@ -336,7 +349,7 @@ function renderCatalog(){
    for(;shown<end;shown++){
     const a=filtered[shown];
     const card=button('',()=>openArticle(a.slug),list,'search-card');
-    node('strong',a.title,card);
+    node('strong',(offlineSlugs.has(a.slug)?'✓ ':'')+a.title,card);
     card.dataset.slug=a.slug;card.prepend(categoryIcon158(a.category));
     node('small',[a.category,a.branch].filter(Boolean).join(' · '),card);
    }
@@ -354,7 +367,8 @@ function renderCatalog(){
   const label=node('span',cat,summary,'summary-label11');
   node('small',countBranches(branches).toLocaleString('es-CO')+' artículos',label);
   summary.append(symbol158('more'));
-  iconButton('Descargar '+cat+' offline',e=>{e.stopPropagation();openDownloadDialog(allBranchArticles(branches),cat)},summary,'section-download11');
+  const download160=iconButton('Descargar '+cat+' offline',e=>{e.stopPropagation();openDownloadDialog(allBranchArticles(branches),cat)},summary,'section-download11');
+  if(allBranchArticles(branches).every(a=>offlineSlugs.has(a.slug)))downloadState160(download160,true,cat);
   const body=node('div',null,d,'catalog-group-body');
   const draw=()=>{if(body.dataset.ready)return;body.dataset.ready='1';renderBranches(branches,body,20)};
   d.addEventListener('toggle',()=>{if(d.open)draw()});
@@ -367,13 +381,22 @@ els.search.addEventListener('input',applyFilter);els.category.addEventListener('
 function bridge(){try{return window.parent!==window?window.parent.HYRULE_WORD_LOOKUP11:null}catch{return null}}
 function appendInteractiveText(parent,text,context){
  const value=clean158(text);
- if(embedded && window.parent.World157 && bridge()?.open){
-  for(const w of window.parent.World157.parts(value)){
-   if(/^[A-Za-z]/.test(w)){
-    const btn=button(w,e=>{e.stopPropagation();bridge()?.open(w,context||value)},parent,'word11');
-    btn.title='Ver significado';
-   }else if(w)parent.append(document.createTextNode(w));
-  }
+ const atlas=atlas160(),chunks=atlas.split(value);
+ if(chunks.length>1||embedded && window.parent.World157 && bridge()?.open){
+  chunks.forEach((chunk,i)=>{
+   if(!chunk)return;
+   if(i%2){
+    const b=button(chunk,e=>{e.stopPropagation();atlas.open(chunk)},parent,'word11 mapWord160');
+    b.title='Ir al mapa de '+chunk;
+   }else if(embedded&&window.parent.World157&&bridge()?.open){
+    for(const word of window.parent.World157.parts(chunk)){
+     if(/^[A-Za-z]/.test(word)){
+      const b=button(word,e=>{e.stopPropagation();bridge().open(word,context||value)},parent,'word11');
+      b.title='Ver significado';
+     }else if(word)parent.append(document.createTextNode(word));
+    }
+   }else parent.append(document.createTextNode(chunk));
+  });
   return;
  }
  const re=/([A-Za-z]+(?:['’][A-Za-z]+)*)/g;let last=0,m,b=bridge();
@@ -636,6 +659,12 @@ async function openArticle(slug,push=true){
  setArticleLoading11('Abriendo '+meta.title+'…',true,job);
  for(const url of articleObjectUrls)URL.revokeObjectURL(url);articleObjectUrls.clear();
  current=meta;document.body.classList.add('article-open11');
+ syncDownload160();
+ document.getElementById('toMap160')?.remove();
+ if(atlas160().find(meta.title).length){
+  const map=button('⌖ Ir al mapa',()=>atlas160().open(meta.title),els.download.parentElement,'toMap160');
+  map.id='toMap160';els.download.before(map);
+ }
  if(embedded && window.frameElement?.getBoundingClientRect().top<65)
   window.frameElement.scrollIntoView({block:'start',behavior:'instant'});
  void showPortrait158(meta,job);
@@ -654,7 +683,7 @@ async function openArticle(slug,push=true){
  catch(e){if(job!==articleJob11)return;els.status.textContent=e.message;node('p',e.message,els.body)}
  finally{setArticleLoading11('',false,job)}
  if(job!==articleJob11)return;
- els.download.disabled=false;els.remove.hidden=!offlineSlugs.has(meta.slug);
+ syncDownload160();
  els.source.replaceChildren();node('strong','Fuente y licencia: ',els.source);const url=safeUrl(meta.source_url);if(url){const a=node('a',meta.source_url,els.source);a.href=url;a.target='_blank';a.rel='noopener noreferrer'}else els.source.append(meta.source_url||'Fuente no disponible');node('p',meta.license||'Licencia no indicada',els.source);
 }
 addEventListener('popstate',()=>{
@@ -663,11 +692,11 @@ addEventListener('popstate',()=>{
 });
 
 els.download.onclick=async()=>{
- if(!current)return;els.status.textContent='Guardando para uso offline…';els.download.disabled=true;
- try{await offline.persist();await offline.download({articles:[current],assets:[],fetchObject:(p,s)=>api.object(p,s)});offlineSlugs.add(current.slug);els.status.textContent='Guardado offline';els.remove.hidden=false;renderStats();applyFilter()}
- catch(e){els.status.textContent='No se pudo guardar: '+e.message}finally{els.download.disabled=false}
+ if(!current||offlineSlugs.has(current.slug))return;const target=current;els.status.textContent='Guardando para uso offline…';els.download.disabled=true;
+ try{await offline.persist();await offline.download({articles:[target],assets:[],fetchObject:(p,s)=>api.object(p,s)});offlineSlugs.add(target.slug);if(current===target)els.status.textContent='Guardado offline';renderStats();applyFilter()}
+ catch(e){els.status.textContent='No se pudo guardar: '+e.message}finally{syncDownload160()}
 };
-els.remove.onclick=async()=>{if(!current)return;await offline.remove('articles',current.slug);offlineSlugs.delete(current.slug);els.remove.hidden=true;els.status.textContent='Copia offline eliminada';renderStats();applyFilter()};
+els.remove.onclick=async()=>{if(!current)return;const target=current;await offline.remove('articles',target.slug);offlineSlugs.delete(target.slug);if(current===target)els.status.textContent='Copia offline eliminada';renderStats();applyFilter()};
 
 els.bulk.onclick=()=>{if(!filtered.length)return;openDownloadDialog(filtered,'artículos visibles')};
 

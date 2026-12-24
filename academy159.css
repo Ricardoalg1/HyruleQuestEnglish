@@ -31,3 +31,5 @@ body:has(#study .academy159) #hyrule-music-dock138{position:relative!important;i
 .lab159 div{flex:1 1 230px}
 .lab159 small{margin-top:5px}
 .lab159 a{background:#225644;color:#fff7df!important;padding:13px 18px;border-radius:12px;margin:0}
+
+.task163{padding:14px;border:1px solid var(--line);border-radius:12px;margin:12px 0;background:color-mix(in srgb,var(--line) 12%,transparent)}

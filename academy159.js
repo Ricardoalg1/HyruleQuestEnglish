@@ -30,6 +30,22 @@ window.Academy159 = (() => {
        '@GetMapping("/relics/{id}")\nResponseEntity<Relic> find(@PathVariable("id") Long id) {\n    return ResponseEntity.of(archive.findById(id));\n}\n\n// En la prueba\nmockMvc.perform(get("/relics/7"))\n       .andExpect(status().___());','Si la reliquia no existe, ¿qué comprobación debe pasar?', ['isOk','isCreated','isBadRequest','isNotFound'],3,'isNotFound() comprueba el 404. Prueba después con una reliquia existente e isOk() para cubrir el otro caso.','not found · no encontrado']
     ]}
   ];
+  let section;
+  for(const line of window.HyruleCourses163.split('\n')){
+    if(line.startsWith('#')){
+      const [name,zone,file,test,guide]=line.slice(1).split('|');
+      section={name,zone,guide,file,test,lessons:[]};paths.push(section);continue;
+    }
+    if(!line.trim())continue;
+    const [title,topic,intro,code,question,answers,why,term,task]=line.split('|');
+    const options=answers.includes('/')?answers.split('/').map(x=>x.replaceAll('∕','/')):null;
+    // Rotate the correct option through the four positions.
+    const rotation=options?(section.lessons.length+paths.length)%options.length:0;
+    if(options)options.push(...options.splice(0,rotation));
+    const answer=options?options.indexOf(answers.split('/')[0].replaceAll('∕','/')):answers;
+    const lesson=[title,topic,intro,code.replaceAll('~','\n'),question,options,answer,why,term];
+    lesson.task=task;section.lessons.push(lesson);
+  }
   let active=null, owner=null, correct=false, draft='', feedback='', failed=-1;
   const key=()=>scope()+':academy159';
   const done=()=>{const saved=load(key(),[]);return new Set(Array.isArray(saved)?saved:[])};
@@ -50,7 +66,7 @@ window.Academy159 = (() => {
     const title=(parent,text)=>{const h=el('h2',text,parent);h.tabIndex=-1};
     const top=el('div','',root,'forge159');
     if(!active){
-      el('small','PROGRAMACIÓN   /   JAVA + SPRING BOOT',top);
+      el('small','PROGRAMACIÓN / JAVA / SOLID / SPRING BOOT / ARQUITECTURA',top);
       title(top,'Academia de Hyrule');
       el('p','Aprende Java con el inventario de un viajero y crea una API para los santuarios con Spring Boot. Elige una misión o retoma la primera pendiente.',top);
       el('small','Las misiones se guardan en este navegador para tu perfil. El progreso de inglés se mantiene separado.',top);
@@ -59,7 +75,7 @@ window.Academy159 = (() => {
       el('strong','Laboratorio para tu equipo',copy);
       el('small','Practica las dos rutas con Java 21 y Maven. Necesitas conexión para instalar las dependencias de Spring Boot.',copy);
       const link=el('a','Descargar proyecto ↓',lab);
-      link.href='/laboratorio159.zip';link.download='laboratorio-hyrule.zip';
+      link.href='/laboratorio163.zip';link.download='laboratorio-hyrule.zip';
       const grid=el('div','',root,'lessons159');
       paths.forEach(({name,zone,lessons,guide},r)=>{
         const card=el('section','',grid,'panel'), n=lessons.filter((_,i)=>saved.has(r+'-'+i)).length;
@@ -87,6 +103,12 @@ window.Academy159 = (() => {
     const panel=el('section','',root,'panel');
     el('pre',correct?code.replace('___',choices?choices[answer]:answer):code,panel);
     el('h3',question,panel);
+    if(lessons[i].task){
+      const work=el('section','',panel,'task163');
+      el('strong','Trabajo en el proyecto',work);
+      el('p',lessons[i].task,work);
+      el('small',paths[r].file+' · Pruebas: '+paths[r].test,work);
+    }
     const controls=el('div','',panel,'answers159');
     const message=el('p',feedback,panel);message.setAttribute('role','status');
     function check(value){

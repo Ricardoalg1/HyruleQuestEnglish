@@ -5,6 +5,8 @@
  if(!trigger)return;
  let overlay=null,previousFocus=null;
  const recent=[
+  ['v10.36.43 · Academia de backend',
+   'Nuevas rutas de objetos, SOLID, arquitectura, Spring Boot, seguridad, persistencia, fiabilidad y pruebas. Laboratorio progresivo con Java 21.'],
   ['v10.36.42 · Mapa de Hyrule',
    'Explora 3.705 puntos de Breath of the Wild con búsqueda, capas, zoom y marcas personales. La wiki señala las descargas con un chulo. El glosario permite marcar una palabra como leída o aprendida y consultar su ubicación cuando hay coincidencias.'],
   ['v10.36.41 · Academia de Hyrule',

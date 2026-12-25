@@ -1,0 +1,42 @@
+/* Aula local: amber and pine complement the existing Hyrule palettes. */
+.academy159 :is(.read49,.browser49,.fold49,.block49,.sim49){min-width:0;max-width:100%;box-sizing:border-box}
+.academy159 .browser49 label,.academy159 .sim49 label{display:grid;gap:.55rem;font:600 15px/1.45 system-ui}
+.academy159 .browser49 input[type=search]{min-height:46px;padding-inline:14px}
+.academy159 .browser49 [aria-live]{display:grid;gap:8px;max-height:20rem;overflow:auto}
+.academy159 .browser49 [aria-live]:not(:empty){margin-block:12px}
+.academy159 .browser49 [aria-live] button{text-align:left}
+.academy159 .fold49{border-block-start:1px solid var(--line);padding:8px 0;margin-top:12px}
+.academy159 .fold49>summary{font:600 clamp(17px,2vw,20px)/1.4 Georgia,serif;min-height:30px;padding:8px 0}
+.academy159 .fold49[open]>summary{margin-bottom:12px}
+.academy159 .fold49 [hidden]{display:none!important}
+.academy159 :is(.read49,.browser49,.fold49) p,.academy159 .read49 li{font:400 clamp(16px,1.4vw,18px)/1.6 system-ui;white-space:pre-line}
+.academy159 .read49 li+li{margin-top:.6rem}
+.academy159 .row49{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.academy159 :is(.row49,.fold49,.browser49) button{font:600 14px/1.5 system-ui;text-transform:none;padding:10px 14px;white-space:normal;max-width:100%;overflow-wrap:anywhere}
+#study .academy159 .row49 [aria-pressed=true],#study .academy159 .fold49 [aria-pressed=true]{color:#fff7df!important;background:#225644!important}
+.academy159 .row49 button:disabled{opacity:.55;cursor:default}
+.academy159 .badge49{font:600 13px/1.45 system-ui}
+.academy159 .row49 .badge49{flex:1 1 180px}
+.academy159 .block49{display:flex;flex-direction:column;align-items:stretch;gap:8px;border-radius:14px;margin:12px 0 16px;background:#102821;padding:12px}
+#study .academy159 .block49 pre{padding:6px;margin:0;background:#102821!important;color:#e1ffcf!important}
+#study .academy159 .block49 button{align-self:flex-end;color:#fff5d3!important;background:#224a3d!important;border:1px solid #96baa9!important;font:600 13px system-ui;padding:8px 12px}
+#study .academy159 .block49 .keyword49{color:#ffd076!important}
+#study .academy159 .block49 .num49{color:#a9daff!important}
+#study .academy159 .block49 .str49{color:#ffbba7!important}
+#study .academy159 .block49 .comment49{color:#b4d7c4!important}
+.academy159 .read49 .notes49 strong{display:inline}
+.academy159 .sim49{padding:14px;border:1px solid var(--line);border-radius:12px;margin:16px 0}
+.academy159 .sim49 h4{font-size:1.2em;margin:0}
+.academy159 .crate49{font:600 16px/2 monospace;text-align:center;padding:0 .75rem;border:1px solid var(--line);border-radius:5px}
+#study .academy159 .crate49[aria-current]{background:#ffe09a!important;color:#123c34!important;outline:2px solid #b27d24}
+.academy159 :is(button,summary,input,a):focus-visible{outline:3px solid #b97b25;outline-offset:3px}
+body.focus49:has(.read49) :is(#navwrap95,main>header,#hyrule-music-dock138){display:none!important}
+body.focus49:has(.read49) .shell{display:block!important;max-width:960px;margin-inline:auto}
+@media(max-width:600px){
+.academy159 .sim49 .flow166{grid-template-columns:minmax(0,1fr)}
+.academy159 .row49 button{flex:1 1 auto}
+.academy159 .read49 ol{padding-inline-start:1.4rem}
+.academy159 .read49.work164{padding:10px}
+.academy159 .block49{padding:8px}
+.academy159 .lesson159{grid-template-columns:auto minmax(0,1fr) auto}
+}

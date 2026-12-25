@@ -78,17 +78,29 @@ window.Academy159 = (() => {
     el('strong','Cómo comprobarlo',box);
     el('p',x.result,box);
   }
-  function workbook(parent,m,show){
-    const work=el('section','',parent,'task163 work164');
-    if(m.choices){
-      el('small',m.code+(track==='docker'?'   /   PRÁCTICA CON DOCKER':'   /   PRÁCTICA EN LA FERIA'),work);
-      el('p',m.task,work);
-      const resource=el('a','Lectura del capítulo ↗',work);
-      resource.href=paths[active[0]].guide;resource.target='_blank';resource.rel='noopener';
-      if(track==='docker'){
-        const download=el('a','Descargar proyecto ↓',work);
-        download.href='/relevo168.zip';download.download='mercado-hyrule.zip';download.style.marginInlineStart='16px';
+  const aula=window.Aula49;
+  const additions=new Map();
+  for(const m of aula.byId.values()){
+    if(m.route==null){
+      if(!additions.has(m.capitulo)){
+        additions.set(m.capitulo,paths.length);
+        paths.push({name:m.capituloTitulo,zone:m.region,track:'extra',lessons:[]});
       }
+      m.route=additions.get(m.capitulo);
+      m.index=paths[m.route].lessons.length;
+    }
+    const chapter=paths[m.route],old=chapter.lessons[m.index];
+    m.num=old?.lab?.num;
+    const row=[m.titulo,m.tema,m.teoria,m.codigo||'',m.pregunta,m.opciones,m.respuesta,m.porque,old?.[8]||''];
+    row.m=m;row.lab=old?.lab;
+    chapter.lessons[m.index]=row;
+  }
+  function go(m){
+    track=paths[m.route].track||(m.route<first?'free':'market');
+    select(m.route,m.index);
+  }
+  function workbook(work,m,show){
+    if(m){
       const related={J33:'R07',E22:'R04',J27:'D07',J29:'D10',J30:'D04',E07:'D07',E21:'D12',E28:'D01',E29:'D02'};
       const target=related[m.code];
       if(target&&paths.some(p=>p.track==='docker')){
@@ -97,27 +109,26 @@ window.Academy159 = (() => {
           track='docker';select(r,paths[r].lessons.findIndex(l=>l.lab.code===target));
         },work,'jump167');
       }
-      el('small','Guarda tu evidencia en el cuaderno. Confirma aquí cuando termines la práctica.',work);
-    }else{
-    el('small','TALLER LOCAL  /  __'+stamp(m.num)+'__',work);
-    el('strong',m.file.split('/').pop(),work);
-    el('p',m.task,work);
-    const info=el('details','',work);
-    el('summary','Archivo y prueba del capítulo',info);
-    el('small','mi-taller/'+m.file,info);
-    el('p',m.check+' · Al terminar los seis ejercicios ejecuta python3 taller.py '+Math.ceil(m.num/6)+' desde mercado-hyrule.',info);
-    el('small','El navegador comprueba la respuesta. Tú confirmas la práctica después de probarla en tu equipo.',info);
     }
     if(!show)return;
     const mark=btn('',()=>{
       if(scope()!==owner)return;
-      const list=labDone();
-      if(list.has(m.num))list.delete(m.num);else list.add(m.num);
-      try{localStorage.setItem(labKey(),JSON.stringify([...list]));window.AcademySync165?.record(m.num,list.has(m.num),true);refresh()}
-      catch{el('small','No se pudo guardar la práctica en este navegador.',work)}
+      const details=paths[active[0]].lessons[active[1]].m;
+      const list=labDone(),saved=aula.read(details.id);
+      const ok=m?list.has(m.num)||!!saved.completa:!!saved.completa;
+      try{
+        if(m){
+          if(ok)list.delete(m.num);else list.add(m.num);
+          localStorage.setItem(labKey(),JSON.stringify([...list]));window.AcademySync165?.record(m.num,!ok,true);
+        }
+        aula.save(details.id,{practica:true,completa:!ok,dominada:false});
+        refresh();
+      }catch{el('small','No se pudo guardar la práctica en este navegador.',work)}
     },work,'mark164');
     function refresh(){
-      const ok=labDone().has(m.num);
+      const details=paths[active[0]].lessons[active[1]].m;
+      const ok=(m&&labDone().has(m.num))||!!aula.read(details.id).completa;
+      work.closest('.academy159').querySelector('[data-state49]').textContent=aula.status(details);
       mark.setAttribute('aria-pressed',String(ok));
       mark.textContent=ok?'✓ Práctica realizada':'Marcar práctica realizada';
     }
@@ -150,7 +161,10 @@ window.Academy159 = (() => {
       const practiced=labDone();
       const next=pending[0]||roadmap.find(([, ,l])=>!practiced.has(l.lab.num))||roadmap[0];
       el('small','ACADEMIA DE HYRULE   /   PROGRAMACIÓN',top);
-      if(chapters.length){
+      if(track==='extra'){
+        title(top,'Templos de práctica');
+        el('p','Amplía el mercado con retos nuevos. Cada templo tiene su propio espacio de trabajo y casos de prueba.',top);
+      }else if(chapters.length){
         title(top,track==='docker'?'La caravana de Hyrule':track==='spring'?'Java y Spring Boot':'Escalabilidad');
         el('p',track==='docker'?'Lleva una compra de Kakariko a Tarrey. Empieza con la caravana o continúa en R01 para construir la red de microservicios.':track==='spring'?'De la última unidad de un escudo a los flujos reactivos. Empieza con Java 21 y sigue los doce capítulos de Spring Boot en la feria de Hyrule.':'Diseña el mercado para varias aldeas. Experimenta con el tráfico, protege las reservas y diseña un sistema de avisos y chat.',top);
       }else{
@@ -162,7 +176,27 @@ window.Academy159 = (() => {
         const tab=btn(label,()=>{track=on;select(null)},tabs);
         tab.setAttribute('aria-pressed',String(on===track));
       }
+      if(additions.size){
+        const tab=btn('Templos · '+chaptersExtra(),()=>{track='extra';select(null)},tabs);
+        tab.setAttribute('aria-pressed',String(track==='extra'));
+      }
+      function chaptersExtra(){return paths.filter(c=>c.track==='extra').reduce((n,c)=>n+c.lessons.length,0)}
       el('small',profile?'Tu avance se guarda en este dispositivo y se sincroniza con tu cuenta al tener conexión.':'Como invitado, tu avance se guarda en este navegador.',top);
+      aula.browser(root,go);
+      if(track==='extra'){
+        aula.download(el('div','',root,'panel lab159'));
+        const grid=el('div','',root,'lessons159 chapters164');
+        for(const [chapter,r] of chapters){
+          const card=el('section','',grid,'panel');
+          el('small',chapter.zone,card);el('h3',chapter.name,card);
+          chapter.lessons.forEach(({m},i)=>{
+            const b=btn('',()=>select(r,i),card,'lesson159');
+            el('strong',saved.has(r+'-'+i)?'✓':m.id,b);
+            aula.badge(el('span',m.titulo,b),m);el('span','›',b);
+          });
+        }
+        return;
+      }
       if(chapters.length)return window.Feria166.index(root,chapters,saved,practiced,select,track);
       if(guided){
         const strip=el('section','',root,'panel strip164');
@@ -173,11 +207,7 @@ window.Academy159 = (() => {
         btn((pending.length?(pending.length===roadmap.length?'Empezar':'Continuar'):'Repasar')+' · '+stamp(item.lab.num)+'  '+item[0]+' →',()=>select(route,index),strip,'primary resume164');
       }
       const lab=el('div','',root,'panel lab159');
-      const copy=el('div','',lab);
-      el('strong',guided?'Taller del mercado':'Laboratorio para tu equipo',copy);
-      el('small',guided?'Abre LEEME.md y completa seis marcas por capítulo en mi-taller. Incluye cuaderno, verificador y solución. Necesitas Java 21, Maven y Python 3. Para la tienda también Node y npm.':'Practica las rutas con Java 21 y Maven. Necesitas conexión para instalar las dependencias de Spring Boot.',copy);
-      const link=el('a',guided?'Descargar taller ↓':'Descargar proyecto ↓',lab);
-      link.href=guided?'/laboratorio164.zip':'/laboratorio163.zip';link.download=guided?'mercado-hyrule.zip':'laboratorio-hyrule.zip';
+      aula.download(lab);
       const grid=el('div','',root,'lessons159'+(guided?' chapters164':''));
       const nextChapter=next?.[0];
       paths.forEach(({name,zone,lessons,guide,goal},r)=>{
@@ -197,7 +227,7 @@ window.Academy159 = (() => {
         lessons.forEach(([name,topic],i)=>{
           const b=btn('',()=>select(r,i),group,'lesson159'+(next===i?' next159':''));
           el('strong',saved.has(r+'-'+i)?'✓':String(lessons[i].lab?.num||i+1).padStart(2,'0'),b);
-          const t=el('span',name,b);el('small',topic+(practiced.has(lessons[i].lab?.num)?' · ✓ Taller':''),t);el('span','›',b);
+          const t=el('span',name,b);el('small',topic+(practiced.has(lessons[i].lab?.num)?' · ✓ Taller':''),t);aula.badge(t,lessons[i].m);el('span','›',b);
         });
         if(guided)commission(card,paths[r].extra);
         const ref=el('a','Lectura de apoyo · '+name+' ↗',card);ref.href=guide;ref.target='_blank';ref.rel='noopener';
@@ -210,22 +240,14 @@ window.Academy159 = (() => {
     btn('← Misiones',back,top);
     el('small',name+'   /   '+zone+'   /   '+(i+1)+' de '+lessons.length,top);
     title(top,mission);
-    el('p',topic+' · '+intro,top);
-    const lab=lessons[i].lab;
-    if(track==='docker')el('small','CARAVANA   /   DOCKER COMPOSE',top);
-    else if(lab?.choices)el('small','LA FERIA DE HYRULE   /   '+(track==='spring'?'JAVA Y SPRING BOOT':'ESCALABILIDAD'),top);
-    else if(lab)el('small',stamp(lab.num)+'   /   '+lab.file.split('/').pop(),top);
-    else el('small',term,top);
+    const lab=lessons[i].lab,m=lessons[i].m;
+    el('small',[m.id,m.dificultad,m.minutos&&m.minutos+' min',m.archivo].filter(Boolean).join('  ·  '),top);
+    const localPanel=aula.lesson(root,m,go,lab);
     const panel=el('section','',root,'panel');
     if(lab?.choices&&['E03','E04','E05','E07','E24','J23','J50'].includes(lab.code))window.Feria166.simulation(panel,false);
-    if(code)el('pre',correct?code.replace('___',choices?choices[answer]:answer):code,panel);
+    el('small','PREGUNTA DE LA ACADEMIA',panel);
+    if(code)aula.block(panel,correct?code.replace('___',choices?choices[answer]:answer):code);
     el('h3',question,panel);
-    if(lessons[i].task){
-      const work=el('section','',panel,'task163');
-      el('strong','Trabajo en el proyecto',work);
-      el('p',lessons[i].task,work);
-      el('small',paths[r].file+' · Pruebas: '+paths[r].test,work);
-    }
     const controls=el('div','',panel,'answers159');
     const message=el('p',feedback,panel);message.setAttribute('role','status');
     function check(value){
@@ -239,14 +261,18 @@ window.Academy159 = (() => {
         else controls.querySelector('input').focus();
         return;
       }
-      correct=true;feedback='¡Correcto! '+why;
+      aula.save(m.id,{teoria:true});correct=true;feedback='¡Correcto! '+why;
       const updated=done();updated.add(r+'-'+i);
       try{localStorage.setItem(key(),JSON.stringify([...updated]));window.AcademySync165?.record(r+'-'+i,true)}catch{feedback+=' Sin espacio para guardar el avance.'}
-      renderView(g);g.querySelector('.continue159').focus();
+      renderView(g);
+      const result=g.querySelector('.answers159 + [role=status]');
+      result.tabIndex=-1;result.focus({preventScroll:true});result.scrollIntoView({block:'center'});
     }
+    const work=localPanel(panel,correct,why,choices?choices[answer]:answer,()=>done().has(r+'-'+i));
+    workbook(work,lab,correct||saved.has(r+'-'+i));
     if(correct){
       const last=i===lessons.length-1;
-      if(lab)workbook(panel,lab,true);
+
       const onward=lab&&last&&r+1<paths.length&&paths[r+1].track===paths[r].track;
       if(lab&&!lab.choices&&last)commission(panel,paths[r].extra,true);
       if(lab?.choices&&last)el('p',onward?'Siguiente capítulo · '+paths[r+1].name:'Fin del recorrido. En Misiones puedes revisar las prácticas pendientes.',panel);
@@ -262,8 +288,25 @@ window.Academy159 = (() => {
       input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();check(input.value.trim())}};
       btn('Comprobar',()=>check(input.value.trim()),controls,'primary');
     }
-    if(lab&&!correct)workbook(panel,lab,false);
-    if(!correct){const hint=el('details','',panel);el('summary','Ver solución explicada',hint);el('p',(choices?choices[answer]:answer)+' · '+why,hint)}
+    const nav=el('div','',panel,'row49');
+    if(i>0)btn('← Anterior',()=>select(r,i-1),nav);
+    btn('Índice de misiones',back,nav);
+    if(!correct&&i+1<lessons.length)btn('Siguiente →',()=>select(r,i+1),nav);
+    if(i===lessons.length-1){
+      const end=el('details','',panel,'fold49');
+      el('summary','Misión integradora y evaluación · '+name,end);
+      if(m.integracion){
+        el('h3','Integra el capítulo en el mercado',end);
+        el('p',m.integracion,end);
+        aula.block(end,'python3 taller.py integrar '+m.capitulo,'Copiar comando');
+      }
+      el('h3','Desafío final',end);
+      el('p','Imagina una entrada distinta para '+m.id+'. Predice la salida y contrástala con la ejecución. Explica por qué es un caso que merece conservarse en pruebas/casos.json.',end);
+      el('p','Resuelve cada pregunta sin abrir la solución. Después ejecuta las pruebas de todo el capítulo desde mercado-hyrule.',end);
+      aula.block(end,'python3 taller.py verificar --capitulo '+m.capitulo,'Copiar comando');
+      aula.block(end,'python3 taller.py evaluar --capitulo '+m.capitulo,'Copiar comando');
+      lessons.forEach(({m},n)=>btn((saved.has(r+'-'+n)?'✓ ':'')+m.id+' · '+m.titulo,()=>go(m),end));
+    }
   }
   document.addEventListener('keydown',e=>{
     if(!active||mode!=='code'||e.repeat||e.altKey||e.metaKey||e.ctrlKey||e.target.closest('input,select,textarea,[contenteditable=true]')||!$('overlay').hidden||Array.from(document.querySelectorAll('dialog[open], [aria-modal=true]')).some(d=>d.getClientRects().length))return;

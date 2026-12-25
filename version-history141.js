@@ -5,6 +5,7 @@
  if(!trigger)return;
  let overlay=null,previousFocus=null;
  const recent=[
+  ['v10.36.49 · El taller de las aldeas','Cada misión tiene un archivo independiente con pruebas, pistas y solución. Descarga el mercado, verifica tus ejercicios y vincula el progreso de tu equipo desde Programación.'],
   ['v10.36.48 · La red del Mercado de Hyrule',
    'Doce misiones nuevas con API Gateway, Kafka, RabbitMQ y Circuit Breaker. Construye cuatro partes del proyecto en Java y observa la preparación de cada pedido. El taller incluye pruebas de caída, recuperación y entrega repetida.'],
   ['v10.36.47 · La caravana de Hyrule',

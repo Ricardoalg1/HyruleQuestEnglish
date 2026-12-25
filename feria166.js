@@ -46,12 +46,8 @@ window.Feria166=(()=>{
     const bar=el('progress','',strip);bar.max=all.length;bar.value=count;bar.ariaLabel='Avance de la ruta';
     btn((count===0?'Empezar':count===all.length?'Repasar':'Continuar')+' · '+next.m.code+'  '+next.m.title+' →',()=>select(next.r,next.i),strip,'primary resume164');
     const lab=el('div','',root,'panel lab159');
-    const text=el('div','',lab);
+    window.Aula49.download(lab);
     if(track==='docker'){
-      el('strong','Taller local · Diez contenedores',text);
-      el('small','Abre LEEME.md en el ZIP. Puedes usar la solución completa o crear una copia para programar cuatro integraciones en Java. Necesitas Docker Compose, Python 3 y conexión para la primera instalación. La tienda y sus datos se ejecutan en tu equipo.',text);
-      const link=el('a','Descargar proyecto ↓',lab);
-      link.href='/relevo168.zip';link.download='mercado-hyrule.zip';
       const map=el('section','',root,'panel circuit167');
       el('small','RECORRIDO DE UNA COMPRA',map);
       el('h3','Del pedido a la preparación',map);
@@ -75,10 +71,6 @@ window.Feria166=(()=>{
       buttons[0].click();
       const start=all.find(x=>x.m.code==='R01');
       if(start)btn('R01 · Construir la red de microservicios →',()=>select(start.r,start.i),map,'jump167');
-    }else{
-    el('strong','Taller · La feria de Hyrule',text);
-    el('small','Continúa el Mercado con seis ejercicios de código en Java 21, pruebas Maven y un cuaderno de 94 misiones. Empieza por LEEME.md.',text);
-    const link=el('a','Descargar taller ↓',lab);link.href='/laboratorio166.zip';link.download='feria-hyrule.zip';
     }
     if(track==='scale')simulation(root,true);
     const filters=el('section','',root,'panel filters166');
@@ -119,7 +111,7 @@ window.Feria166=(()=>{
         el('strong',done?'✓':m.code,b);
         const t=el('span',m.title,b);
         if(practiced.has(m.num))el('small','✓ Práctica realizada',t);
-        el('span','›',b);
+        window.Aula49.badge(t,path.lessons[i].m);el('span','›',b);
       }
       const ref=el('a',track==='scale'?'Designed to Scale ↗':'Lectura de apoyo ↗',card);
       ref.href=path.guide;ref.target='_blank';ref.rel='noopener';
